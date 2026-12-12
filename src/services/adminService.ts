@@ -1,0 +1,167 @@
+import { supabase, supabaseConfigError } from '../lib/supabaseClient'
+import { isValidCustomerUuid } from '../utils/cartStorage.ts'
+import {
+  buildAdminSearchOrdersParams,
+  classifyAdminError,
+  parseAdminDashboardResponse,
+  parseAdminOrderDetailResponse,
+  parseAdminSalesAnalyticsResponse,
+  parseAdminSearchOrdersResponse,
+} from '../utils/adminModel.ts'
+import type {
+  AdminDashboardData,
+  AdminOrderDetail,
+  AdminOrderFilters,
+  AdminOrderSearchResponse,
+  AdminSalesAnalytics,
+  AdminSalesChannel,
+  ClassifiedAdminError,
+} from '../utils/adminModel.ts'
+
+export class AdminServiceError extends Error {
+  readonly classified: ClassifiedAdminError
+
+  constructor(classified: ClassifiedAdminError) {
+    super(classified.userMessage)
+    this.name = 'AdminServiceError'
+    this.classified = classified
+  }
+}
+
+function requireConfiguredSupabase() {
+  if (!supabase) {
+    throw new AdminServiceError({
+      code: 'REQUEST_FAILED',
+      userMessage:
+        supabaseConfigError || 'Supabase client is not configured.',
+    })
+  }
+  return supabase
+}
+
+/** Loads the current operations snapshot via admin_dashboard RPC. */
+export async function fetchAdminDashboard(): Promise<AdminDashboardData> {
+  try {
+    const client = requireConfiguredSupabase()
+    const { data, error } = await client.rpc('admin_dashboard')
+
+    if (error) {
+      throw new AdminServiceError(classifyAdminError(error))
+    }
+
+    const parsed = parseAdminDashboardResponse(data)
+    if (!parsed) {
+      throw new AdminServiceError({
+        code: 'INVALID_RESPONSE',
+        userMessage:
+          'The server returned an unexpected operations dashboard response.',
+      })
+    }
+
+    return parsed
+  } catch (err) {
+    if (err instanceof AdminServiceError) throw err
+    throw new AdminServiceError(classifyAdminError(err))
+  }
+}
+
+/** Loads historical business analytics via admin_sales_analytics RPC. */
+export async function fetchAdminSalesAnalytics(params: {
+  start: string
+  end: string
+  channel: AdminSalesChannel
+}): Promise<AdminSalesAnalytics> {
+  try {
+    const client = requireConfiguredSupabase()
+    const { data, error } = await client.rpc('admin_sales_analytics', {
+      p_start: params.start,
+      p_end: params.end,
+      p_channel: params.channel,
+    })
+
+    if (error) {
+      throw new AdminServiceError(classifyAdminError(error))
+    }
+
+    const parsed = parseAdminSalesAnalyticsResponse(data)
+    if (!parsed) {
+      throw new AdminServiceError({
+        code: 'INVALID_RESPONSE',
+        userMessage:
+          'The server returned an unexpected sales analytics response.',
+      })
+    }
+
+    return parsed
+  } catch (err) {
+    if (err instanceof AdminServiceError) throw err
+    throw new AdminServiceError(classifyAdminError(err))
+  }
+}
+
+/** Searches and paginates orders via admin_search_orders RPC. */
+export async function searchAdminOrders(
+  filters: AdminOrderFilters
+): Promise<AdminOrderSearchResponse> {
+  try {
+    const client = requireConfiguredSupabase()
+    const rpcParams = buildAdminSearchOrdersParams(filters)
+    const { data, error } = await client.rpc('admin_search_orders', rpcParams)
+
+    if (error) {
+      throw new AdminServiceError(classifyAdminError(error))
+    }
+
+    const parsed = parseAdminSearchOrdersResponse(data)
+    if (!parsed) {
+      throw new AdminServiceError({
+        code: 'INVALID_RESPONSE',
+        userMessage:
+          'The server returned an unexpected order search response.',
+      })
+    }
+
+    return parsed
+  } catch (err) {
+    if (err instanceof AdminServiceError) throw err
+    throw new AdminServiceError(classifyAdminError(err))
+  }
+}
+
+/** Loads full read-only order details via admin_get_order RPC. */
+export async function fetchAdminOrderDetail(
+  orderId: string
+): Promise<AdminOrderDetail> {
+  if (!isValidCustomerUuid(orderId)) {
+    throw new AdminServiceError({
+      code: 'GFH_ORDER_NOT_FOUND',
+      notFound: true,
+      userMessage: 'We could not find the requested order.',
+    })
+  }
+
+  try {
+    const client = requireConfiguredSupabase()
+    const { data, error } = await client.rpc('admin_get_order', {
+      p_order_id: orderId.trim().toLowerCase(),
+    })
+
+    if (error) {
+      throw new AdminServiceError(classifyAdminError(error))
+    }
+
+    const parsed = parseAdminOrderDetailResponse(data)
+    if (!parsed) {
+      throw new AdminServiceError({
+        code: 'INVALID_RESPONSE',
+        userMessage:
+          'The server returned an unexpected order details response.',
+      })
+    }
+
+    return parsed
+  } catch (err) {
+    if (err instanceof AdminServiceError) throw err
+    throw new AdminServiceError(classifyAdminError(err))
+  }
+}

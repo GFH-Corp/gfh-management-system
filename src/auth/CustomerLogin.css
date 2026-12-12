@@ -1,0 +1,951 @@
+/* ==============================
+   GFH CORP — CUSTOMER LOGIN REDESIGN
+============================== */
+
+.cl-page {
+  --cl-midnight: #0c284b;
+  --cl-deep-blue: #124d8a;
+  --cl-royal-blue: #2563eb;
+  --cl-accent-blue: #2879ce;
+  --cl-sky-blue: #98cbff;
+  --cl-light-bg: #f3f6fc;
+  --cl-white: #ffffff;
+  --cl-text-primary: #102d50;
+  --cl-text-secondary: #64748b;
+  --cl-border: #cfdaea;
+  --cl-error: #dc2626;
+
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  background: var(--cl-light-bg);
+  color: var(--cl-text-primary);
+  font-family: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+.cl-page button,
+.cl-page input {
+  font-family: inherit;
+}
+
+/* ==============================
+   LEFT BRANDING PANEL (45%)
+============================== */
+
+.cl-brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    150deg,
+    var(--cl-midnight) 0%,
+    var(--cl-deep-blue) 56%,
+    var(--cl-royal-blue) 100%
+  );
+  color: var(--cl-white);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cl-brand-decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.cl-orb {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.cl-orb-top {
+  width: 380px;
+  height: 380px;
+  top: -130px;
+  left: -110px;
+  background: radial-gradient(
+    circle,
+    rgba(152, 203, 255, 0.24) 0%,
+    rgba(152, 203, 255, 0) 70%
+  );
+}
+
+.cl-orb-mid {
+  width: 340px;
+  height: 340px;
+  top: 34%;
+  right: -90px;
+  background: radial-gradient(
+    circle,
+    rgba(40, 121, 206, 0.36) 0%,
+    rgba(40, 121, 206, 0) 72%
+  );
+}
+
+.cl-geo {
+  position: absolute;
+  border-radius: 28px;
+  border: 1px solid rgba(152, 203, 255, 0.16);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.01)
+  );
+  transform: rotate(-16deg);
+}
+
+.cl-geo-one {
+  width: 170px;
+  height: 170px;
+  top: 12%;
+  right: 10%;
+}
+
+.cl-geo-two {
+  width: 120px;
+  height: 120px;
+  bottom: 24%;
+  left: -34px;
+  transform: rotate(22deg);
+}
+
+.cl-wave-pattern {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12%;
+  width: 100%;
+  height: 240px;
+}
+
+.cl-brand-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 62px 22px 44px;
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.cl-brand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cl-logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--cl-white);
+}
+
+.cl-logo-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(152, 203, 255, 0.35);
+  display: grid;
+  place-items: center;
+  color: var(--cl-sky-blue);
+  box-shadow: 0 8px 20px rgba(12, 40, 75, 0.28);
+  flex-shrink: 0;
+}
+
+.cl-logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.cl-logo-text strong {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.2px;
+}
+
+.cl-logo-text span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--cl-sky-blue);
+  margin-top: 4px;
+}
+
+.cl-retail-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--cl-white);
+  background: rgba(152, 203, 255, 0.16);
+  border: 1px solid rgba(152, 203, 255, 0.34);
+}
+
+.cl-brand-copy h2 {
+  margin: 4px 0 10px;
+  font-size: clamp(26px, 2.5vw, 35px);
+  line-height: 1.18;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--cl-white);
+}
+
+.cl-brand-copy h2 span {
+  color: var(--cl-sky-blue);
+}
+
+.cl-brand-copy p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.84);
+  max-width: 440px;
+}
+
+/* Service highlights */
+
+.cl-highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cl-highlight-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(152, 203, 255, 0.18);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+}
+
+.cl-highlight-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(152, 203, 255, 0.18);
+  color: var(--cl-sky-blue);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Product imagery showcase near bottom */
+
+.cl-showcase {
+  margin-top: 2px;
+}
+
+.cl-showcase-frame {
+  position: relative;
+  height: 150px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(152, 203, 255, 0.28);
+  box-shadow: 0 16px 34px rgba(8, 25, 48, 0.38);
+  background: rgba(12, 40, 75, 0.45);
+}
+
+.cl-showcase-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+}
+
+.cl-showcase-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 40, 75, 0.06) 0%,
+    rgba(12, 40, 75, 0.34) 100%
+  );
+}
+
+.cl-copyright {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* Curved panel edge */
+
+.cl-panel-curve-desktop {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 54px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cl-panel-curve-mobile {
+  display: none;
+}
+
+/* ==============================
+   RIGHT LOGIN PANEL (55%)
+============================== */
+
+.cl-auth-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 44px 22px;
+  background: var(--cl-light-bg);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.cl-auth-decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.cl-auth-glow {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.cl-auth-glow-one {
+  width: 420px;
+  height: 420px;
+  top: -160px;
+  right: -130px;
+  background: radial-gradient(
+    circle,
+    rgba(152, 203, 255, 0.32) 0%,
+    rgba(152, 203, 255, 0) 70%
+  );
+}
+
+.cl-auth-glow-two {
+  width: 360px;
+  height: 360px;
+  bottom: -150px;
+  left: -80px;
+  background: radial-gradient(
+    circle,
+    rgba(37, 99, 235, 0.09) 0%,
+    rgba(37, 99, 235, 0) 70%
+  );
+}
+
+/* Upper-right Back to shop button */
+
+.cl-top-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+}
+
+.cl-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: var(--cl-white);
+  color: var(--cl-text-primary);
+  border: 1px solid var(--cl-border);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(16, 45, 80, 0.05);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.cl-back-btn:hover {
+  background: #edf4ff;
+  border-color: var(--cl-royal-blue);
+  color: var(--cl-royal-blue);
+  transform: translateX(-2px);
+}
+
+.cl-back-btn:focus-visible {
+  outline: 2px solid var(--cl-royal-blue);
+  outline-offset: 2px;
+}
+
+/* Centered login form card */
+
+.cl-form-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.cl-card {
+  width: 100%;
+  max-width: 450px;
+  background: var(--cl-white);
+  border: 1px solid rgba(207, 218, 234, 0.85);
+  border-radius: 22px;
+  padding: 26px 34px;
+  box-shadow:
+    0 18px 42px rgba(16, 45, 80, 0.08),
+    0 2px 6px rgba(16, 45, 80, 0.03);
+}
+
+.cl-welcome {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.cl-account-badge {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #eaf3ff 0%, #dcebff 100%);
+  border: 1px solid rgba(152, 203, 255, 0.55);
+  color: var(--cl-royal-blue);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+}
+
+.cl-welcome h1 {
+  margin: 0 0 6px;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--cl-text-primary);
+}
+
+.cl-welcome p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cl-text-secondary);
+}
+
+/* Form & Inputs */
+
+.cl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cl-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: var(--cl-error);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cl-error-banner svg {
+  flex-shrink: 0;
+}
+
+.cl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cl-field label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--cl-text-primary);
+}
+
+.cl-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cl-input-icon {
+  position: absolute;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--cl-text-secondary);
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.cl-input-wrap input {
+  width: 100%;
+  height: 46px;
+  padding: 0 44px 0 42px;
+  border-radius: 11px;
+  border: 1px solid var(--cl-border);
+  background: var(--cl-white);
+  color: var(--cl-text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cl-input-wrap input[type='email'] {
+  padding-right: 14px;
+}
+
+.cl-input-wrap input::placeholder {
+  color: #94a3b8;
+}
+
+.cl-input-wrap:focus-within .cl-input-icon {
+  color: var(--cl-royal-blue);
+}
+
+.cl-input-wrap input:focus {
+  border-color: var(--cl-royal-blue);
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
+}
+
+.cl-pw-toggle {
+  position: absolute;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--cl-text-secondary);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.cl-pw-toggle:hover {
+  background: #eff5ff;
+  color: var(--cl-royal-blue);
+}
+
+.cl-pw-toggle:focus-visible {
+  outline: 2px solid var(--cl-royal-blue);
+  outline-offset: 1px;
+}
+
+/* Remember me & Forgot password */
+
+.cl-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+  font-size: 13.5px;
+}
+
+.cl-remember {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cl-text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cl-remember input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.cl-checkbox-box {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.5px solid var(--cl-border);
+  background: var(--cl-white);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cl-remember input:checked + .cl-checkbox-box {
+  background: var(--cl-royal-blue);
+  border-color: var(--cl-royal-blue);
+}
+
+.cl-remember input:checked + .cl-checkbox-box::after {
+  content: '';
+  width: 4px;
+  height: 8px;
+  border: solid var(--cl-white);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.cl-remember input:focus-visible + .cl-checkbox-box {
+  outline: 2px solid var(--cl-royal-blue);
+  outline-offset: 2px;
+}
+
+.cl-forgot-link {
+  color: var(--cl-royal-blue);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.cl-forgot-link:hover {
+  color: var(--cl-deep-blue);
+  text-decoration: underline;
+}
+
+.cl-forgot-link:focus-visible {
+  outline: 2px solid var(--cl-royal-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Primary Sign in button */
+
+.cl-submit-btn {
+  width: 100%;
+  height: 47px;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(
+    135deg,
+    var(--cl-deep-blue) 0%,
+    var(--cl-royal-blue) 55%,
+    var(--cl-accent-blue) 100%
+  );
+  color: var(--cl-white);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.cl-submit-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.34);
+}
+
+.cl-submit-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.cl-submit-btn:hover svg {
+  transform: translateX(3px);
+}
+
+.cl-submit-btn:focus-visible {
+  outline: 2px solid var(--cl-royal-blue);
+  outline-offset: 3px;
+}
+
+/* OR divider & Google Sign-in */
+
+.cl-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0 16px;
+  color: var(--cl-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.cl-divider::before,
+.cl-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--cl-border);
+}
+
+.cl-oauth-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cl-google-btn {
+  width: 100%;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 11px;
+  border: 1px solid var(--cl-border);
+  background: var(--cl-white);
+  color: var(--cl-text-primary);
+  font-size: 14.5px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(16, 45, 80, 0.04);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cl-google-btn:hover {
+  background: #f8fbff;
+  border-color: #b4c6df;
+  box-shadow: 0 4px 12px rgba(16, 45, 80, 0.07);
+}
+
+.cl-google-btn:focus-visible {
+  outline: 2px solid var(--cl-royal-blue);
+  outline-offset: 2px;
+}
+
+.cl-google-icon {
+  flex-shrink: 0;
+}
+
+.cl-oauth-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--cl-text-secondary);
+}
+
+.cl-google-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: var(--cl-deep-blue);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.cl-google-notice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--cl-royal-blue);
+}
+
+/* Registration prompt */
+
+.cl-register-prompt {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--cl-text-secondary);
+}
+
+.cl-register-prompt a {
+  color: var(--cl-royal-blue);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.cl-register-prompt a:hover {
+  color: var(--cl-deep-blue);
+  text-decoration: underline;
+}
+
+.cl-register-prompt a:focus-visible {
+  outline: 2px solid var(--cl-royal-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.cl-mobile-copyright {
+  display: none;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 1100px) {
+  .cl-brand-inner {
+    padding: 30px 46px 24px 32px;
+  }
+
+  .cl-auth-panel {
+    padding: 24px 28px;
+  }
+
+  .cl-card {
+    padding: 28px 28px;
+  }
+}
+
+@media (max-width: 920px) {
+  .cl-page {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+
+  .cl-panel-curve-desktop {
+    display: none;
+  }
+
+  .cl-panel-curve-mobile {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 36px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .cl-brand-inner {
+    padding: 24px 24px 44px;
+    gap: 14px;
+    max-width: 560px;
+  }
+
+  .cl-brand-copy h2 {
+    font-size: 24px;
+    margin: 2px 0 6px;
+  }
+
+  .cl-brand-copy p {
+    font-size: 13.5px;
+  }
+
+  .cl-highlights {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cl-highlight-item {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+
+  .cl-highlight-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .cl-showcase,
+  .cl-copyright {
+    display: none;
+  }
+
+  .cl-auth-panel {
+    padding: 8px 20px 30px;
+  }
+
+  .cl-top-bar {
+    max-width: 450px;
+    margin: 0 auto 12px;
+  }
+
+  .cl-form-shell {
+    padding: 0;
+  }
+
+  .cl-mobile-copyright {
+    display: block;
+    margin: 20px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--cl-text-secondary);
+  }
+}
+
+@media (max-width: 480px) {
+  .cl-brand-inner {
+    padding: 18px 18px 34px;
+    gap: 10px;
+  }
+
+  .cl-logo-text strong {
+    font-size: 21px;
+  }
+
+  .cl-retail-badge {
+    font-size: 10px;
+    padding: 5px 10px;
+  }
+
+  .cl-highlights {
+    display: none;
+  }
+
+  .cl-auth-panel {
+    padding: 6px 16px 26px;
+  }
+
+  .cl-card {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .cl-welcome h1 {
+    font-size: 24px;
+  }
+
+  .cl-options {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-page * {
+    transition: none !important;
+  }
+}

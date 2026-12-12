@@ -1,0 +1,788 @@
+/* Phase 6.7 — Reports, Sales Analytics, Customers, Activity Logs & Settings */
+
+.adm67-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.adm67-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--admin-border);
+  padding-bottom: 0.75rem;
+}
+
+.adm67-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 9px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.adm67-tab-btn:hover {
+  color: var(--admin-text);
+  border-color: var(--admin-accent);
+}
+
+.adm67-tab-btn.active {
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: #ffffff;
+}
+
+.adm67-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.adm67-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+
+.adm67-kpi-card {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.adm67-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--admin-text-muted);
+}
+
+.adm67-kpi-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--admin-text);
+  line-height: 1.25;
+}
+
+.adm67-kpi-value.muted {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+}
+
+.adm67-kpi-sub {
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+  line-height: 1.4;
+}
+
+.adm67-banner {
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.adm67-banner.info {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+.adm67-banner.warning {
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+.adm67-banner.danger {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+.adm67-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.adm67-kv-list {
+  display: grid;
+  grid-template-columns: minmax(130px, auto) 1fr;
+  gap: 0.45rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+.adm67-kv-item {
+  display: contents;
+}
+
+.adm67-kv-list dt {
+  color: var(--admin-text-muted);
+  font-weight: 500;
+}
+
+.adm67-kv-list dd {
+  margin: 0;
+  color: var(--admin-text);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.adm67-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+}
+
+.adm67-link {
+  color: var(--admin-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.adm67-link:hover {
+  text-decoration: underline;
+}
+
+.adm67-subtext {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--admin-text-muted);
+  margin-top: 0.15rem;
+}
+
+.adm67-summary-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.adm67-summary-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.adm67-summary-tag strong {
+  color: var(--admin-text-muted);
+  font-weight: 600;
+}
+
+.adm67-print-meta {
+  display: none;
+}
+
+.adm67-disclaimer {
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+  border-top: 1px dashed var(--admin-border);
+  padding-top: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.adm67-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.adm67-rule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.adm67-rule-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 0.875rem;
+}
+
+.adm67-rule-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .adm67-kv-list {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .adm67-kv-list dt {
+    margin-top: 0.4rem;
+  }
+}
+
+@page report-landscape {
+  size: landscape;
+  margin: 10mm;
+}
+
+@page receipt-portrait {
+  size: portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Reset dark-mode CSS variables so printed output is always dark text on white paper */
+  .admin-theme-scope,
+  .admin-theme-scope[data-admin-theme='dark'] {
+    --admin-bg: #ffffff !important;
+    --admin-surface: #ffffff !important;
+    --admin-card: #ffffff !important;
+    --admin-card-subtle: #f8fafc !important;
+    --admin-border: #94a3b8 !important;
+    --admin-border-strong: #64748b !important;
+    --admin-text: #0f172a !important;
+    --admin-text-secondary: #1e293b !important;
+    --admin-text-muted: #1e293b !important;
+    --admin-primary: #0f172a !important;
+    --admin-accent: #1d4ed8 !important;
+    --admin-accent-soft: #f1f5f9 !important;
+    --admin-success: #166534 !important;
+    --admin-success-bg: #f0fdf4 !important;
+    --admin-success-border: #86efac !important;
+    --admin-warning: #92400e !important;
+    --admin-warning-bg: #fffbeb !important;
+    --admin-warning-border: #fcd34d !important;
+    --admin-danger: #991b1b !important;
+    --admin-danger-bg: #fef2f2 !important;
+    --admin-danger-border: #fca5a5 !important;
+    --admin-info: #1e40af !important;
+    --admin-info-bg: #eff6ff !important;
+    --admin-info-border: #93c5fd !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  /* Apply named @page on #root so .gfh-staging-banner and report share Page 1 with zero forced page break */
+  #root:has(.adm67-print-landscape) {
+    page: report-landscape;
+  }
+
+  .gfh-staging-banner {
+    position: static !important;
+    background: #fffbeb !important;
+    color: #78350f !important;
+    border: 1.5px solid #92400e !important;
+    padding: 4px 8px !important;
+    margin-bottom: 8px !important;
+    font-size: 9pt !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .admin-sidebar,
+  .admin-header,
+  .admin-mobile-backdrop,
+  .adm67-no-print,
+  .adm67-tabs,
+  .adm67-actions-bar,
+  .adm64-filter-bar,
+  .adm64-pagination,
+  .adm64-table-footer,
+  .admin-segmented,
+  .admin-chart-tooltip {
+    display: none !important;
+  }
+
+  .admin-shell,
+  .admin-body,
+  .admin-main,
+  .admin-content,
+  .adm67-page {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .adm67-print-meta {
+    display: block !important;
+    margin-bottom: 8px !important;
+    padding-bottom: 6px !important;
+    border-bottom: 1.5px solid #0f172a !important;
+    font-size: 9pt !important;
+    line-height: 1.35 !important;
+    color: #0f172a !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .adm67-print-meta strong {
+    font-size: 12pt !important;
+    display: block !important;
+    margin-bottom: 2px !important;
+  }
+
+  .adm67-print-keep-together {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .adm67-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Financial summary: 4 balanced metric cards + compact full-width Net Profit row */
+  .adm67-kpi-grid-financial {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .adm67-kpi-grid-financial .adm67-kpi-card {
+    margin-bottom: 0 !important;
+    padding: 6px 8px !important;
+    gap: 2px !important;
+  }
+
+  .adm67-kpi-grid-financial .adm67-kpi-card-full-row {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 4px 12px !important;
+    padding: 5px 8px !important;
+    background: #f8fafc !important;
+  }
+
+  .adm67-kpi-grid-financial .adm67-kpi-card-full-row .adm67-kpi-label {
+    margin-right: 4px !important;
+  }
+
+  .adm67-kpi-grid-financial .adm67-kpi-card-full-row .adm67-kpi-value {
+    font-size: 9pt !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+  }
+
+  .adm67-kpi-grid-financial .adm67-kpi-card-full-row .adm67-kpi-sub {
+    margin-left: auto !important;
+    font-size: 8pt !important;
+    color: #1e293b !important;
+  }
+
+  .admin-two-col,
+  .adm67-detail-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Sales Report: keep Revenue Trend chart and Channel Breakdown intact */
+  .adm67-sales-analytics-row {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .adm67-sales-analytics-row > .admin-card {
+    margin-bottom: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .admin-card,
+  .adm67-kpi-card,
+  .adm64-table-card {
+    box-shadow: none !important;
+    border: 1px solid #94a3b8 !important;
+    border-radius: 4px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 6px 8px !important;
+    margin-bottom: 8px !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .adm67-kpi-card,
+  .adm67-comparison-card,
+  .adm67-reconciliation-card,
+  .adm67-sales-chart-card,
+  .adm67-channel-breakdown-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .adm67-bestsellers-card {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .admin-card-header {
+    margin-bottom: 5px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .admin-card-title,
+  .admin-card h2,
+  .admin-card h3 {
+    color: #0f172a !important;
+    font-size: 10.5pt !important;
+  }
+
+  .adm67-kv-list {
+    gap: 4px 10px !important;
+    font-size: 8.5pt !important;
+    color: #0f172a !important;
+  }
+
+  .adm67-kv-list dt {
+    color: #1e293b !important;
+    font-weight: 600 !important;
+  }
+
+  .adm67-kv-list dd {
+    color: #0f172a !important;
+  }
+
+  /* Sales Report: compact Channel Breakdown label/value rows */
+  .adm67-channel-kv-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    margin: 0 !important;
+  }
+
+  .adm67-channel-kv-list .adm67-kv-item {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+    padding: 4px 0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .adm67-channel-kv-list .adm67-kv-item:last-child {
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+  }
+
+  .adm67-channel-kv-list dd {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  /* Financial Report: compact Cost Coverage & Reconciliation Breakdown grid */
+  .adm67-reconciliation-list {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    margin: 0 !important;
+  }
+
+  .adm67-reconciliation-list .adm67-kv-item {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+    padding: 4px 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 3px !important;
+    background: #ffffff !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .adm67-reconciliation-list .adm67-reconciliation-metric {
+    grid-column: span 2 !important;
+  }
+
+  .adm67-reconciliation-list .adm67-reconciliation-amount {
+    grid-column: span 3 !important;
+  }
+
+  .adm67-reconciliation-list .adm67-reconciliation-metric dd,
+  .adm67-reconciliation-list .adm67-reconciliation-amount dd {
+    text-align: right !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  .adm67-reconciliation-list .adm67-reconciliation-note {
+    grid-column: 1 / -1 !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    background: #f8fafc !important;
+  }
+
+  .adm67-reconciliation-list .adm67-reconciliation-note dd {
+    font-weight: 400 !important;
+    font-size: 8pt !important;
+    line-height: 1.35 !important;
+    color: #1e293b !important;
+  }
+
+  .adm67-kpi-label {
+    font-size: 7.5pt !important;
+    color: #1e293b !important;
+    font-weight: 600 !important;
+  }
+
+  .adm67-kpi-value {
+    font-size: 11.5pt !important;
+    color: #0f172a !important;
+  }
+
+  .adm67-kpi-value.muted,
+  .adm67-kpi-sub,
+  .adm67-subtext,
+  .admin-card-subtitle,
+  .adm67-disclaimer {
+    color: #1e293b !important;
+    font-size: 8pt !important;
+  }
+
+  /* Compact, high-contrast charts and analytics blocks for print */
+  .admin-chart-shell {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .admin-chart-legend,
+  .admin-legend-item {
+    color: #0f172a !important;
+    font-size: 8.5pt !important;
+    margin-bottom: 4px !important;
+  }
+
+  .admin-chart-legend {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .admin-chart-svg {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 155px !important;
+    display: block !important;
+  }
+
+  .admin-chart-svg text {
+    fill: #0f172a !important;
+  }
+
+  .admin-chart-svg line {
+    stroke: #94a3b8 !important;
+  }
+
+  .admin-state-box {
+    padding: 10px 12px !important;
+    background: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: #0f172a !important;
+    font-size: 8.5pt !important;
+  }
+
+  .admin-state-box strong,
+  .admin-state-box span {
+    color: #0f172a !important;
+  }
+
+  .admin-channel-bars {
+    gap: 8px !important;
+  }
+
+  .admin-channel-labels,
+  .admin-channel-labels span,
+  .admin-channel-labels strong,
+  .admin-top-list,
+  .admin-top-row,
+  .admin-top-row strong,
+  .admin-top-row span {
+    color: #0f172a !important;
+    font-size: 8.5pt !important;
+  }
+
+  .admin-progress-track {
+    background: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
+    height: 8px !important;
+  }
+
+  .adm64-table-scroll {
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .adm64-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 8.5pt !important;
+    color: #0f172a !important;
+  }
+
+  .adm64-table thead {
+    display: table-header-group !important;
+  }
+
+  .adm64-table tfoot {
+    display: table-footer-group !important;
+  }
+
+  .adm64-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .adm64-table th,
+  .adm64-table td {
+    padding: 4px 5px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    vertical-align: top !important;
+  }
+
+  .adm64-table th {
+    background: #f1f5f9 !important;
+    font-weight: 700 !important;
+    font-size: 8pt !important;
+    color: #0f172a !important;
+  }
+
+  .adm67-link,
+  .adm64-table a {
+    color: #0f172a !important;
+    text-decoration: none !important;
+  }
+
+  .adm67-mono {
+    font-size: 7.5pt !important;
+  }
+
+  .adm64-pill,
+  .admin-status-badge {
+    border: 1px solid #64748b !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 7.5pt !important;
+    padding: 1px 4px !important;
+  }
+
+  .adm67-comparison-card .adm64-table th:nth-child(2),
+  .adm67-comparison-card .adm64-table td:nth-child(2),
+  .adm67-comparison-card .adm64-table th:nth-child(3),
+  .adm67-comparison-card .adm64-table td:nth-child(3),
+  .adm67-bestsellers-table th:nth-child(3),
+  .adm67-bestsellers-table td:nth-child(3),
+  .adm67-bestsellers-table th:nth-child(4),
+  .adm67-bestsellers-table td:nth-child(4) {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  .adm67-banner {
+    background: #f8fafc !important;
+    border: 1px solid #64748b !important;
+    color: #0f172a !important;
+    padding: 5px 8px !important;
+    font-size: 8.5pt !important;
+    margin-bottom: 6px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .adm67-disclaimer {
+    border-top: 1px solid #94a3b8 !important;
+    padding-top: 5px !important;
+    margin-top: 6px !important;
+    margin-bottom: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+
+@media print and (orientation: portrait) {
+  .adm67-sales-analytics-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .adm67-kpi-grid-financial {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .adm67-kpi-grid-financial .adm67-kpi-card-full-row .adm67-kpi-sub {
+    margin-left: 0 !important;
+  }
+}

@@ -1,0 +1,33 @@
+# GFH Corp — STAGING demo on Fly.io (optional; separate app from production).
+# Use: fly deploy -c fly.staging.toml --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=$env:GFH_STAGING_PUBLISHABLE_KEY
+app = "gfh-corp-staging-REPLACE-ME"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+  [build.args]
+    APP_MODE = "staging"
+    VITE_SUPABASE_URL = "https://lgixsxwtvzoqfnkyqbgd.supabase.co"
+    VITE_SUPABASE_OTP_LENGTH = "6"
+    VITE_APP_ENV = "staging"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    protocol = "http"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "256mb"

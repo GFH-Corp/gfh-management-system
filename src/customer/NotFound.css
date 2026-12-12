@@ -1,0 +1,147 @@
+.not-found-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f4f7fa;
+  color: #173b56;
+}
+
+.not-found-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 5%;
+  background-color: #173b56;
+  color: #ffffff;
+}
+
+.not-found-brand {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.not-found-brand strong {
+  display: block;
+  font-size: 24px;
+}
+
+.not-found-brand span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #c3d6e4;
+}
+
+.not-found-navigation {
+  display: flex;
+  gap: 28px;
+}
+
+.not-found-navigation a {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.not-found-navigation a:hover {
+  color: #c3d6e4;
+}
+
+.not-found-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.not-found-cart-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.not-found-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.not-found-card {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.not-found-code {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: #e2eaf0;
+  color: #173b56;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.not-found-card h1 {
+  margin: 16px 0 10px;
+  font-size: 28px;
+  color: #173b56;
+}
+
+.not-found-card p {
+  margin: 0 0 28px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.not-found-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.not-found-primary,
+.not-found-secondary {
+  padding: 11px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.not-found-primary {
+  background-color: #173b56;
+  color: #ffffff;
+}
+
+.not-found-primary:hover {
+  background-color: #234c65;
+}
+
+.not-found-secondary {
+  border: 1px solid #cbd5e1;
+  color: #173b56;
+  background-color: #ffffff;
+}
+
+.not-found-secondary:hover {
+  background-color: #f8fafc;
+}
+
+.not-found-footer {
+  text-align: center;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 18px;
+  font-size: 12px;
+  color: #64748b;
+}

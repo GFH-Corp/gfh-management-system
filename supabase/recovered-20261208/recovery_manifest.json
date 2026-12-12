@@ -1,0 +1,77 @@
+{
+  "source": "GFH Corp development snapshot, 2026-12-08",
+  "files": [
+    {
+      "filename": "migrations_archive/20261204022338_gfh_read_only_catalog_availability.sql",
+      "bytes": 2183,
+      "md5": "4bf2340f1b62ce993c512fd8c5a3aabc"
+    },
+    {
+      "filename": "migrations_archive/20261207121838_gfh_secure_customer_checkout.sql",
+      "bytes": 25081,
+      "md5": "1b61fde1a54bc36a8f04bdb2a4a19016"
+    },
+    {
+      "filename": "migrations_archive/20261207134633_gfh_customer_address_book.sql",
+      "bytes": 11179,
+      "md5": "dfa83f68ef718b471fb5417d61093548"
+    },
+    {
+      "filename": "migrations_archive/20261207142906_gfh_admin_read_foundation.sql",
+      "bytes": 11485,
+      "md5": "69c7288789fce4074ac82f7b5fdc17fb"
+    },
+    {
+      "filename": "migrations_archive/20261207145609_gfh_admin_historical_analytics.sql",
+      "bytes": 7987,
+      "md5": "47dd7c9d441b776b8de21db0776539f5"
+    },
+    {
+      "filename": "migrations_archive/20261207162101_gfh_order_processing_workflow.sql",
+      "bytes": 17211,
+      "md5": "f0dce4377708090030220a06cfaf62a4"
+    },
+    {
+      "filename": "migrations_archive/20261207170142_gfh_cash_order_fulfillment.sql",
+      "bytes": 26060,
+      "md5": "d36556025eddb6a11b6c881c5120a024"
+    },
+    {
+      "filename": "migrations_archive/20261208041509_gfh_admin_catalog_inventory.sql",
+      "bytes": 46647,
+      "md5": "4224f9a6e9985ca075a707d2727bb6e9"
+    },
+    {
+      "filename": "migrations_archive/20261208062024_gfh_supplier_purchase_receiving.sql",
+      "bytes": 49854,
+      "md5": "a76ab004eff24d73fd4fbbcb31ca39e8"
+    },
+    {
+      "filename": "migrations_archive/20261208074204_gfh_staff_cash_pos.sql",
+      "bytes": 39845,
+      "md5": "4e2dbe3de58efe3bb4ce6c6e7053df7f"
+    },
+    {
+      "filename": "migrations_archive/20261208074426_gfh_staff_access_epoch_hardening.sql",
+      "bytes": 3322,
+      "md5": "77939cfbbad56c2cc3971e92a1e39463"
+    },
+    {
+      "filename": "migrations_archive/20261208105038_gfh_sales_reports_analytics.sql",
+      "bytes": 35352,
+      "md5": "5ecee88c2b239882b99d743bd4aa1569"
+    },
+    {
+      "filename": "migrations_archive/20261208105152_gfh_report_consistency_refinement.sql",
+      "bytes": 2052,
+      "md5": "67bbb1eb0ed4cf3a28e44e9167beac54"
+    },
+    {
+      "filename": "recovery_candidate/gfh_schema_baseline.sql",
+      "bytes": 336275,
+      "md5": "95e9a0f62babea36f58cc674fcddcc93"
+    }
+  ],
+  "status": "byte-verified export; schema restoration NOT verified",
+  "warning": "Historical archive and current schema candidate are alternatives, not a migration chain. Never apply either to the existing project."
+}

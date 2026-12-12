@@ -1,0 +1,39 @@
+# GFH Corp — PRODUCTION on Fly.io (placeholder app name; replace after owner approval)
+# Public build-time values only. The publishable key is passed on the CLI:
+#   fly deploy --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=$env:GFH_PROD_PUBLISHABLE_KEY
+app = "gfh-food-and-beverages"
+primary_region = "sin"   # Singapore (closest to the Philippines); "nrt" (Tokyo) is the alternative
+
+[build]
+  dockerfile = "Dockerfile"
+
+  [build.args]
+    APP_MODE = "production"
+    VITE_SUPABASE_URL = "https://pzejcnkyoavzchvwkyig.supabase.co"
+    VITE_SUPABASE_OTP_LENGTH = "6"
+    VITE_APP_ENV = ""
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    protocol = "http"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "256mb"

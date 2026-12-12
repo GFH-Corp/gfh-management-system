@@ -1,0 +1,153 @@
+/* Shared Product & Variant Image Presentation Frame
+ * Enforces pure white (#FFFFFF) background (including inside admin dark mode),
+ * centered object-fit: contain, consistent padding, reserved dimensions, and zero black bars.
+ */
+
+.gfh-img-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  overflow: hidden;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.gfh-img-frame-photo {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  background-color: #ffffff;
+}
+
+/* Placeholder presentation (uniform size, soft blue icon badge matching approved theme) */
+.gfh-img-frame.is-placeholder {
+  background-color: #ffffff;
+}
+
+.gfh-img-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  color: #2167be;
+  text-align: center;
+}
+
+.gfh-img-placeholder-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background-color: #f1f6fe;
+  border: 1px solid #dce8fa;
+  color: #2167be;
+}
+
+.gfh-img-placeholder.compact .gfh-img-placeholder-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.gfh-img-placeholder-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.25;
+  padding: 0 8px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Variant-specific reserved dimensions (zero CLS on load or variant switch) */
+
+.gfh-img-frame--catalog {
+  width: 100%;
+  height: 190px;
+  padding: 12px;
+  border-bottom: 1px solid #e8eff8;
+}
+
+.gfh-img-frame--details {
+  width: 100%;
+  height: 260px;
+  padding: 16px;
+  border: 1px solid #d9e7fa;
+  border-radius: 14px;
+}
+
+.gfh-img-frame--cart {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.gfh-img-frame--checkout {
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  border: 1px solid #dbe5f0;
+  border-radius: 8px;
+}
+
+.gfh-img-frame--pos {
+  width: 100%;
+  height: 120px;
+  padding: 8px;
+  border: 1px solid var(--admin-border, #dce5f2);
+  border-radius: 10px;
+}
+
+.gfh-img-frame--admin-thumb {
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid var(--admin-border, #dce5f2);
+  border-radius: 9px;
+}
+
+.gfh-img-frame--admin-thumb .gfh-img-placeholder.compact .gfh-img-placeholder-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.gfh-img-frame--admin-preview {
+  width: 96px;
+  height: 96px;
+  padding: 6px;
+  border: 1px solid var(--admin-border, #dce5f2);
+  border-radius: 12px;
+}
+
+@media (max-width: 560px) {
+  .gfh-img-frame--catalog {
+    height: 145px;
+    padding: 10px;
+  }
+
+  .gfh-img-frame--catalog .gfh-img-placeholder-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+
+  .gfh-img-frame--details {
+    height: 220px;
+    padding: 12px;
+  }
+}

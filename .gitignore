@@ -1,0 +1,69 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+.env.staging
+.env.staging.local
+.env.production.local
+gfh-db-export*.csv
+phase10-approved-identities.csv
+phase10-commit-receipt.csv
+phase10-main-*.csv
+phase103-commit-receipt.csv
+phase103-main-receipt.csv
+staging-qa-report-*.json
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Database exports and backups
+GFH_READ_ONLY_EXPORT.sql
+unpack-gfh-export.cjs
+*.dump
+*.backup
+*.bak
+
+# Private credentials
+*.pem
+*.key
+*.pfx
+*.p12
+.pgpass
+pgpass.conf
+pg_service.conf
+.pg_service.conf
+.mcp.json
+
+# Supabase local metadata
+supabase/.temp/
+supabase/.branches/
+
+# Unfinished academic dataset and internal runbooks
+datasets/phase10/
+PHASE9_HANDOFF.md
+PHASE10_HANDOFF.md
+PHASE10_1_IMPORT_PREPARATION.md
+PHASE10_2_PRODUCTION.md
+datasets/phase10-3/
