@@ -18,6 +18,7 @@ src/.env.local
 # Data exports, QA artifacts, backend material not needed for the static build
 gfh-db-export*.csv
 datasets/phase10
+catalog-assets/originals
 datasets/phase10-3/*
 !datasets/phase10-3/catalog-preview.json
 phase10-approved-identities.csv

@@ -16,12 +16,21 @@ export async function testMain(db, sql, copy, fixture, identities) {
   }
   localFiles.actor_map=localFiles.identity_map
   const owner='00000000-0000-4000-8000-000000000001'
-  await sql("update public.user_roles set role='customer'; insert into auth.users(id,email) values ('"+owner+"','release-owner@local.example'); update public.user_roles set role='admin' where user_id='"+owner+"'")
   const verifyRemoval=process.argv.includes('--test-recovery')
-  const plans=['main-employee-attribution','main-import']
+  const masterRelease=process.argv.includes('--master')
+  const plans=['main-import']
+  if(masterRelease) {
+    // The catalog alignment reuses the existing banned fixture roles.
+    await sql(`insert into gfh_private.staff_accounts(id,email,display_name,user_id,status,created_by,activated_at,access_since)
+      select e.id,'cashier@academic.example',e.display_name,e.id,'active',a.id,now(),now()
+      from employees e join employees a on a.role='admin' where e.role='cashier'`)
+  } else {
+    await sql("update public.user_roles set role='customer'; insert into auth.users(id,email) values ('"+owner+"','release-owner@local.example'); update public.user_roles set role='admin' where user_id='"+owner+"'")
+    plans.unshift('main-employee-attribution')
+  }
   if(verifyRemoval) plans.push('main-recovery')
   for (const name of plans) {
-    const dir=process.argv.includes('--master') && name!=='main-employee-attribution'?'datasets/phase10-3/':'datasets/phase10/'
+    const dir=masterRelease?'datasets/phase10-3/':'datasets/phase10/'
     const script=readFileSync(dir+name+'.sql','utf8')
     const body=script.slice(script.indexOf('begin isolation level serializable;'),script.indexOf('\\if :{?approved_action}')).replace(":'owner_profile'","'"+owner+"'")
     let pending=[]
@@ -54,5 +63,6 @@ export async function testMain(db, sql, copy, fixture, identities) {
   }
   if(!verifyRemoval) await sql('rollback')
   assert.equal(await sql('select count(*)::int from public.sales'),0)
-  console.log('Main transaction, three annual comparisons, catalog quarantine, inventory reconciliation and rollback passed locally.')
+  console.log('Annual comparisons, catalog quarantine and inventory reconciliation passed locally.')
+  console.log(verifyRemoval?'Targeted recovery passed; the seven original categories survived.':'Import rollback passed.')
 }

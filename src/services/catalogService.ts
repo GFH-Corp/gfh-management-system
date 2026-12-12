@@ -186,7 +186,14 @@ function mapVariant(
 }
 
 export async function fetchCatalog(): Promise<CatalogSnapshot> {
-  if (academicPreview) return (await import('../../datasets/phase10-3/catalog-preview.json')).default
+  if (academicPreview) {
+    const previews = import.meta.glob<CatalogSnapshot>(
+      '../../datasets/phase10-3/catalog-preview.json', { import: 'default' }
+    )
+    const loadPreview = previews['../../datasets/phase10-3/catalog-preview.json']
+    if (!loadPreview) throw new Error('Start the local catalog with npm run dev:academic.')
+    return loadPreview()
+  }
   if (!supabase) {
     throw new Error(
       supabaseConfigError || 'Supabase client is not configured.'

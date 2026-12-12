@@ -48,6 +48,20 @@ for(const r of master.rows) {
   const u=add('selling_units',{id:id('case/'+r.sku),variant_id:v.id,unit_name:'case',pieces_per_unit:pieces,price:money(price),is_online_enabled:true,is_active:true,created_at:beginning})
   variants.push({v,u,product,brand,pieces,price,shelfLifeDays:[180,120,210,240,540,365,365][g],lots:[]})
 }
+const preview={
+  categories:cats.map(c=>({id:c.id,name:c.name,sortOrder:c.sort_order})),
+  brands:[...brands.values()].map(b=>({id:b.id,name:b.name})),
+  products:[...parents.values()].map(p=>{
+    const children=variants.filter(x=>x.product.id===p.id)
+    const cat=cats.find(c=>c.id===p.category_id)
+    return {id:p.id,name:p.name,categoryId:cat.id,categoryName:cat.name,brandId:p.brand_id,brandName:children[0].brand.name,description:p.description,imagePath:null,
+      variants:children.map(({v,u})=>({id:v.id,productId:p.id,sku:v.sku,variantName:v.variant_name,sizeLabel:v.size_label,imagePath:v.image_path,
+        sellingUnits:[{id:u.id,variantId:v.id,unitName:'case',piecesPerUnit:u.pieces_per_unit,price:Number(u.price)}]}))}
+  })
+}
+writeFileSync(dir+'/catalog-preview.json',JSON.stringify(preview)+'\n')
+if (process.argv.includes('--preview-only')) process.exit(0)
+
 const towns=['Quezon City','Pasig','Marikina','Manila','Mandaluyong']
 const customers=Array.from({length:200},(_,i)=>add('customers',{first_name:['Hiraya','Amihan','Lira','Tala','Sinag'][i%5],last_name:'Academic '+String(i+1).padStart(3,'0'),email:'buyer'+(i+1)+'@academic.example',phone:'DEMO-'+String(i+1).padStart(4,'0'),city:towns[i%5],street:(i+1)+' Fictional Market Lane',created_at:beginning}))
 const employees=['admin','cashier'].map(role=>add('employees',{role,display_name:'Academic '+role,created_at:beginning}))
@@ -221,18 +235,6 @@ for (const [table, records] of Object.entries(rows)) {
 }
 writeFileSync(dir+'/counts-by-year.csv',annual.join('\n')+'\n')
 
-const preview={
-  categories:cats.map(c=>({id:c.id,name:c.name,sortOrder:c.sort_order})),
-  brands:[...brands.values()].map(b=>({id:b.id,name:b.name})),
-  products:[...parents.values()].map(p=>{
-    const children=variants.filter(x=>x.product.id===p.id)
-    const cat=cats.find(c=>c.id===p.category_id)
-    return {id:p.id,name:p.name,categoryId:cat.id,categoryName:cat.name,brandId:p.brand_id,brandName:children[0].brand.name,description:p.description,imagePath:null,
-      variants:children.map(({v,u})=>({id:v.id,productId:p.id,sku:v.sku,variantName:v.variant_name,sizeLabel:v.size_label,imagePath:v.image_path,
-        sellingUnits:[{id:u.id,variantId:v.id,unitName:'case',piecesPerUnit:u.pieces_per_unit,price:Number(u.price)}]}))}
-  })
-}
-writeFileSync(dir+'/catalog-preview.json',JSON.stringify(preview)+'\n')
 const pricing=['sku,case_price_php,pricing_basis,simulated_piece_price_php,acquisition_cost_basis']
 for(const r of master.rows) pricing.push([r.sku,money(r.caseCents),r.priceBasis,r.reference_case_price_php?'':money(r.caseCents/Number(r.pieces_per_case)),'simulated_receipt_cost'].join(','))
 writeFileSync(dir+'/academic-pricing.csv',pricing.join('\n')+'\n')

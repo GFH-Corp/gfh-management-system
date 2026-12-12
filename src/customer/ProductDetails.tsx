@@ -19,6 +19,7 @@ import { useCart } from '../context/CartContext'
 import { useCheckout } from '../context/CheckoutContext'
 import { UNSUPPORTED_BROWSER_STORAGE_MESSAGE } from '../utils/cartStorage.ts'
 import AccountNav from '../components/AccountNav'
+import { catalogTitle, localVariantPhoto, previewNotice, previewStockLabel } from '../utils/catalogPresentation'
 import ProductImageFrame from '../components/ProductImageFrame.tsx'
 import './ProductDetails.css'
 
@@ -129,14 +130,7 @@ function ProductDetails() {
 
   const selectedUnit = selectedVariant.sellingUnits.at(0)
 
-  const variantNamePart =
-    selectedVariant.variantName &&
-    selectedVariant.variantName.toLowerCase() !== product.name.toLowerCase()
-      ? ` ${selectedVariant.variantName}`
-      : ''
-
-  const variantTitle =
-    `${product.brandName} ${product.name}${variantNamePart} ${selectedUnit?.unitName ?? ''}`.trim()
+  const variantTitle = catalogTitle(product, selectedVariant)
 
   const caseSizeLabel = selectedUnit ? formatWholesalePackaging(selectedVariant, selectedUnit) : selectedVariant.sizeLabel
 
@@ -148,6 +142,8 @@ function ProductDetails() {
     availablePieces,
     selectedUnit?.piecesPerUnit
   )
+
+  const stockLabel = academicPreview ? previewStockLabel : stockInfo.label
 
   const usedPiecesInCart = cartItems
     .filter((item) => item.variantId === selectedVariant.id)
@@ -253,11 +249,13 @@ function ProductDetails() {
         <div className="details-card">
           <div className="details-left">
             <ProductImageFrame
+              key={selectedVariant.id}
               variant="details"
               className="details-product-image"
+              directSrc={localVariantPhoto(product, selectedVariant)}
               variantImagePath={selectedVariant.imagePath}
               
-              alt={variantTitle}
+              alt={[variantTitle, selectedVariant.sizeLabel].filter(Boolean).join(', ')}
               categoryName={product.categoryName}
               loading="eager"
             />
@@ -299,8 +297,8 @@ function ProductDetails() {
                   <span>Availability</span>
                   <strong>
                     {stockInfo.kind === 'unavailable'
-                      ? stockInfo.label
-                      : `${stockInfo.label} (${stockInfo.availableUnits} cases)`}
+                      ? stockLabel
+                      : `${stockLabel} (${stockInfo.availableUnits} cases)`}
                   </strong>
                 </div>
               </div>
@@ -320,13 +318,13 @@ function ProductDetails() {
 
               <span className={stockBadgeClass}>
                 <span className="details-stock-dot" aria-hidden="true" />
-                {stockInfo.label}
+                {stockLabel}
               </span>
             </div>
 
             <h1>{variantTitle}</h1>
 
-            {academicPreview && <p>Academic preview ? Simulated case price. Ordering unavailable.</p>}
+            {academicPreview && <p>{previewNotice}</p>}
             {selectedUnit && <div className="details-price-box">
               <div className="details-price-line">
                 <h2 className="details-price">
@@ -348,7 +346,7 @@ function ProductDetails() {
                   {product.variants.map((variant) => {
                     const label =
                       [variant.variantName !== product.name && variant.variantName, variant.sizeLabel]
-                        .filter(Boolean).join(' ? ') ||
+                        .filter(Boolean).join(' · ') ||
                       variant.sku ||
                       'Variant'
                     const active = variant.id === selectedVariant.id
@@ -425,7 +423,7 @@ function ProductDetails() {
               {maxAddableQuantity <= 0 ? (
                 <p className="quantity-error">
                   {stockInfo.kind === 'unavailable'
-                    ? 'Inventory availability is currently unavailable.'
+                    ? (academicPreview ? previewStockLabel : 'Inventory availability is currently unavailable.')
                     : usedPiecesInCart > 0
                       ? 'Maximum available stock for this variant is already in your cart.'
                       : 'No complete cases are available.'}

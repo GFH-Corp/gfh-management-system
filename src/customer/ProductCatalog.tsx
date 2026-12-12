@@ -20,6 +20,7 @@ import { useCart } from '../context/CartContext'
 import { useCheckout } from '../context/CheckoutContext'
 import { UNSUPPORTED_BROWSER_STORAGE_MESSAGE } from '../utils/cartStorage.ts'
 import AccountNav from '../components/AccountNav'
+import { catalogTitle, localVariantPhoto, previewNotice, previewStockLabel } from '../utils/catalogPresentation'
 import ProductImageFrame from '../components/ProductImageFrame.tsx'
 import './ProductCatalog.css'
 
@@ -148,25 +149,6 @@ function CategoryBadgeIcon({ category }: { category: string }) {
   }
 }
 
-function formatCardProductTitle(
-  product: CatalogProduct,
-  variant: CatalogVariant,
-  unit: CatalogSellingUnit | undefined
-) {
-  const baseParts = [product.brandName, product.name]
-  if (
-    variant.variantName &&
-    variant.variantName.toLowerCase() !== product.name.toLowerCase()
-  ) {
-    baseParts.push(variant.variantName)
-  }
-  const base = baseParts.join(' ').trim()
-  if (!unit || base.toLowerCase().endsWith(unit.unitName.toLowerCase())) {
-    return base
-  }
-  return `${base} ${unit.unitName}`
-}
-
 type CatalogCardItem = {
   key: string
   product: CatalogProduct
@@ -291,7 +273,7 @@ function ProductCatalog() {
         product,
         variant,
         unit,
-        title: formatCardProductTitle(product, variant, unit),
+        title: catalogTitle(product, variant),
         packagingLabel: unit ? formatWholesalePackaging(variant, unit) : variant.sizeLabel,
       }
     })
@@ -696,7 +678,7 @@ function ProductCatalog() {
                 {UNSUPPORTED_BROWSER_STORAGE_MESSAGE}
               </p>
             )}
-            {academicPreview && <p>Academic preview ? Simulated case prices. Ordering unavailable.</p>}
+            {academicPreview && <p>{previewNotice}</p>}
             <div className="catalog-results-bar">
               <div className="catalog-results-heading">
                 <h1>{selectedCategory}</h1>
@@ -774,6 +756,7 @@ function ProductCatalog() {
                     unit?.piecesPerUnit
                   )
 
+                  const stockLabel = academicPreview ? previewStockLabel : stockInfo.label
                   const usedPieces = cartItems
                     .filter((item) => item.variantId === variant.id)
                     .reduce((sum, item) => {
@@ -821,9 +804,10 @@ function ProductCatalog() {
                       <ProductImageFrame
                         variant="catalog"
                         className="catalog-product-image"
+                        directSrc={localVariantPhoto(product, variant)}
                         variantImagePath={variant.imagePath}
                         
-                        alt={title}
+                        alt={[title, variant.sizeLabel].filter(Boolean).join(', ')}
                         categoryName={product.categoryName}
                       />
 
@@ -837,7 +821,7 @@ function ProductCatalog() {
                             className="catalog-stock-dot"
                             aria-hidden="true"
                           />
-                          {stockInfo.label}
+                          {stockLabel}
                           {stockInfo.availableUnits > 0 && ` · ${stockInfo.availableUnits} cases`}
                         </span>
 
@@ -880,7 +864,7 @@ function ProductCatalog() {
                               Added to cart
                             </>
                           ) : stockInfo.kind === 'unavailable' ? (
-                            stockInfo.label
+                            stockLabel
                           ) : stockInfo.availableUnits <= 0 ? (
                             'Out of Stock'
                           ) : !canAddMore ? (

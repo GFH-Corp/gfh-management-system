@@ -1,0 +1,2 @@
+# The Phase 10.3 release manifest pins the exact bytes of the approved CSV.
+datasets/GFH_product_master_catalog.csv text eol=crlf

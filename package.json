@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "catalog:images": "node scripts/catalog-images.mjs",
     "dev": "vite",
+    "predev:academic": "node scripts/phase10-generate.mjs --preview-only",
     "dev:academic": "vite --mode academic --open /products",
     "dev:staging": "vite --mode staging --port 5174 --strictPort",
     "build": "tsc -b && vite build",
@@ -26,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "sharp": "0.35.6",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   },
