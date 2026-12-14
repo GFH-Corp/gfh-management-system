@@ -4,6 +4,8 @@ export const MAX_ANALYTICS_RANGE_DAYS = 3660
 export type ReportingPreset =
   | 'today'
   | 'yesterday'
+  | 'last_7_days'
+  | 'last_30_days'
   | 'this_week'
   | 'last_week'
   | 'this_month'
@@ -242,6 +244,16 @@ export function resolveReportingPeriod(
         label: 'This Week',
         isPartialCurrent: true,
       }
+    case 'last_7_days':
+    case 'last_30_days': {
+      const days = preset === 'last_7_days' ? 7 : 30
+      return {
+        start: addCalendarDays(todayManila, 1 - days),
+        end: todayManila,
+        label: `Last ${days} Days`,
+        isPartialCurrent: true,
+      }
+    }
     case 'last_week': {
       const thisMon = startOfManilaWeek(todayManila)
       return {
@@ -389,6 +401,8 @@ export function resolveComparisonPeriod(
         isEquivalentElapsed: false,
       }
     }
+    case 'last_7_days':
+    case 'last_30_days':
     case 'custom': {
       const spanDays = diffCalendarDaysInclusive(currentStart, currentEnd)
       const prevEnd = addCalendarDays(currentStart, -1)

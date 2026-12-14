@@ -1,5 +1,6 @@
 import { supabase, supabaseConfigError } from '../lib/supabaseClient'
 import { isValidCustomerUuid } from '../utils/cartStorage.ts'
+import { parseCategoryRevenue } from '../utils/dashboardCategories.ts'
 import {
   buildAdminSearchOrdersParams,
   classifyAdminError,
@@ -63,6 +64,17 @@ export async function fetchAdminDashboard(): Promise<AdminDashboardData> {
     if (err instanceof AdminServiceError) throw err
     throw new AdminServiceError(classifyAdminError(err))
   }
+}
+
+/** Optional aggregate supplied by the reviewed category reporting extension. */
+export async function fetchAdminCategoryRevenue(start: string, end: string, channel: AdminSalesChannel) {
+  const { data, error } = await requireConfiguredSupabase().rpc('admin_category_revenue', {
+    p_start: start, p_end: end, p_channel: channel,
+  })
+  if (error) throw new AdminServiceError(classifyAdminError(error))
+  const parsed = parseCategoryRevenue(data)
+  if (!parsed) throw new Error('Category totals could not be reconciled with merchandise revenue.')
+  return parsed
 }
 
 /** Loads historical business analytics via admin_sales_analytics RPC. */

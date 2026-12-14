@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatPhpCurrency } from '../../utils/adminModel.ts'
 import type {
   AdminAnalyticsGranularity,
@@ -46,14 +46,26 @@ export function SalesChart({
   series,
   granularity,
   channel,
+  lines = false,
 }: {
   series: AdminAnalyticsSeriesPoint[]
   granularity: AdminAnalyticsGranularity
   channel: AdminSalesChannel
+  lines?: boolean
 }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const plotRef = useRef<HTMLDivElement>(null)
+  const [lineWidth, setLineWidth] = useState(540)
 
   const hasNonZero = series.some((pt) => pt.online > 0 || pt.walk_in > 0)
+  useEffect(() => {
+    if (!lines || !hasNonZero || !plotRef.current) return
+    const observer = new ResizeObserver(([entry]) => {
+      setLineWidth(Math.max(260, Math.round(entry.contentRect.width)))
+    })
+    observer.observe(plotRef.current)
+    return () => observer.disconnect()
+  }, [lines, hasNonZero])
 
   if (series.length === 0 || !hasNonZero) {
     return (
@@ -72,7 +84,7 @@ export function SalesChart({
     )
   }
 
-  const width = 680
+  const width = lines ? lineWidth : 680
   const height = 250
   const padLeft = 58
   const padRight = 18
@@ -93,7 +105,11 @@ export function SalesChart({
 
   const yTicks = [0, 0.25, 0.5, 0.75, 1]
   const stepX = plotW / series.length
-  const labelStride = Math.max(1, Math.ceil(series.length / 8))
+  const lineX = (idx: number) => padLeft + (idx + 0.5) * stepX
+  const lineY = (value: number) => padTop + plotH * (1 - value / maxSeriesVal)
+  const onlineColor = lines ? 'var(--dash-online)' : '#2863BA'
+  const walkInColor = lines ? 'var(--dash-pos)' : '#4F91F7'
+  const labelStride = Math.max(1, Math.ceil(series.length / (lines ? Math.max(2, Math.floor(plotW / 68)) : 8)))
 
   const activePoint =
     hoveredIdx !== null && hoveredIdx >= 0 && hoveredIdx < series.length
@@ -101,13 +117,13 @@ export function SalesChart({
       : series[series.length - 1]
 
   return (
-    <div className="admin-chart-shell">
+    <div className="admin-chart-shell" ref={plotRef}>
       <div className="admin-chart-legend">
         {showOnline && (
           <span className="admin-legend-item">
             <span
               className="admin-legend-swatch"
-              style={{ background: '#2863BA' }}
+              style={{ background: onlineColor }}
             />
             Online sales
           </span>
@@ -116,14 +132,14 @@ export function SalesChart({
           <span className="admin-legend-item">
             <span
               className="admin-legend-swatch"
-              style={{ background: '#4F91F7' }}
+              style={{ background: walkInColor }}
             />
             Walk-in sales
           </span>
         )}
-        <span style={{ marginLeft: 'auto', fontSize: 12 }}>
+        {!lines && <span style={{ marginLeft: 'auto', fontSize: 12 }}>
           Granularity: <strong>{granularity}</strong>
-        </span>
+        </span>}
       </div>
 
       <svg
@@ -158,6 +174,12 @@ export function SalesChart({
           )
         })}
 
+        {lines && (['online', 'walk_in'] as const).filter(key => channel === null || key === channel).map(key => (
+          <polyline key={key} fill="none" stroke={key === 'online' ? onlineColor : walkInColor}
+            strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"
+            strokeDasharray={key === 'walk_in' ? '6 3' : undefined}
+            points={series.map((point, idx) => `${lineX(idx)},${lineY(point[key])}`).join(' ')} />
+        ))}
         {series.map((pt, idx) => {
           const groupX = padLeft + idx * stepX
           const barGap = 4
@@ -174,7 +196,7 @@ export function SalesChart({
           const walkInH = (pt.walk_in / maxSeriesVal) * plotH
 
           const showLabel =
-            idx % labelStride === 0 || idx === series.length - 1
+            idx % labelStride === 0 || (!lines && idx === series.length - 1)
           const isActive = activePoint.period_start === pt.period_start
 
           return (
@@ -183,6 +205,8 @@ export function SalesChart({
               tabIndex={0}
               onMouseEnter={() => setHoveredIdx(idx)}
               onFocus={() => setHoveredIdx(idx)}
+              onClick={() => setHoveredIdx(idx)}
+              aria-label={`${pt.period_start}: ${showOnline ? 'Online ' + formatPhpCurrency(pt.online) : ''} ${showWalkIn ? 'Walk-in ' + formatPhpCurrency(pt.walk_in) : ''}`}
               style={{ cursor: 'pointer', outline: 'none' }}
             >
               <rect
@@ -196,7 +220,11 @@ export function SalesChart({
                 rx="4"
               />
 
-              {showOnline && (
+              {lines && (series.length <= 7 || isActive) && <>
+                {showOnline && <circle cx={lineX(idx)} cy={lineY(pt.online)} r="4" fill={onlineColor} />}
+                {showWalkIn && <circle cx={lineX(idx)} cy={lineY(pt.walk_in)} r="3" fill={walkInColor} />}
+              </>}
+              {!lines && showOnline && (
                 <rect
                   x={startBarX}
                   y={padTop + plotH - onlineH}
@@ -207,7 +235,7 @@ export function SalesChart({
                 />
               )}
 
-              {showWalkIn && (
+              {!lines && showWalkIn && (
                 <rect
                   x={
                     showOnline

@@ -20,7 +20,18 @@ const CHANNELS: { value: AdminSalesChannel; label: string }[] = [
   { value: 'walk_in', label: 'Walk-in' },
 ]
 
+const DASHBOARD_PRESETS: { id: ReportingPreset; label: string }[] = [
+  { id: 'today', label: 'Today' },
+  { id: 'yesterday', label: 'Yesterday' },
+  { id: 'last_7_days', label: 'Last 7 Days' },
+  { id: 'last_30_days', label: 'Last 30 Days' },
+  { id: 'this_month', label: 'This Month' },
+  { id: 'this_year', label: 'This Year' },
+  { id: 'custom', label: 'Custom Date Range' },
+]
+
 export function DateRangeFilter({
+  compact = false,
   preset,
   customStart,
   customEnd,
@@ -40,6 +51,7 @@ export function DateRangeFilter({
   onChangeChannel,
   onToggleCompare,
 }: {
+  compact?: boolean
   preset: ReportingPreset
   customStart: string
   customEnd: string
@@ -61,7 +73,7 @@ export function DateRangeFilter({
 }) {
   return (
     <div className="admin-toolbar-card" aria-label="Business performance reporting toolbar">
-      <div className="admin-preset-row" role="group" aria-label="Reporting period presets">
+      {!compact && <div className="admin-preset-row" role="group" aria-label="Reporting period presets">
         {PRESETS.map((item) => (
           <button
             key={item.id}
@@ -73,11 +85,26 @@ export function DateRangeFilter({
             {item.label}
           </button>
         ))}
-      </div>
+      </div>}
 
       <div className="admin-toolbar-controls">
         <div className="admin-control-group">
-          <div className="admin-field">
+          {compact ? <>
+            <label className="admin-field">
+              <span>Date range</span>
+              <select className="admin-input" value={preset} onChange={e => onSelectPreset(e.target.value as ReportingPreset)}>
+                {DASHBOARD_PRESETS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
+            </label>
+            <label className="admin-field">
+              <span>Sales channel</span>
+              <select className="admin-input" value={channel ?? ''} onChange={e => onChangeChannel((e.target.value || null) as AdminSalesChannel)}>
+                <option value="">All Channels</option>
+                <option value="online">Online Sales</option>
+                <option value="walk_in">Walk-in Sales</option>
+              </select>
+            </label>
+          </> : <div className="admin-field">
             <span>Sales channel</span>
             <div className="admin-segmented" role="group" aria-label="Sales channel">
               {CHANNELS.map((opt) => (
@@ -92,8 +119,7 @@ export function DateRangeFilter({
                 </button>
               ))}
             </div>
-          </div>
-
+          </div>}
           {preset === 'custom' && (
             <>
               <label className="admin-field">
@@ -139,19 +165,19 @@ export function DateRangeFilter({
         </div>
       )}
 
-      <div className="admin-period-summary">
+      {(!compact || !rangeError) && <div className="admin-period-summary">
         <span>
-          <strong>Selected period (Asia/Manila, weeks begin Monday):</strong>{' '}
+          <strong>{compact ? 'Selected period · Asia/Manila' : 'Selected period (Asia/Manila, weeks begin Monday):'}</strong>{' '}
           {formatManilaDateLabel(activeStart)} – {formatManilaDateLabel(activeEnd)}
         </span>
         {showCompare && compareEnabled && (
           <span>
-            <strong>Comparing against ({comparisonLabel}):</strong>{' '}
+            <strong>{compact ? comparisonLabel : `Comparing against (${comparisonLabel}):`}</strong>{' '}
             {formatManilaDateLabel(comparisonStart)} –{' '}
             {formatManilaDateLabel(comparisonEnd)}
           </span>
         )}
-      </div>
+      </div>}
     </div>
   )
 }
