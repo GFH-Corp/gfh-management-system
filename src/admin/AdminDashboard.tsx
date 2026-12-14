@@ -57,7 +57,6 @@ import {
   StockAlertBadge,
 } from './components/OrderStatusBadge.tsx'
 import SalesChart from './components/SalesChart.tsx'
-import { OrderDistribution, ProductRanking, RevenueMix } from './components/DashboardCharts.tsx'
 import './styles/dashboard.css'
 
 const ACTIVE_QUICK_ACTIONS = [
@@ -113,6 +112,7 @@ function AdminDashboard() {
   const [customEnd, setCustomEnd] = useState(() => initialToday)
   const [channel, setChannel] = useState<AdminSalesChannel>(null)
   const [compareEnabled, setCompareEnabled] = useState(true)
+  const [salesChartType, setSalesChartType] = useState<'bar' | 'line'>('bar')
   const [topProductMode, setTopProductMode] = useState<'revenue' | 'pieces'>(
     'revenue'
   )
@@ -622,9 +622,19 @@ function AdminDashboard() {
                         ' Week/month bucket labels may start earlier; totals reflect only the selected dates.'}
                     </p>
                   </div>
+                  <div className="admin-segmented" role="group" aria-label="Sales performance chart type">
+                    {(['bar', 'line'] as const).map(type => (
+                      <button key={type} type="button" aria-pressed={salesChartType === type}
+                        className={salesChartType === type ? 'active' : ''}
+                        onClick={() => setSalesChartType(type)}>
+                        {type === 'bar' ? 'Bar Chart' : 'Line Chart'}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <SalesChart
+                  lines={salesChartType === 'line'}
                   series={analytics.series}
                   granularity={analytics.granularity}
                   channel={channel}
@@ -933,23 +943,13 @@ function AdminDashboard() {
               </div>
             </div>
             <section className="dash admin-section" aria-label="Additional dashboard analytics">
-              <div className="dash-grid">
-                <article className="admin-card">
-                  <h3 className="admin-card-title">Online and walk-in revenue</h3>
-                  <p className="admin-card-subtitle">Merchandise revenue by sales channel for the selected period.</p>
-                  <SalesChart lines series={analytics.series} granularity={analytics.granularity} channel={channel} />
-                </article>
-                <RevenueMix key={analytics.as_of} analytics={analytics} />
-                <ProductRanking analytics={analytics} />
-                {dashboard && <OrderDistribution orders={dashboard.orders} />}
-                <MetricCard
-                  label="Gross Profit Margin"
-                  value={formatNullablePercent(financialReport?.summary.gross_profit_available
-                    ? financialReport.summary.gross_margin_pct : null)}
-                  icon={<CurrencyIcon />}
-                  supportingText="Gross profit as a share of merchandise revenue"
-                />
-              </div>
+              <MetricCard
+                label="Gross Profit Margin"
+                value={formatNullablePercent(financialReport?.summary.gross_profit_available
+                  ? financialReport.summary.gross_margin_pct : null)}
+                icon={<CurrencyIcon />}
+                supportingText="Gross profit as a share of merchandise revenue"
+              />
               <small className="dash-demo">Academic demonstration · historical data includes simulated transactions.</small>
             </section>
           </>

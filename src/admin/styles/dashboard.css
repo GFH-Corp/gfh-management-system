@@ -1,10 +1,12 @@
-.dash {
+.admin-chart-shell, .dash {
   --dash-online: #2869bc;
   --dash-pos: #087f78;
+}
+.dash {
   container-type: inline-size;
   font-variant-numeric: tabular-nums;
 }
-[data-admin-theme="dark"] .dash {
+[data-admin-theme="dark"] :is(.admin-chart-shell, .dash) {
   --dash-online: #78afff;
   --dash-pos: #54d3c4;
 }
