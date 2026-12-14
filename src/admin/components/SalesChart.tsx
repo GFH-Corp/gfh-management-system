@@ -146,7 +146,7 @@ export function SalesChart({
         className="admin-chart-svg"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label="Sales performance chart comparing online and walk-in merchandise revenue"
+        aria-label="Sales performance chart comparing online and walk-in merchandise sales"
       >
         {yTicks.map((ratio) => {
           const y = padTop + plotH - ratio * plotH

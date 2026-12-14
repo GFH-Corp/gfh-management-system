@@ -56,6 +56,7 @@ import {
   OrderStatusBadge,
   StockAlertBadge,
 } from './components/OrderStatusBadge.tsx'
+import DistributionChart from './components/DistributionChart.tsx'
 import SalesChart from './components/SalesChart.tsx'
 import './styles/dashboard.css'
 
@@ -112,7 +113,6 @@ function AdminDashboard() {
   const [customEnd, setCustomEnd] = useState(() => initialToday)
   const [channel, setChannel] = useState<AdminSalesChannel>(null)
   const [compareEnabled, setCompareEnabled] = useState(true)
-  const [salesChartType, setSalesChartType] = useState<'bar' | 'line'>('bar')
   const [topProductMode, setTopProductMode] = useState<'revenue' | 'pieces'>(
     'revenue'
   )
@@ -458,7 +458,7 @@ function AdminDashboard() {
           </span>
           <h1>Business Overview</h1>
           <p>
-            Signed in as {admin.displayName}. Track historical revenue
+            Signed in as {admin.displayName}. Track historical sales
             performance alongside live operational conditions.
           </p>
         </div>
@@ -569,7 +569,7 @@ function AdminDashboard() {
                 icon={<CurrencyIcon />}
                 comparison={paymentsComparison}
                 comparisonLabel={comparisonPeriod?.label}
-                supportingText="Confirmed cash payments received (distinct from merchandise revenue)"
+                supportingText="Confirmed cash payments received (distinct from merchandise sales)"
               />
 
               <MetricCard
@@ -604,7 +604,7 @@ function AdminDashboard() {
                             : ''
                         }`
                     : analytics.gross_profit_available
-                      ? 'Merchandise revenue minus tracked product cost'
+                      ? 'Merchandise sales minus tracked product cost'
                       : 'Awaiting product cost tracking enablement'
                 }
               />
@@ -622,19 +622,10 @@ function AdminDashboard() {
                         ' Week/month bucket labels may start earlier; totals reflect only the selected dates.'}
                     </p>
                   </div>
-                  <div className="admin-segmented" role="group" aria-label="Sales performance chart type">
-                    {(['bar', 'line'] as const).map(type => (
-                      <button key={type} type="button" aria-pressed={salesChartType === type}
-                        className={salesChartType === type ? 'active' : ''}
-                        onClick={() => setSalesChartType(type)}>
-                        {type === 'bar' ? 'Bar Chart' : 'Line Chart'}
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
                 <SalesChart
-                  lines={salesChartType === 'line'}
+                  lines
                   series={analytics.series}
                   granularity={analytics.granularity}
                   channel={channel}
@@ -646,53 +637,24 @@ function AdminDashboard() {
                   <div>
                     <h3 className="admin-card-title">Sales by Channel</h3>
                     <p className="admin-card-subtitle">
-                      Online vs. walk-in merchandise revenue share (online
+                      Online vs. walk-in merchandise sales share (online
                       pickup counts under Online).
                     </p>
                   </div>
                 </div>
 
-                {channelBreakdown && channelBreakdown.hasSales ? (
+                {channelBreakdown && (
                   <div className="admin-channel-bars">
-                    <div className="admin-channel-row">
-                      <div className="admin-channel-labels">
-                        <strong>Online</strong>
-                        <span>
-                          {formatPhpCurrency(analytics.online_sales)} (
-                          {(channelBreakdown.onlinePct ?? 0).toFixed(1)}%)
-                        </span>
-                      </div>
-                      <div className="admin-progress-track">
-                        <div
-                          className="admin-progress-fill online"
-                          style={{
-                            width: `${Math.min(100, channelBreakdown.onlinePct ?? 0)}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="admin-channel-row">
-                      <div className="admin-channel-labels">
-                        <strong>Walk-in</strong>
-                        <span>
-                          {formatPhpCurrency(analytics.walk_in_sales)} (
-                          {(channelBreakdown.walkInPct ?? 0).toFixed(1)}%)
-                        </span>
-                      </div>
-                      <div className="admin-progress-track">
-                        <div
-                          className="admin-progress-fill walk-in"
-                          style={{
-                            width: `${Math.min(100, channelBreakdown.walkInPct ?? 0)}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-
+                    <DistributionChart pie totalLabel="Sales by channel" format={formatPhpCurrency}
+                      empty="No channel sales in this reporting range."
+                      rows={[
+                        { label: 'Online', value: analytics.online_sales },
+                        { label: 'Walk-in', value: analytics.walk_in_sales },
+                      ]}
+                    />
                     <div className="admin-stat-mini-grid" style={{ marginTop: 8 }}>
                       <div className="admin-stat-mini">
-                        <span>Combined channel revenue</span>
+                        <span>Combined channel sales</span>
                         <strong>{formatPhpCurrency(channelBreakdown.total)}</strong>
                       </div>
                       <div className="admin-stat-mini">
@@ -700,14 +662,6 @@ function AdminDashboard() {
                         <strong>{formatPhpCurrency(analytics.delivery_fees)}</strong>
                       </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="admin-state-box">
-                    <strong>No channel revenue yet</strong>
-                    <span>
-                      Online and walk-in merchandise sales are both ₱0.00 in
-                      this reporting range.
-                    </span>
                   </div>
                 )}
               </div>
@@ -732,7 +686,7 @@ function AdminDashboard() {
                       className={topProductMode === 'revenue' ? 'active' : ''}
                       onClick={() => setTopProductMode('revenue')}
                     >
-                      By revenue
+                      By sales
                     </button>
                     <button
                       type="button"
@@ -759,7 +713,7 @@ function AdminDashboard() {
                           <th>Product Variant</th>
                           <th>Size</th>
                           <th>Pieces</th>
-                          <th>Revenue</th>
+                          <th>Sales</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -948,7 +902,7 @@ function AdminDashboard() {
                 value={formatNullablePercent(financialReport?.summary.gross_profit_available
                   ? financialReport.summary.gross_margin_pct : null)}
                 icon={<CurrencyIcon />}
-                supportingText="Gross profit as a share of merchandise revenue"
+                supportingText="Gross profit as a share of merchandise sales"
               />
               <small className="dash-demo">Academic demonstration · historical data includes simulated transactions.</small>
             </section>

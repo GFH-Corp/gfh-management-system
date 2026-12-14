@@ -14,7 +14,8 @@ function segmentsFor(rows: DistributionRow[], total: number) {
   })
 }
 
-export default function DistributionChart({ rows, totalLabel, format, empty }: {
+export default function DistributionChart({ rows, totalLabel, format, empty, pie = false }: {
+  pie?: boolean
   rows: DistributionRow[]
   totalLabel: string
   format: (value: number) => string
@@ -30,16 +31,16 @@ export default function DistributionChart({ rows, totalLabel, format, empty }: {
       <div className="dash-ring">
         <svg viewBox="0 0 120 120" aria-label={totalLabel} role="img">
           {segments.filter(row => row.value > 0).map(row => (
-            <circle key={row.label} cx="60" cy="60" r="49" pathLength="100"
-              fill="none" stroke={row.color} strokeWidth={row.label === active ? 16 : 13}
+            <circle key={row.label} cx="60" cy="60" r={pie ? 27 : 49} pathLength="100"
+              fill="none" stroke={row.color} strokeWidth={pie ? 54 : row.label === active ? 16 : 13}
               strokeDasharray={`${row.percent} ${100 - row.percent}`}
               strokeDashoffset={-row.offset} transform="rotate(-90 60 60)"
               onPointerEnter={() => setActive(row.label)} onClick={() => setActive(row.label)}>
-              <title>{row.label} · {format(row.value)} · {row.percent.toFixed(1)}%</title>
+              <title>{`${row.label} · ${format(row.value)} · ${row.percent.toFixed(1)}%`}</title>
             </circle>
           ))}
         </svg>
-        <div className="dash-ring-center"><small>{totalLabel}</small><strong>{format(total)}</strong></div>
+        {!pie && <div className="dash-ring-center"><small>{totalLabel}</small><strong>{format(total)}</strong></div>}
       </div>
       <ul className="dash-legend">
         {segments.map(row => (
