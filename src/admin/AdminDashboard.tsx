@@ -5,7 +5,7 @@ import {
   fetchAdminDashboard,
   fetchAdminSalesAnalytics,
 } from '../services/adminService.ts'
-import { AdminReportsServiceError, fetchAdminFinancialReport } from '../services/adminReportsService.ts'
+import { fetchAdminFinancialReport } from '../services/adminReportsService.ts'
 import {
   OrderFulfillmentServiceError,
   fetchAdminFulfillmentOverview,
@@ -15,6 +15,8 @@ import {
   isCurrentAdminRequest,
 } from '../utils/adminAuth.ts'
 import {
+  GROSS_PROFIT_UNAVAILABLE_TEXT,
+  computeChannelBreakdown,
   formatFulfillmentLabel,
   formatOrderTotalForStatus,
   formatPhpCurrency,
@@ -46,7 +48,6 @@ import {
   InventoryIcon,
   OrdersIcon,
   RefreshIcon,
-  ReportsIcon,
   SalesIcon,
 } from './components/AdminIcons.tsx'
 import DateRangeFilter from './components/DateRangeFilter.tsx'
@@ -56,7 +57,6 @@ import {
   StockAlertBadge,
 } from './components/OrderStatusBadge.tsx'
 import SalesChart from './components/SalesChart.tsx'
-
 import { OrderDistribution, ProductRanking, RevenueMix } from './components/DashboardCharts.tsx'
 import './styles/dashboard.css'
 
@@ -95,10 +95,6 @@ function formatGranularityLabel(granularity: string): string {
   return granularity
 }
 
-function dashboardPeriod(preset: ReportingPreset, today: string, start: string, end: string) {
-  return preset === 'custom' ? { start, end } : resolveReportingPeriod(preset, today)
-}
-
 function AdminDashboard() {
   const {
     admin,
@@ -117,7 +113,11 @@ function AdminDashboard() {
   const [customEnd, setCustomEnd] = useState(() => initialToday)
   const [channel, setChannel] = useState<AdminSalesChannel>(null)
   const [compareEnabled, setCompareEnabled] = useState(true)
-  const [loadedAnalytics, setAnalytics] = useState<AdminSalesAnalytics | null>(null)
+  const [topProductMode, setTopProductMode] = useState<'revenue' | 'pieces'>(
+    'revenue'
+  )
+
+  const [analytics, setAnalytics] = useState<AdminSalesAnalytics | null>(null)
   const [financialReport, setFinancialReport] =
     useState<AdminFinancialReportResponse | null>(null)
   const [previousAnalytics, setPreviousAnalytics] =
@@ -146,9 +146,10 @@ function AdminDashboard() {
   }, [admin.id])
 
   const todayManila = dashboard?.today ?? initialToday
-  const activePeriod = dashboardPeriod(preset, todayManila, customStart, customEnd)
-  const analytics = loadedAnalytics?.start === activePeriod.start && loadedAnalytics.end === activePeriod.end &&
-    loadedAnalytics.channel === channel ? loadedAnalytics : null
+  const activePeriod = resolveReportingPeriod(preset, todayManila, {
+    start: customStart,
+    end: customEnd,
+  })
   const rangeValidation = validateAnalyticsDateRange(
     activePeriod.start,
     activePeriod.end,
@@ -230,8 +231,15 @@ function AdminDashboard() {
     const requestAdminId = admin.id
     const reqSeq = ++analyticsSeqRef.current
 
-    const currentRange = dashboardPeriod(preset, todayManila, customStart, customEnd)
-    const check = validateAnalyticsDateRange(currentRange.start, currentRange.end, todayManila)
+    const currentRange = resolveReportingPeriod(preset, todayManila, {
+      start: customStart,
+      end: customEnd,
+    })
+    const check = validateAnalyticsDateRange(
+      currentRange.start,
+      currentRange.end,
+      todayManila
+    )
     if (!check.ok) {
       setAnalytics(null)
       setPreviousAnalytics(null)
@@ -250,21 +258,31 @@ function AdminDashboard() {
     setComparisonWarning('')
 
     try {
-      const params = { ...currentRange, channel }
-      // The financial report includes the complete sales analytics snapshot.
-      const currentPromise = fetchAdminFinancialReport(params).then(report => ({
-        current: report, report,
-      })).catch(async (err: unknown) => {
-        if (err instanceof AdminReportsServiceError && err.classified.requiresAuthRecheck) throw err
-        return { current: await fetchAdminSalesAnalytics(params), report: null }
+      const currentPromise = fetchAdminSalesAnalytics({
+        start: currentRange.start,
+        end: currentRange.end,
+        channel,
       })
-      const comparison = compPeriod
-        ? fetchAdminSalesAnalytics({ ...compPeriod, channel }).catch((err: unknown) => {
-            if (err instanceof AdminServiceError && err.classified.requiresAuthRecheck) throw err
-            return null
-          })
+
+      const financialPromise = fetchAdminFinancialReport({
+        start: currentRange.start,
+        end: currentRange.end,
+        channel,
+      }).catch(() => null)
+
+      const compPromise = compPeriod
+        ? fetchAdminSalesAnalytics({
+            start: compPeriod.start,
+            end: compPeriod.end,
+            channel,
+          }).catch(() => null)
         : Promise.resolve(null)
-      const [{ current: currentData, report: finData }, prevData] = await Promise.all([currentPromise, comparison])
+
+      const [currentData, prevData, finData] = await Promise.all([
+        currentPromise,
+        compPromise,
+        financialPromise,
+      ])
 
       if (
         !isCurrentAdminRequest(
@@ -300,7 +318,7 @@ function AdminDashboard() {
       setAnalytics(null)
       setPreviousAnalytics(null)
       setAnalyticsLoading(false)
-      if ((err instanceof AdminServiceError || err instanceof AdminReportsServiceError) && err.classified.requiresAuthRecheck) {
+      if (err instanceof AdminServiceError && err.classified.requiresAuthRecheck) {
         void onAuthErrorRecheck(getAdminAuthErrorReason(err.classified.code))
       }
       setAnalyticsError(
@@ -395,27 +413,92 @@ function AdminDashboard() {
         )
       : null
 
-  const summary = financialReport?.summary
-  const profit = summary?.gross_profit_available ? summary.gross_profit : null
-  const margin = summary?.gross_profit_available ? summary.gross_margin_pct : null
-  const busy = dashboardLoading || analyticsLoading
-  const lastUpdatedIso = [dashboard?.as_of, analytics?.as_of].filter((date): date is string => !!date)
-    .sort((a, b) => Date.parse(b) - Date.parse(a))[0]
+  const channelBreakdown = analytics
+    ? computeChannelBreakdown(analytics.online_sales, analytics.walk_in_sales)
+    : null
+
+  const topProducts =
+    analytics === null
+      ? []
+      : (topProductMode === 'revenue'
+          ? analytics.top_by_revenue
+          : analytics.top_by_pieces
+        ).slice(0, 5)
+
+  const lastUpdatedIso = dashboard?.as_of ?? analytics?.as_of ?? null
 
   return (
-    <div className="admin-container dash">
-      <header className="dash-heading">
-        <div><h1>Admin dashboard</h1><p>Merchandise performance and current operations</p></div>
-        <div className="dash-refresh">
-          {lastUpdatedIso && <small>Last updated {formatManilaDateTime(lastUpdatedIso)} PHT</small>}
-          <button type="button" className="admin-btn admin-btn-primary" aria-busy={busy}
-            disabled={busy} onClick={handleRefreshAll}>
-            <RefreshIcon />{busy ? 'Refreshing…' : 'Refresh'}
+    <div className="admin-container">
+      {/* Executive Business Overview Banner */}
+      <section className="admin-hero-banner" aria-label="Business overview">
+        <svg
+          className="admin-hero-decor"
+          viewBox="0 0 900 240"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <circle cx="820" cy="40" r="140" stroke="white" strokeWidth="1.5" />
+          <circle cx="820" cy="40" r="95" stroke="white" strokeWidth="1.2" />
+          <polygon
+            points="640,240 730,110 820,240"
+            stroke="white"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M0 190 Q 220 120 450 185 T 900 155"
+            stroke="white"
+            strokeWidth="1.5"
+          />
+        </svg>
+
+        <div className="admin-hero-content">
+          <span className="admin-hero-eyebrow">
+            Executive Dashboard · GFH-Corp
+          </span>
+          <h1>Business Overview</h1>
+          <p>
+            Signed in as {admin.displayName}. Track historical revenue
+            performance alongside live operational conditions.
+          </p>
+        </div>
+
+        <div className="admin-hero-actions">
+          <span className="admin-hero-timestamp">
+            {lastUpdatedIso
+              ? `Last updated: ${formatManilaDateTime(lastUpdatedIso)} (PHT)`
+              : 'Updating metrics...'}
+          </span>
+          <button
+            type="button"
+            className="admin-btn admin-btn-hero"
+            disabled={dashboardLoading || analyticsLoading}
+            onClick={handleRefreshAll}
+          >
+            <RefreshIcon />
+            <span>
+              {dashboardLoading || analyticsLoading
+                ? 'Refreshing...'
+                : 'Refresh data'}
+            </span>
           </button>
         </div>
-      </header>
-      <section className="admin-section" aria-label="Sales reporting">
-        <DateRangeFilter compact
+      </section>
+
+      {/* BUSINESS PERFORMANCE */}
+      <section className="admin-section" aria-labelledby="perf-heading">
+        <div className="admin-section-header">
+          <div className="admin-section-title-wrap">
+            <h2 id="perf-heading">Business Performance</h2>
+            <p>
+              Historical reporting controlled exclusively by the date range and
+              sales channel filters below.
+            </p>
+          </div>
+          <span className="admin-scope-pill">Historical Analytics</span>
+        </div>
+
+        <DateRangeFilter
           preset={preset}
           customStart={customStart}
           customEnd={customEnd}
@@ -435,14 +518,13 @@ function AdminDashboard() {
           onToggleCompare={setCompareEnabled}
         />
 
-        <small className="dash-demo">Academic demonstration · historical data includes simulated transactions.</small>
         {comparisonWarning && (
           <div className="admin-info-box" role="status">
             {comparisonWarning}
           </div>
         )}
 
-        {rangeValidation.ok && analyticsLoading ? (
+        {analyticsLoading ? (
           <div className="admin-card">
             <div className="admin-state-box" role="status">
               <strong>Loading historical sales analytics...</strong>
@@ -463,60 +545,415 @@ function AdminDashboard() {
         ) : analytics ? (
           <>
             <div className="admin-kpi-grid-4">
-              <MetricCard label="Total Merchandise Revenue" value={formatPhpCurrency(analytics.merchandise_sales)}
-                icon={<SalesIcon />} comparison={merchComparison} comparisonLabel={comparisonPeriod?.label}
-                supportingText={`Delivery fees excluded · ${formatPhpCurrency(analytics.delivery_fees)}`} />
-              <MetricCard label="Gross Profit" value={profit === null ? 'Unavailable' : formatPhpCurrency(profit)}
-                mutedValue={profit === null} icon={<CurrencyIcon />}
-                supportingText={summary ? `Cost coverage · ${formatNullablePercent(summary.cost_coverage_pct)}` : 'Financial report unavailable'} />
-              <MetricCard label="Gross Profit Margin" value={formatNullablePercent(margin)}
-                mutedValue={margin === null} icon={<ReportsIcon />}
-                supportingText="Gross profit as a share of merchandise revenue" />
-              <MetricCard label="Completed Sales Transactions"
+              <MetricCard
+                label="Merchandise Sales"
+                value={formatPhpCurrency(analytics.merchandise_sales)}
+                icon={<SalesIcon />}
+                comparison={merchComparison}
+                comparisonLabel={comparisonPeriod?.label}
+                supportingText={`Delivery fees (tracked separately): ${formatPhpCurrency(analytics.delivery_fees)}`}
+              />
+
+              <MetricCard
+                label="Completed Transactions"
                 value={analytics.completed_transactions.toLocaleString('en-PH')}
-                icon={<OrdersIcon />} comparison={txComparison} comparisonLabel={comparisonPeriod?.label}
-                supportingText={`Confirmed payments · ${formatPhpCurrency(analytics.confirmed_payments)}`} />
+                icon={<OrdersIcon />}
+                comparison={txComparison}
+                comparisonLabel={comparisonPeriod?.label}
+                supportingText={`Granularity: ${formatGranularityLabel(analytics.granularity)} aggregation`}
+              />
+
+              <MetricCard
+                label="Payments Collected"
+                value={formatPhpCurrency(analytics.confirmed_payments)}
+                icon={<CurrencyIcon />}
+                comparison={paymentsComparison}
+                comparisonLabel={comparisonPeriod?.label}
+                supportingText="Confirmed cash payments received (distinct from merchandise revenue)"
+              />
+
+              <MetricCard
+                label="Gross Profit"
+                value={
+                  financialReport
+                    ? financialReport.summary.gross_profit_available &&
+                      financialReport.summary.gross_profit !== null
+                      ? formatPhpCurrency(financialReport.summary.gross_profit)
+                      : 'Unavailable — incomplete cost records'
+                    : analytics.gross_profit_available &&
+                        analytics.gross_profit !== null
+                      ? formatPhpCurrency(analytics.gross_profit)
+                      : GROSS_PROFIT_UNAVAILABLE_TEXT
+                }
+                mutedValue={
+                  financialReport
+                    ? !financialReport.summary.gross_profit_available ||
+                      financialReport.summary.gross_profit === null
+                    : !analytics.gross_profit_available ||
+                      analytics.gross_profit === null
+                }
+                icon={<CurrencyIcon />}
+                supportingText={
+                  financialReport
+                    ? financialReport.summary.gross_profit_available
+                      ? `COGS: ${(financialReport.summary.cost_of_goods_sold === null ? 'Unavailable' : formatPhpCurrency(financialReport.summary.cost_of_goods_sold))} · Margin: ${formatNullablePercent(financialReport.summary.gross_margin_pct)}`
+                      : `Cost coverage: ${formatNullablePercent(financialReport.summary.cost_coverage_pct)}${
+                          financialReport.summary.fully_costed_gross_profit !==
+                          null
+                            ? ` · Fully costed subset: ${formatPhpCurrency(financialReport.summary.fully_costed_gross_profit)}`
+                            : ''
+                        }`
+                    : analytics.gross_profit_available
+                      ? 'Merchandise revenue minus tracked product cost'
+                      : 'Awaiting product cost tracking enablement'
+                }
+              />
             </div>
-            <div className="dash-grid">
-              <article className="admin-card">
-                <h3 className="admin-card-title">Sales channel performance</h3>
-                <p className="admin-card-subtitle">Merchandise revenue · {formatGranularityLabel(analytics.granularity)} totals in Philippine pesos</p>
-                <SalesChart lines series={analytics.series} granularity={analytics.granularity} channel={channel} />
-              </article>
-              <RevenueMix key={analytics.as_of} analytics={analytics} />
+
+            <div className="admin-two-col">
+              <div className="admin-card">
+                <div className="admin-card-header">
+                  <div>
+                    <h3 className="admin-card-title">Sales Performance</h3>
+                    <p className="admin-card-subtitle">
+                      Online vs. walk-in merchandise sales (
+                      {formatGranularityLabel(analytics.granularity)} buckets).
+                      {analytics.granularity !== 'day' &&
+                        ' Week/month bucket labels may start earlier; totals reflect only the selected dates.'}
+                    </p>
+                  </div>
+                </div>
+
+                <SalesChart
+                  series={analytics.series}
+                  granularity={analytics.granularity}
+                  channel={channel}
+                />
+              </div>
+
+              <div className="admin-card">
+                <div className="admin-card-header">
+                  <div>
+                    <h3 className="admin-card-title">Sales by Channel</h3>
+                    <p className="admin-card-subtitle">
+                      Online vs. walk-in merchandise revenue share (online
+                      pickup counts under Online).
+                    </p>
+                  </div>
+                </div>
+
+                {channelBreakdown && channelBreakdown.hasSales ? (
+                  <div className="admin-channel-bars">
+                    <div className="admin-channel-row">
+                      <div className="admin-channel-labels">
+                        <strong>Online</strong>
+                        <span>
+                          {formatPhpCurrency(analytics.online_sales)} (
+                          {(channelBreakdown.onlinePct ?? 0).toFixed(1)}%)
+                        </span>
+                      </div>
+                      <div className="admin-progress-track">
+                        <div
+                          className="admin-progress-fill online"
+                          style={{
+                            width: `${Math.min(100, channelBreakdown.onlinePct ?? 0)}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="admin-channel-row">
+                      <div className="admin-channel-labels">
+                        <strong>Walk-in</strong>
+                        <span>
+                          {formatPhpCurrency(analytics.walk_in_sales)} (
+                          {(channelBreakdown.walkInPct ?? 0).toFixed(1)}%)
+                        </span>
+                      </div>
+                      <div className="admin-progress-track">
+                        <div
+                          className="admin-progress-fill walk-in"
+                          style={{
+                            width: `${Math.min(100, channelBreakdown.walkInPct ?? 0)}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="admin-stat-mini-grid" style={{ marginTop: 8 }}>
+                      <div className="admin-stat-mini">
+                        <span>Combined channel revenue</span>
+                        <strong>{formatPhpCurrency(channelBreakdown.total)}</strong>
+                      </div>
+                      <div className="admin-stat-mini">
+                        <span>Delivery fees (separate)</span>
+                        <strong>{formatPhpCurrency(analytics.delivery_fees)}</strong>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="admin-state-box">
+                    <strong>No channel revenue yet</strong>
+                    <span>
+                      Online and walk-in merchandise sales are both ₱0.00 in
+                      this reporting range.
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
+
+            <div className="admin-two-col-even">
+              {/* Best-Selling Products */}
+              <div className="admin-card">
+                <div className="admin-card-header">
+                  <div>
+                    <h3 className="admin-card-title">
+                      Best-Selling Products (Top 5)
+                    </h3>
+                    <p className="admin-card-subtitle">
+                      Ranked across wholesale selling variants in the selected
+                      range.
+                    </p>
+                  </div>
+                  <div className="admin-segmented" role="group" aria-label="Product ranking metric">
+                    <button
+                      type="button"
+                      className={topProductMode === 'revenue' ? 'active' : ''}
+                      onClick={() => setTopProductMode('revenue')}
+                    >
+                      By revenue
+                    </button>
+                    <button
+                      type="button"
+                      className={topProductMode === 'pieces' ? 'active' : ''}
+                      onClick={() => setTopProductMode('pieces')}
+                    >
+                      By pieces
+                    </button>
+                  </div>
+                </div>
+
+                {topProducts.length === 0 ? (
+                  <div className="admin-state-box">
+                    <strong>No product sales in this period</strong>
+                    <span>
+                      Completed items will rank here once transactions occur.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Product Variant</th>
+                          <th>Size</th>
+                          <th>Pieces</th>
+                          <th>Revenue</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {topProducts.map((item) => (
+                          <tr key={item.variant_id}>
+                            <td>
+                              <strong>{item.product_name}</strong>
+                              <div
+                                style={{
+                                  fontSize: 12,
+                                  color: 'var(--admin-text-secondary)',
+                                }}
+                              >
+                                {[item.brand_name, item.variant_name]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </div>
+                            </td>
+                            <td>{item.size_label || '—'}</td>
+                            <td>{item.pieces.toLocaleString('en-PH')} pcs</td>
+                            <td>
+                              <strong>{formatPhpCurrency(item.revenue)}</strong>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Historical Comparison */}
+              <div className="admin-card">
+                <div className="admin-card-header">
+                  <div>
+                    <h3 className="admin-card-title">Historical Comparison</h3>
+                    <p className="admin-card-subtitle">
+                      {showComparison && comparisonPeriod
+                        ? `${formatManilaDateLabel(activePeriod.start)} – ${formatManilaDateLabel(activePeriod.end)} vs. ${formatManilaDateLabel(comparisonPeriod.start)} – ${formatManilaDateLabel(comparisonPeriod.end)}`
+                        : 'Enable "Compare with previous period" above to compare equivalent elapsed periods.'}
+                    </p>
+                  </div>
+                </div>
+
+                {!compareEnabled ? (
+                  <div className="admin-state-box">
+                    <strong>Period comparison disabled</strong>
+                    <span>
+                      Toggle &ldquo;Compare with previous period&rdquo; in the
+                      toolbar to load equivalent baseline numbers.
+                    </span>
+                  </div>
+                ) : !showComparison ? (
+                  <div className="admin-state-box">
+                    <span>
+                      Previous-period comparison data is unavailable right now.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Metric</th>
+                          <th>Selected</th>
+                          <th>Previous</th>
+                          <th>Change</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Merchandise Sales</td>
+                          <td>
+                            {formatPhpCurrency(analytics.merchandise_sales)}
+                          </td>
+                          <td>
+                            {formatPhpCurrency(
+                              previousAnalytics.merchandise_sales
+                            )}
+                          </td>
+                          <td>
+                            <strong>
+                              {merchComparison?.absoluteDelta !== null &&
+                              merchComparison?.absoluteDelta !== undefined
+                                ? `${merchComparison.absoluteDelta >= 0 ? '+' : ''}${formatPhpCurrency(merchComparison.absoluteDelta)}`
+                                : '—'}
+                            </strong>
+                            <div
+                              style={{
+                                fontSize: 11.5,
+                                color: 'var(--admin-text-secondary)',
+                              }}
+                            >
+                              {merchComparison?.summaryText}
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Delivery Fees</td>
+                          <td>{formatPhpCurrency(analytics.delivery_fees)}</td>
+                          <td>
+                            {formatPhpCurrency(previousAnalytics.delivery_fees)}
+                          </td>
+                          <td>
+                            <strong>
+                              {feesComparison?.absoluteDelta !== null &&
+                              feesComparison?.absoluteDelta !== undefined
+                                ? `${feesComparison.absoluteDelta >= 0 ? '+' : ''}${formatPhpCurrency(feesComparison.absoluteDelta)}`
+                                : '—'}
+                            </strong>
+                            <div
+                              style={{
+                                fontSize: 11.5,
+                                color: 'var(--admin-text-secondary)',
+                              }}
+                            >
+                              {feesComparison?.summaryText}
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Completed Transactions</td>
+                          <td>
+                            {analytics.completed_transactions.toLocaleString(
+                              'en-PH'
+                            )}
+                          </td>
+                          <td>
+                            {previousAnalytics.completed_transactions.toLocaleString(
+                              'en-PH'
+                            )}
+                          </td>
+                          <td>
+                            <strong>
+                              {txComparison?.absoluteDelta !== null &&
+                              txComparison?.absoluteDelta !== undefined
+                                ? `${txComparison.absoluteDelta >= 0 ? '+' : ''}${txComparison.absoluteDelta}`
+                                : '—'}
+                            </strong>
+                            <div
+                              style={{
+                                fontSize: 11.5,
+                                color: 'var(--admin-text-secondary)',
+                              }}
+                            >
+                              {txComparison?.summaryText}
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Payments Collected</td>
+                          <td>
+                            {formatPhpCurrency(analytics.confirmed_payments)}
+                          </td>
+                          <td>
+                            {formatPhpCurrency(
+                              previousAnalytics.confirmed_payments
+                            )}
+                          </td>
+                          <td>
+                            <strong>
+                              {paymentsComparison?.absoluteDelta !== null &&
+                              paymentsComparison?.absoluteDelta !== undefined
+                                ? `${paymentsComparison.absoluteDelta >= 0 ? '+' : ''}${formatPhpCurrency(paymentsComparison.absoluteDelta)}`
+                                : '—'}
+                            </strong>
+                            <div
+                              style={{
+                                fontSize: 11.5,
+                                color: 'var(--admin-text-secondary)',
+                              }}
+                            >
+                              {paymentsComparison?.summaryText}
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+            <section className="dash admin-section" aria-label="Additional dashboard analytics">
+              <div className="dash-grid">
+                <article className="admin-card">
+                  <h3 className="admin-card-title">Online and walk-in revenue</h3>
+                  <p className="admin-card-subtitle">Merchandise revenue by sales channel for the selected period.</p>
+                  <SalesChart lines series={analytics.series} granularity={analytics.granularity} channel={channel} />
+                </article>
+                <RevenueMix key={analytics.as_of} analytics={analytics} />
+                <ProductRanking analytics={analytics} />
+                {dashboard && <OrderDistribution orders={dashboard.orders} />}
+                <MetricCard
+                  label="Gross Profit Margin"
+                  value={formatNullablePercent(financialReport?.summary.gross_profit_available
+                    ? financialReport.summary.gross_margin_pct : null)}
+                  icon={<CurrencyIcon />}
+                  supportingText="Gross profit as a share of merchandise revenue"
+                />
+              </div>
+              <small className="dash-demo">Academic demonstration · historical data includes simulated transactions.</small>
+            </section>
           </>
         ) : null}
-        <div className="dash-grid">
-          {!analyticsLoading && analytics && <ProductRanking analytics={analytics} />}
-          {!dashboardLoading && dashboard && <OrderDistribution orders={dashboard.orders} />}
-        </div>
-        {showComparison && analytics && !analyticsLoading && (
-          <details className="dash-details">
-            <summary>Historical comparison</summary>
-            <div className="admin-card admin-table-wrap">
-              <table className="admin-table">
-                <caption>{comparisonPeriod?.label} · {comparisonPeriod && formatManilaDateLabel(comparisonPeriod.start)} – {comparisonPeriod && formatManilaDateLabel(comparisonPeriod.end)}</caption>
-                <thead><tr><th>Metric</th><th>Selected</th><th>Previous</th><th>Change</th></tr></thead>
-                <tbody>
-                  {[
-                    { label: 'Merchandise revenue', comparison: merchComparison, format: formatPhpCurrency },
-                    { label: 'Delivery fees', comparison: feesComparison, format: formatPhpCurrency },
-                    { label: 'Completed transactions', comparison: txComparison, format: (n: number) => n.toLocaleString('en-PH') },
-                    { label: 'Confirmed payments', comparison: paymentsComparison, format: formatPhpCurrency },
-                  ].map(({ label, comparison, format }) => (
-                    <tr key={label}>
-                      <th scope="row">{label}</th>
-                      <td>{comparison?.current != null ? format(comparison.current) : '—'}</td>
-                      <td>{comparison?.previous != null ? format(comparison.previous) : '—'}</td>
-                      <td>{comparison?.absoluteDelta != null && format(comparison.absoluteDelta)} <small>{comparison?.summaryText}</small></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        )}
       </section>
 
       {/* CURRENT OPERATIONS */}
@@ -525,7 +962,8 @@ function AdminDashboard() {
           <div className="admin-section-title-wrap">
             <h2 id="ops-heading">Current Operations</h2>
             <p>
-              Current order queue, customer accounts and inventory across all dates.
+              Live order queue, customer registrations, and stock status —
+              unaffected by historical reporting filters.
             </p>
           </div>
           <span className="admin-scope-pill">
@@ -555,7 +993,7 @@ function AdminDashboard() {
           </div>
         ) : dashboard ? (
           <>
-            <div className="admin-kpi-grid-4">
+            <div className="admin-kpi-grid-5">
               <MetricCard
                 label="Pending Orders"
                 value={dashboard.orders.pending.toLocaleString('en-PH')}
@@ -564,10 +1002,17 @@ function AdminDashboard() {
                 supportingText="Orders awaiting admin confirmation"
               />
 
-              <MetricCard label="Registered Customers" value={dashboard.customers.toLocaleString('en-PH')}
-                icon={<CustomersIcon />} supportingText="Registered customer accounts" />
               <MetricCard
-                label="Low Stock Products"
+                label="Awaiting Fulfillment"
+                value={dashboard.orders.awaiting_fulfillment.toLocaleString(
+                  'en-PH'
+                )}
+                icon={<OrdersIcon />}
+                supportingText="Confirmed, preparing, ready, or out for delivery"
+              />
+
+              <MetricCard
+                label="Low Stock"
                 value={dashboard.stock.low_stock_variants.toLocaleString(
                   'en-PH'
                 )}
@@ -579,7 +1024,7 @@ function AdminDashboard() {
               />
 
               <MetricCard
-                label="Out-of-Stock Products"
+                label="Out of Stock"
                 value={dashboard.stock.out_of_stock_variants.toLocaleString(
                   'en-PH'
                 )}
@@ -591,17 +1036,69 @@ function AdminDashboard() {
                 }
                 supportingText="Active variants with less than one complete case"
               />
+
+              <MetricCard
+                label="Near Expiration"
+                value={dashboard.stock.expiring_batches_30d.toLocaleString(
+                  'en-PH'
+                )}
+                icon={<AlertIcon />}
+                iconTone={
+                  dashboard.stock.expiring_batches_30d > 0
+                    ? 'warning'
+                    : 'default'
+                }
+                supportingText="Stock batches expiring within 30 days"
+              />
             </div>
-            <div className="dash-grid">
-              <article className="admin-card">
-                <h3 className="admin-card-title">Inventory alerts</h3>
-                <p className="admin-card-subtitle">Open the matching inventory view to inspect stock.</p>
-                <div className="dash-alerts">
-                  <Link to="/admin/inventory?status=low_stock"><span>Low-stock variants</span><strong>{dashboard.stock.low_stock_variants.toLocaleString('en-PH')} ›</strong></Link>
-                  <Link to="/admin/inventory?status=out_of_stock"><span>Out-of-stock variants</span><strong>{dashboard.stock.out_of_stock_variants.toLocaleString('en-PH')} ›</strong></Link>
-                  <Link to="/admin/inventory?tab=expiration"><span>Batches expiring in 30 days</span><strong>{dashboard.stock.expiring_batches_30d.toLocaleString('en-PH')} ›</strong></Link>
+
+            <div className="admin-two-col-even">
+              {/* Order Overview */}
+              <div className="admin-card">
+                <div className="admin-card-header">
+                  <div>
+                    <h3 className="admin-card-title">Order Overview</h3>
+                    <p className="admin-card-subtitle">
+                      Aggregate operational order counts plus registered customer
+                      accounts.
+                    </p>
+                  </div>
+                  <span className="admin-badge info">
+                    <CustomersIcon size={13} />
+                    <span style={{ marginLeft: 5 }}>
+                      {dashboard.customers.toLocaleString('en-PH')} customers
+                    </span>
+                  </span>
                 </div>
-              </article>
+
+                <div className="admin-stat-mini-grid">
+                  <div className="admin-stat-mini">
+                    <span>Pending confirmation</span>
+                    <strong>{dashboard.orders.pending.toLocaleString('en-PH')}</strong>
+                  </div>
+                  <div className="admin-stat-mini">
+                    <span>Awaiting fulfillment</span>
+                    <strong>
+                      {dashboard.orders.awaiting_fulfillment.toLocaleString(
+                        'en-PH'
+                      )}
+                    </strong>
+                  </div>
+                  <div className="admin-stat-mini">
+                    <span>Completed</span>
+                    <strong>
+                      {dashboard.orders.completed.toLocaleString('en-PH')}
+                    </strong>
+                  </div>
+                  <div className="admin-stat-mini">
+                    <span>Cancelled</span>
+                    <strong>
+                      {dashboard.orders.cancelled.toLocaleString('en-PH')}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
               {/* Inventory Summary */}
               <div className="admin-card">
                 <div className="admin-card-header">
@@ -644,6 +1141,7 @@ function AdminDashboard() {
                 </div>
               </div>
             </div>
+
             {/* In-Transit Inventory & Live Fulfillment */}
             <div className="admin-card">
               <div className="admin-card-header">
@@ -742,13 +1240,84 @@ function AdminDashboard() {
                 </>
               ) : null}
             </div>
-            <details className="dash-details">
-              <summary>Flagged stock and quick actions</summary>
+
+            <div className="admin-two-col-even">
+              {/* Recent Orders */}
+              <div className="admin-card">
+                <div className="admin-card-header">
+                  <div>
+                    <h3 className="admin-card-title">Recent Orders</h3>
+                    <p className="admin-card-subtitle">
+                      Latest 5 orders across pickup and delivery.
+                    </p>
+                  </div>
+                  <Link to="/admin/orders" className="admin-btn">
+                    View all orders
+                  </Link>
+                </div>
+
+                {dashboard.recent_orders.length === 0 ? (
+                  <div className="admin-state-box">
+                    <strong>No recent orders yet</strong>
+                    <span>Customer orders will appear here as they arrive.</span>
+                  </div>
+                ) : (
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Reference</th>
+                          <th>Fulfillment</th>
+                          <th>Amount</th>
+                          <th>Status</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dashboard.recent_orders.slice(0, 5).map((order) => (
+                          <tr key={order.id}>
+                            <td>
+                              <strong className="admin-mono">
+                                {order.order_number}
+                              </strong>
+                            </td>
+                            <td>
+                              {formatFulfillmentLabel(order.fulfillment_method)}
+                            </td>
+                            <td>
+                              {formatOrderTotalForStatus(
+                                order.total,
+                                order.status
+                              )}
+                            </td>
+                            <td>
+                              <OrderStatusBadge status={order.status} />
+                            </td>
+                            <td>
+                              <Link
+                                to={`/admin/orders/${order.id}`}
+                                style={{
+                                  color: 'var(--admin-primary)',
+                                  fontWeight: 600,
+                                  textDecoration: 'none',
+                                }}
+                              >
+                                Details
+                              </Link>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
               {/* Inventory Alerts */}
               <div className="admin-card">
                 <div className="admin-card-header">
                   <div>
-                    <h3 className="admin-card-title">Flagged product variants</h3>
+                    <h3 className="admin-card-title">Inventory Alerts</h3>
                     <p className="admin-card-subtitle">
                       Variants currently flagged as low stock or out of stock.
                     </p>
@@ -802,6 +1371,8 @@ function AdminDashboard() {
                   </div>
                 )}
               </div>
+            </div>
+
             {/* Quick Actions */}
             <div className="admin-card">
               <div className="admin-card-header">
@@ -836,75 +1407,6 @@ function AdminDashboard() {
                 ))}
               </div>
             </div>
-            </details>
-              {/* Recent Orders */}
-              <div className="admin-card dash-recent">
-                <div className="admin-card-header">
-                  <div>
-                    <h3 className="admin-card-title">Recent Orders</h3>
-                    <p className="admin-card-subtitle">
-                      Latest 5 orders across pickup and delivery.
-                    </p>
-                  </div>
-                  <Link to="/admin/orders" className="admin-btn">
-                    View all orders
-                  </Link>
-                </div>
-
-                {dashboard.recent_orders.length === 0 ? (
-                  <div className="admin-state-box">
-                    <strong>No recent orders yet</strong>
-                    <span>Customer orders will appear here as they arrive.</span>
-                  </div>
-                ) : (
-                  <div className="admin-table-wrap">
-                    <table className="admin-table">
-                      <thead>
-                        <tr>
-                          <th>Reference</th>
-                          <th>Placed (PHT)</th>
-                          <th>Fulfillment</th>
-                          <th>Amount</th>
-                          <th>Status</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {dashboard.recent_orders.slice(0, 5).map((order) => (
-                          <tr key={order.id}>
-                            <td>
-                              <strong className="admin-mono">
-                                {order.order_number}
-                              </strong>
-                            </td>
-                            <td>{formatManilaDateTime(order.created_at)}</td>
-                            <td>
-                              {formatFulfillmentLabel(order.fulfillment_method)}
-                            </td>
-                            <td>
-                              {formatOrderTotalForStatus(
-                                order.total,
-                                order.status
-                              )}
-                            </td>
-                            <td>
-                              <OrderStatusBadge status={order.status} />
-                            </td>
-                            <td>
-                              <Link
-                                to={`/admin/orders/${order.id}`}
-                                className="admin-btn" aria-label={`View order ${order.order_number}`}
-                              >
-                                View order
-                              </Link>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
           </>
         ) : null}
       </section>
