@@ -632,7 +632,7 @@ function AdminDashboard() {
                 />
               </div>
 
-              <div className="admin-card">
+              <div className="admin-card channel-sales-panel">
                 <div className="admin-card-header">
                   <div>
                     <h3 className="admin-card-title">Sales by Channel</h3>
@@ -652,7 +652,7 @@ function AdminDashboard() {
                         { label: 'Walk-in', value: analytics.walk_in_sales },
                       ]}
                     />
-                    <div className="admin-stat-mini-grid" style={{ marginTop: 8 }}>
+                    <div className="admin-stat-mini-grid">
                       <div className="admin-stat-mini">
                         <span>Combined channel sales</span>
                         <strong>{formatPhpCurrency(channelBreakdown.total)}</strong>

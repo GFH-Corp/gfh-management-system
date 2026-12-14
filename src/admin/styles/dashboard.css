@@ -45,6 +45,31 @@
 .dash-distribution { display: grid; grid-template-columns: minmax(110px, .8fr) minmax(0, 1.4fr); align-items: center; gap: 14px; position: relative; }
 .dash-ring { position: relative; width: 100%; max-width: 225px; margin: auto; }
 .dash-ring svg { display: block; width: 100%; }
+.channel-sales-panel, .channel-sales-panel .dash-distribution {
+  display: flex;
+  flex-direction: column;
+}
+.channel-sales-panel .admin-channel-bars, .channel-sales-panel .dash-distribution {
+  flex: 1;
+}
+.channel-sales-panel .dash-ring {
+  flex: 1;
+  min-height: 140px;
+  max-width: none;
+}
+.channel-sales-panel .dash-ring svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.channel-sales-panel .dash-legend { width: 100%; }
+.channel-sales-panel .dash-legend li { grid-template-columns: 9px minmax(0, 1fr) auto 4em; }
+.channel-sales-panel .dash-legend small { grid-column: auto; }
+.channel-sales-panel .admin-stat-mini-grid { margin-top: auto; }
+.channel-sales-panel .dash-ring-tip { bottom: auto; top: 0; }
+@media (max-width: 1240px) {
+  .channel-sales-panel .dash-ring { min-height: clamp(160px, 28vw, 225px); }
+}
 .dash-ring-center { position: absolute; inset: 25% 14%; display: grid; align-content: center; justify-items: center; text-align: center; pointer-events: none; }
 .dash-ring-center strong { font-size: clamp(12px, 1.35vw, 19px); max-width: 100%; overflow-wrap: anywhere; }
 .dash-ring-center small { font-size: 11px; }
