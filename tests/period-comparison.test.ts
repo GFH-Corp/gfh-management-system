@@ -163,7 +163,7 @@ describe('Period Comparison Checkbox & Calculation Regressions', () => {
     assert.ok(salesSrc.includes('compareEnabled={compareEnabled}'))
     assert.ok(salesSrc.includes('onToggleCompare={setCompareEnabled}'))
     assert.ok(!salesSrc.includes('onToggleCompare={() => undefined}'))
-    assert.ok(salesSrc.includes('Sales Ledger Period Comparison'))
+    assert.ok(salesSrc.includes('Sales & Transaction Period Comparison'))
     assert.ok(salesSrc.includes('Payment History Period Comparison'))
 
     // AdminReports binds real compareEnabled across sales, financial, and purchasing tabs

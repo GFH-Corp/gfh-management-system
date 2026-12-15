@@ -115,6 +115,11 @@
   border-color: rgba(220, 38, 38, 0.35);
 }
 
+.adm67-banner.success {
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
 .adm67-detail-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -199,6 +204,152 @@
   border-top: 1px dashed var(--admin-border);
   padding-top: 0.75rem;
   margin-top: 0.25rem;
+}
+
+.adm67-account-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin: 0;
+}
+
+.adm67-account-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: var(--admin-card-subtle);
+  border: 1px solid var(--admin-border);
+}
+
+.adm67-account-meta-item dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--admin-text-muted);
+}
+
+.adm67-account-meta-item dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--admin-text);
+  word-break: break-word;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.adm67-readonly-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text-muted);
+}
+
+.adm67-account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.adm67-account-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.adm67-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-top: 0.75rem;
+}
+
+.adm67-form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.adm67-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.adm67-form-field .admin-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.adm67-phone-input {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.adm67-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  border: 1px solid var(--admin-border);
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  background: var(--admin-card-subtle);
+  color: var(--admin-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.adm67-phone-input .admin-input {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.adm67-readonly-input {
+  background: var(--admin-card-subtle);
+  color: var(--admin-text-muted);
+  cursor: not-allowed;
+}
+
+.adm67-field-hint {
+  font-size: 0.77rem;
+  font-weight: 400;
+  color: var(--admin-text-muted);
+  line-height: 1.4;
+}
+
+.adm67-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.25rem;
+}
+
+@media (max-width: 1024px) {
+  .adm67-account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .adm67-form-row-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .adm67-settings-grid {
@@ -427,12 +578,22 @@
     margin-bottom: 8px !important;
   }
 
-  /* Sales Report: keep Revenue Trend chart and Channel Breakdown intact */
+  /* Sales Report: keep Revenue Trend chart and Best-Selling Categories pie intact */
   .adm67-sales-analytics-row {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important;
     align-items: stretch !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+
+  .adm67-sales-chart-card .admin-chart-plot {
+    min-height: 190px !important;
+    height: 190px !important;
+  }
+
+  .adm67-sales-chart-card .admin-chart-svg {
+    position: static !important;
+    height: 190px !important;
   }
 
   .adm67-sales-analytics-row > .admin-card {
@@ -460,14 +621,9 @@
   .adm67-comparison-card,
   .adm67-reconciliation-card,
   .adm67-sales-chart-card,
-  .adm67-channel-breakdown-card {
+  .adm67-category-pie-card {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-  }
-
-  .adm67-bestsellers-card {
-    break-inside: auto !important;
-    page-break-inside: auto !important;
   }
 
   .admin-card-header {

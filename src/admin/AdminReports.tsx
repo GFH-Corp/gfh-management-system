@@ -11,10 +11,7 @@ import {
   getAdminAuthErrorReason,
   isCurrentAdminRequest,
 } from '../utils/adminAuth.ts'
-import {
-  computeChannelBreakdown,
-  formatPhpCurrency,
-} from '../utils/adminModel.ts'
+import { formatPhpCurrency } from '../utils/adminModel.ts'
 import type { AdminSalesChannel } from '../utils/adminModel.ts'
 import type { AdminSupplierRow } from '../utils/adminPurchasingModel.ts'
 import {
@@ -47,6 +44,7 @@ import {
   exportReportWorkbookToXlsx,
 } from '../utils/reportExcelExport.ts'
 import { useAdminOutletContext } from './adminOutletContext.ts'
+import CategoryPieChart from './components/CategoryPieChart.tsx'
 import DateRangeFilter from './components/DateRangeFilter.tsx'
 import SalesChart from './components/SalesChart.tsx'
 import {
@@ -57,6 +55,7 @@ import { AdminFilterBar } from './components/shared/AdminFilterBar.tsx'
 import { AdminStatusPill } from './components/shared/AdminStatusPill.tsx'
 import PeriodComparisonCard from './components/shared/PeriodComparisonCard.tsx'
 import './styles/adminReports.css'
+import './styles/dashboard.css'
 
 type ReportTab = 'sales' | 'financial' | 'inventory' | 'purchasing'
 
@@ -74,7 +73,6 @@ function AdminReports() {
   const [customEnd, setCustomEnd] = useState(() => initialToday)
   const [channel, setChannel] = useState<AdminSalesChannel>(null)
   const [compareEnabled, setCompareEnabled] = useState(true)
-  const [topMode, setTopMode] = useState<'revenue' | 'pieces'>('revenue')
 
   const [financial, setFinancial] =
     useState<AdminFinancialReportResponse | null>(null)
@@ -554,29 +552,6 @@ function AdminReports() {
               ],
               rows: financial.series,
             },
-            {
-              name: 'Best Sellers',
-              title: 'GFH Corp — Top Products by Revenue',
-              metadata: [
-                {
-                  label: 'Period (Asia/Manila)',
-                  value: `${activePeriod.start} to ${activePeriod.end}`,
-                },
-              ],
-              columns: [
-                { header: 'Product', width: 28, value: (r) => r.product_name },
-                { header: 'Variant', width: 22, value: (r) => r.variant_name },
-                { header: 'Brand', width: 18, value: (r) => r.brand_name },
-                { header: 'Pieces Sold', width: 14, value: (r) => r.pieces },
-                {
-                  header: 'Merchandise Revenue (PHP)',
-                  width: 24,
-                  format: '#,##0.00',
-                  value: (r) => r.revenue,
-                },
-              ],
-              rows: financial.top_by_revenue,
-            },
           ],
         })
         setExportMessage(
@@ -881,9 +856,6 @@ function AdminReports() {
 
   const summary = financial?.summary
   const prevSummary = prevFinancial?.summary
-  const channelSplit = summary
-    ? computeChannelBreakdown(summary.online_sales, summary.walk_in_sales)
-    : null
   const merchComp =
     summary && prevSummary
       ? computeMetricComparison(
@@ -891,10 +863,6 @@ function AdminReports() {
           prevSummary.merchandise_sales
         )
       : null
-  const topList =
-    topMode === 'revenue'
-      ? (financial?.top_by_revenue ?? [])
-      : (financial?.top_by_pieces ?? [])
   const activeTabLabel =
     activeTab === 'sales'
       ? 'Sales Performance'
@@ -1185,111 +1153,15 @@ function AdminReports() {
                   />
                 </div>
 
-                <div className="admin-card adm67-print-keep-together adm67-channel-breakdown-card">
-                  <div className="admin-card-header">
-                    <div>
-                      <h2 className="admin-card-title">Channel Breakdown</h2>
-                      <p className="admin-card-subtitle">
-                        Merchandise sales split across Online and Walk-in POS.
-                      </p>
-                    </div>
-                  </div>
-                  {channelSplit && (
-                    <dl className="adm67-kv-list adm67-channel-kv-list">
-                      <div className="adm67-kv-item">
-                        <dt>Online Merchandise</dt>
-                        <dd>
-                          {formatPhpCurrency(summary.online_sales)} (
-                          {channelSplit.onlinePct !== null
-                            ? `${channelSplit.onlinePct.toFixed(1)}%`
-                            : '0.0%'}
-                          )
-                        </dd>
-                      </div>
-                      <div className="adm67-kv-item">
-                        <dt>Walk-in Merchandise</dt>
-                        <dd>
-                          {formatPhpCurrency(summary.walk_in_sales)} (
-                          {channelSplit.walkInPct !== null
-                            ? `${channelSplit.walkInPct.toFixed(1)}%`
-                            : '0.0%'}
-                          )
-                        </dd>
-                      </div>
-                      <div className="adm67-kv-item">
-                        <dt>Delivery Fees</dt>
-                        <dd>{formatPhpCurrency(summary.delivery_fees)}</dd>
-                      </div>
-                      <div className="adm67-kv-item">
-                        <dt>Confirmed Payments</dt>
-                        <dd>{formatPhpCurrency(financial.confirmed_payments)}</dd>
-                      </div>
-                    </dl>
-                  )}
-                </div>
-              </div>
-
-              <div className="admin-card adm67-bestsellers-card">
-                <div className="admin-card-header">
-                  <div>
-                    <h2 className="admin-card-title">Best Sellers</h2>
-                    <p className="admin-card-subtitle">
-                      Top wholesale products in the selected period.
-                    </p>
-                  </div>
-                  <div className="admin-segmented adm67-no-print">
-                    <button
-                      type="button"
-                      className={topMode === 'revenue' ? 'active' : ''}
-                      onClick={() => setTopMode('revenue')}
-                    >
-                      By Revenue
-                    </button>
-                    <button
-                      type="button"
-                      className={topMode === 'pieces' ? 'active' : ''}
-                      onClick={() => setTopMode('pieces')}
-                    >
-                      By Pieces
-                    </button>
-                  </div>
-                </div>
-                {topList.length === 0 ? (
-                  <p className="adm67-subtext">
-                    No product sales recorded in this period.
-                  </p>
-                ) : (
-                  <div className="adm64-table-scroll">
-                    <table className="adm64-table adm67-bestsellers-table">
-                      <thead>
-                        <tr>
-                          <th>Product / Variant</th>
-                          <th>Brand</th>
-                          <th>Pieces Sold</th>
-                          <th>Merchandise Revenue</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {topList.map((item) => (
-                          <tr key={item.variant_id}>
-                            <td>
-                              <strong>{item.product_name}</strong>
-                              <span className="adm67-subtext">
-                                {item.variant_name}
-                                {item.size_label ? ` · ${item.size_label}` : ''}
-                              </span>
-                            </td>
-                            <td>{item.brand_name}</td>
-                            <td>{item.pieces.toLocaleString('en-PH')}</td>
-                            <td>
-                              <strong>{formatPhpCurrency(item.revenue)}</strong>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                <CategoryPieChart
+                  start={activePeriod.start}
+                  end={activePeriod.end}
+                  channel={channel}
+                  expectedTotal={summary.merchandise_sales}
+                  refreshKey={financial.as_of}
+                  headingTag="h2"
+                  className="adm67-print-keep-together adm67-category-pie-card"
+                />
               </div>
             </>
           ) : (

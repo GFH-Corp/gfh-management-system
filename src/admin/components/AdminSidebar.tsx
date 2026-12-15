@@ -76,7 +76,7 @@ const NAV_GROUPS: SidebarGroup[] = [
       },
       {
         to: '/admin/sales',
-        label: 'Sales Ledger',
+        label: 'Sales & Transaction',
         icon: <SalesIcon />,
       },
       {

@@ -27,7 +27,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/purchasing': 'Purchasing',
   '/admin/suppliers': 'Suppliers',
   '/admin/pos/receipts': 'POS Transactions',
-  '/admin/sales': 'Sales & Transactions',
+  '/admin/sales': 'Sales & Transaction',
   '/admin/customers': 'Customers',
   '/admin/reports': 'Reports & Analytics',
   '/admin/staff': 'Staff Management',
@@ -111,7 +111,7 @@ function getBreadcrumbs(pathname: string): BreadcrumbItem[] {
   if (normalized.startsWith('/admin/sales/')) {
     return [
       { label: 'Admin', to: '/admin/dashboard' },
-      { label: 'Sales & Transactions', to: '/admin/sales' },
+      { label: 'Sales & Transaction', to: '/admin/sales' },
       { label: 'Transaction Details' },
     ]
   }

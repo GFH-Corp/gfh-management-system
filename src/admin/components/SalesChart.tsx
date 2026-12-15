@@ -55,17 +55,30 @@ export function SalesChart({
 }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const plotRef = useRef<HTMLDivElement>(null)
-  const [lineWidth, setLineWidth] = useState(540)
+  const [plotSize, setPlotSize] = useState({ width: 620, height: 290 })
 
   const hasNonZero = series.some((pt) => pt.online > 0 || pt.walk_in > 0)
   useEffect(() => {
-    if (!lines || !hasNonZero || !plotRef.current) return
+    if (!hasNonZero || !plotRef.current) return
+    const updateSize = (rect: { width: number; height: number }) => {
+      const nextWidth = Math.max(260, Math.round(rect.width))
+      const nextHeight = Math.max(260, Math.min(360, Math.round(rect.height)))
+      setPlotSize((prev) =>
+        prev.width === nextWidth && prev.height === nextHeight
+          ? prev
+          : { width: nextWidth, height: nextHeight }
+      )
+    }
+    const initialRect = plotRef.current.getBoundingClientRect()
+    if (initialRect.width > 0 && initialRect.height > 0) {
+      updateSize(initialRect)
+    }
     const observer = new ResizeObserver(([entry]) => {
-      setLineWidth(Math.max(260, Math.round(entry.contentRect.width)))
+      updateSize(entry.contentRect)
     })
     observer.observe(plotRef.current)
     return () => observer.disconnect()
-  }, [lines, hasNonZero])
+  }, [hasNonZero])
 
   if (series.length === 0 || !hasNonZero) {
     return (
@@ -84,8 +97,8 @@ export function SalesChart({
     )
   }
 
-  const width = lines ? lineWidth : 680
-  const height = 250
+  const width = plotSize.width
+  const height = plotSize.height
   const padLeft = 58
   const padRight = 18
   const padTop = 18
@@ -117,7 +130,7 @@ export function SalesChart({
       : series[series.length - 1]
 
   return (
-    <div className="admin-chart-shell" ref={plotRef}>
+    <div className="admin-chart-shell">
       <div className="admin-chart-legend">
         {showOnline && (
           <span className="admin-legend-item">
@@ -142,12 +155,13 @@ export function SalesChart({
         </span>}
       </div>
 
-      <svg
-        className="admin-chart-svg"
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="Sales performance chart comparing online and walk-in merchandise sales"
-      >
+      <div className="admin-chart-plot" ref={plotRef}>
+        <svg
+          className="admin-chart-svg"
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label="Sales performance chart comparing online and walk-in merchandise sales"
+        >
         {yTicks.map((ratio) => {
           const y = padTop + plotH - ratio * plotH
           const tickVal = maxSeriesVal * ratio
@@ -265,6 +279,7 @@ export function SalesChart({
           )
         })}
       </svg>
+      </div>
 
       <div className="admin-chart-tooltip" role="status">
         <span>

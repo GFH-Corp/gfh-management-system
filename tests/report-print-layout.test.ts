@@ -22,7 +22,7 @@ const printCss =
   printSectionStart >= 0 ? adminReportsCss.slice(printSectionStart) : ''
 
 describe('Phase 7.2 — Sales & Financial Report Print Layout Regressions', () => {
-  it('keeps Sales Report Revenue Trend chart and Channel Breakdown intact while allowing multi-page Best Sellers tables', () => {
+  it('keeps Sales Report Revenue Trend chart and Best-Selling Categories pie chart intact for printing', () => {
     assert.ok(adminReportsTsx.includes('onClick={() => window.print()}'))
     assert.ok(
       adminReportsTsx.includes('admin-two-col adm67-sales-analytics-row')
@@ -34,22 +34,20 @@ describe('Phase 7.2 — Sales & Financial Report Print Layout Regressions', () =
     )
     assert.ok(
       adminReportsTsx.includes(
-        'admin-card adm67-print-keep-together adm67-channel-breakdown-card'
+        'adm67-print-keep-together adm67-category-pie-card'
       )
     )
-    assert.ok(adminReportsTsx.includes('adm67-kv-list adm67-channel-kv-list'))
-    assert.ok(adminReportsTsx.includes('admin-card adm67-bestsellers-card'))
-    assert.ok(adminReportsTsx.includes('adm64-table adm67-bestsellers-table'))
+    assert.ok(!adminReportsTsx.includes('Channel Breakdown'))
+    assert.ok(!adminReportsTsx.includes('Best Sellers'))
 
     assert.ok(printCss.includes('.adm67-sales-analytics-row'))
     assert.ok(printCss.includes('.adm67-sales-chart-card'))
-    assert.ok(printCss.includes('.adm67-channel-breakdown-card'))
+    assert.ok(printCss.includes('.adm67-category-pie-card'))
     assert.ok(printCss.includes('.admin-chart-shell'))
     assert.ok(printCss.includes('.admin-chart-legend'))
     assert.ok(printCss.includes('break-after: avoid !important'))
     assert.ok(printCss.includes('display: table-header-group !important'))
     assert.ok(printCss.includes('.adm64-table tr'))
-    assert.ok(printCss.includes('.adm67-bestsellers-card'))
   })
 
   it('arranges Financial summary cards into a balanced print grid with a full-width Net Profit row', () => {

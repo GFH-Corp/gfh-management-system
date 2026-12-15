@@ -212,7 +212,7 @@ function AdminCustomers() {
         <strong>Directory Scope:</strong> This directory lists registered online
         customer accounts only. Walk-in POS buyers are tracked separately in{' '}
         <Link to="/admin/sales" className="adm67-link">
-          Sales &amp; Transactions
+          Sales &amp; Transaction
         </Link>
         . Customer personal records are protected from bulk export and account
         impersonation.

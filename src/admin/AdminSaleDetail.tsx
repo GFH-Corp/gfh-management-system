@@ -126,7 +126,7 @@ function AdminSaleDetail() {
           <span>{error || 'Sale transaction not found.'}</span>
           <div className="adm67-actions-bar">
             <Link to="/admin/sales" className="admin-btn">
-              Back to Sales Ledger
+              Back to Sales &amp; Transaction
             </Link>
             <button
               type="button"
@@ -166,7 +166,7 @@ function AdminSaleDetail() {
         </div>
         <div className="adm67-actions-bar adm67-no-print">
           <Link to="/admin/sales" className="admin-btn">
-            Back to Sales Ledger
+            Back to Sales &amp; Transaction
           </Link>
           {sale.sales_channel.startsWith('online') && sale.order_id ? (
             <Link to={`/admin/orders/${sale.order_id}`} className="admin-btn">

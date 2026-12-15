@@ -66,15 +66,48 @@ export async function fetchAdminDashboard(): Promise<AdminDashboardData> {
   }
 }
 
-/** Optional aggregate supplied by the reviewed category reporting extension. */
-export async function fetchAdminCategoryRevenue(start: string, end: string, channel: AdminSalesChannel) {
-  const { data, error } = await requireConfiguredSupabase().rpc('admin_category_revenue', {
-    p_start: start, p_end: end, p_channel: channel,
-  })
-  if (error) throw new AdminServiceError(classifyAdminError(error))
-  const parsed = parseCategoryRevenue(data)
-  if (!parsed) throw new Error('Category totals could not be reconciled with merchandise revenue.')
-  return parsed
+/** Loads merchandise sales grouped by catalog category via admin_category_revenue RPC. */
+export async function fetchAdminCategoryRevenue(
+  start: string,
+  end: string,
+  channel: AdminSalesChannel
+) {
+  try {
+    const { data, error } = await requireConfiguredSupabase().rpc(
+      'admin_category_revenue',
+      {
+        p_start: start,
+        p_end: end,
+        p_channel: channel,
+      }
+    )
+    if (error) {
+      const code = typeof error.code === 'string' ? error.code : ''
+      const message = typeof error.message === 'string' ? error.message : ''
+      if (
+        code === 'PGRST202' ||
+        code === '42883' ||
+        /admin_category_revenue/i.test(message)
+      ) {
+        throw new AdminServiceError({
+          code: 'REQUEST_FAILED',
+          userMessage:
+            'Best-Selling Categories is unavailable because the admin_category_revenue database RPC has not been applied yet.',
+        })
+      }
+      throw new AdminServiceError(classifyAdminError(error))
+    }
+    const parsed = parseCategoryRevenue(data)
+    if (!parsed) {
+      throw new Error(
+        'Category totals could not be reconciled with merchandise sales.'
+      )
+    }
+    return parsed
+  } catch (err) {
+    if (err instanceof AdminServiceError) throw err
+    throw err instanceof Error ? err : new AdminServiceError(classifyAdminError(err))
+  }
 }
 
 /** Loads historical business analytics via admin_sales_analytics RPC. */

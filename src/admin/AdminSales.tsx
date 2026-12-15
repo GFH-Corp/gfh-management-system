@@ -14,8 +14,6 @@ import type { AdminSalesChannel } from '../utils/adminModel.ts'
 import {
   REPORT_EXPORT_MAX_ROWS,
   collectAllReportPages,
-  formatCostStatusBadge,
-  formatNullablePercent,
 } from '../utils/adminReportsModel.ts'
 import type {
   AdminPaymentLedgerResponse,
@@ -23,7 +21,6 @@ import type {
   AdminSalesLedgerResponse,
   AdminSalesLedgerRow,
   PaymentLedgerStatusFilter,
-  SalesCostStatusFilter,
 } from '../utils/adminReportsModel.ts'
 import {
   formatManilaDateLabel,
@@ -101,7 +98,6 @@ function AdminSales() {
 
   const [searchInput, setSearchInput] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
-  const [costStatus, setCostStatus] = useState<SalesCostStatusFilter>('all')
   const [salesOffset, setSalesOffset] = useState(0)
   const [salesData, setSalesData] = useState<AdminSalesLedgerResponse | null>(
     null
@@ -191,7 +187,7 @@ function AdminSales() {
           end: activePeriod.end,
           channel,
           search: appliedSearch || null,
-          costStatus,
+          costStatus: 'all',
           limit: PAGE_LIMIT,
           offset: salesOffset,
         }),
@@ -201,7 +197,7 @@ function AdminSales() {
               end: compPeriod.end,
               channel,
               search: appliedSearch || null,
-              costStatus,
+              costStatus: 'all',
               limit: 1,
               offset: 0,
             }).catch(() => null)
@@ -260,7 +256,6 @@ function AdminSales() {
     appliedSearch,
     channel,
     compareEnabled,
-    costStatus,
     onAuthErrorRecheck,
     preset,
     rangeValidation.ok,
@@ -397,7 +392,7 @@ function AdminSales() {
             end: activePeriod.end,
             channel,
             search: appliedSearch || null,
-            costStatus,
+            costStatus: 'all',
             limit,
             offset,
           })
@@ -423,15 +418,14 @@ function AdminSales() {
         fileName: `gfh-sales-ledger-${activePeriod.start}-to-${activePeriod.end}.xlsx`,
         sheets: [
           {
-            name: 'Sales Ledger',
-            title: 'GFH Corp — Sales & Transactions Ledger',
+            name: 'Sales & Transaction',
+            title: 'GFH Corp — Sales & Transaction',
             metadata: [
               {
                 label: 'Date Range (Asia/Manila)',
                 value: `${activePeriod.start} to ${activePeriod.end}`,
               },
               { label: 'Channel', value: channelLabel },
-              { label: 'Cost Status Filter', value: costStatus },
               { label: 'Search Filter', value: appliedSearch || 'None' },
               {
                 label: 'Rows Exported',
@@ -496,29 +490,6 @@ function AdminSales() {
                 width: 22,
                 format: '#,##0.00',
                 value: (r) => r.confirmed_payment_amount,
-              },
-              {
-                header: 'Cost Status',
-                width: 14,
-                value: (r) => formatCostStatusBadge(r.cost_status).label,
-              },
-              {
-                header: 'COGS (PHP)',
-                width: 16,
-                format: '#,##0.00',
-                value: (r) => r.cost_of_goods_sold,
-              },
-              {
-                header: 'Gross Profit (PHP)',
-                width: 18,
-                format: '#,##0.00',
-                value: (r) => r.gross_profit,
-              },
-              {
-                header: 'Gross Margin (%)',
-                width: 16,
-                format: '0.00',
-                value: (r) => r.gross_margin_pct,
               },
               {
                 header: 'Review Flag',
@@ -741,30 +712,33 @@ function AdminSales() {
       render: (row) => (
         <div>
           <strong>{formatPhpCurrency(row.confirmed_payment_amount)}</strong>
-          {row.review_required && (
-            <span className="adm67-subtext">
-              <AdminStatusPill label="Review Required" tone="danger" />
-            </span>
-          )}
+          <span className="adm67-subtext">
+            Total: {formatPhpCurrency(row.total)}
+          </span>
         </div>
       ),
     },
     {
-      key: 'cost',
-      header: 'Cost & Gross Profit',
-      render: (row) => {
-        const badge = formatCostStatusBadge(row.cost_status)
-        return (
-          <div>
-            <AdminStatusPill label={badge.label} tone={badge.tone} />
+      key: 'reconciliation',
+      header: 'Reconciliation',
+      render: (row) => (
+        <div>
+          <AdminStatusPill
+            label={row.review_required ? 'Review Required' : 'Reconciled'}
+            tone={row.review_required ? 'danger' : 'success'}
+          />
+          {row.review_required && (
             <span className="adm67-subtext">
-              {row.gross_profit !== null
-                ? `GP: ${formatPhpCurrency(row.gross_profit)} (${formatNullablePercent(row.gross_margin_pct)})`
-                : 'GP unavailable'}
+              {[
+                row.financial_review_required ? 'Payment' : null,
+                row.allocation_review_required ? 'Allocation' : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || 'Check details'}
             </span>
-          </div>
-        )
-      },
+          )}
+        </div>
+      ),
     },
     {
       key: 'actions',
@@ -872,7 +846,7 @@ function AdminSales() {
         <strong>
           GFH Corp —{' '}
           {activeTab === 'sales'
-            ? 'Sales & Transactions Ledger'
+            ? 'Sales & Transaction'
             : 'Payment History Ledger'}
         </strong>
         <div>
@@ -883,19 +857,17 @@ function AdminSales() {
             : channel === 'walk_in'
               ? 'Walk-in'
               : 'All Channels'}
-          {activeTab === 'sales'
-            ? ` · Cost Status: ${costStatus}`
-            : ` · Payment Status: ${paymentStatus}`}
+          {activeTab === 'payments' ? ` · Payment Status: ${paymentStatus}` : ''}
         </div>
         <div>{MANAGEMENT_REPORT_DISCLAIMER}</div>
       </div>
 
       <section className="admin-welcome-banner adm67-no-print">
         <div className="admin-welcome-copy">
-          <h1>Sales &amp; Transactions</h1>
+          <h1>Sales &amp; Transaction</h1>
           <p>
             Combined online and walk-in wholesale transaction ledger with
-            payment reconciliation and acquisition cost visibility.
+            payment information and reconciliation flags.
           </p>
         </div>
         <div className="adm67-actions-bar adm67-no-print">
@@ -971,7 +943,7 @@ function AdminSales() {
           className={`adm67-tab-btn ${activeTab === 'sales' ? 'active' : ''}`}
           onClick={() => setActiveTab('sales')}
         >
-          Sales Ledger
+          Sales &amp; Transaction
         </button>
         <button
           type="button"
@@ -1021,42 +993,21 @@ function AdminSales() {
                   Actual cash confirmed (merchandise + delivery fees)
                 </span>
               </div>
-
-              <div className="adm67-kpi-card">
-                <span className="adm67-kpi-label">Gross Profit</span>
-                <span
-                  className={`adm67-kpi-value ${!summary.gross_profit_available ? 'muted' : ''}`}
-                >
-                  {summary.gross_profit_available &&
-                  summary.gross_profit !== null
-                    ? formatPhpCurrency(summary.gross_profit)
-                    : 'Unavailable — incomplete cost records'}
-                </span>
-                <span className="adm67-kpi-sub">
-                  {summary.gross_profit_available
-                    ? `COGS: ${formatPhpCurrency(summary.cost_of_goods_sold ?? 0)} · Margin: ${formatNullablePercent(summary.gross_margin_pct)}`
-                    : `Cost coverage: ${formatNullablePercent(summary.cost_coverage_pct)} · Fully costed subset GP: ${
-                        summary.fully_costed_gross_profit !== null
-                          ? `${formatPhpCurrency(summary.fully_costed_gross_profit)} (${formatNullablePercent(summary.fully_costed_margin_pct)})`
-                          : 'Unavailable'
-                      }`}
-                </span>
-              </div>
             </div>
           )}
 
           {summary && summary.review_required_sales > 0 && (
             <div className="adm67-banner warning" role="status">
               <strong>Reconciliation Notice:</strong>{' '}
-              {summary.review_required_sales} transaction(s) in this filtered
-              view require financial or stock-allocation review. Filter by
-              &ldquo;Review Required&rdquo; to inspect them.
+              {summary.review_required_sales} transaction(s) in this period
+              require financial or stock-allocation review. Inspect rows marked
+              &ldquo;Review Required&rdquo; below.
             </div>
           )}
 
           {compareEnabled && comparisonPeriod && summary && (
             <PeriodComparisonCard
-              title="Sales Ledger Period Comparison"
+              title="Sales & Transaction Period Comparison"
               activeStart={activePeriod.start}
               activeEnd={activePeriod.end}
               comparisonLabel={comparisonPeriod.label}
@@ -1089,19 +1040,6 @@ function AdminSales() {
                         format: 'currency',
                       },
                       {
-                        key: 'gross_profit',
-                        label: 'Gross Profit',
-                        current: summary.gross_profit_available
-                          ? summary.gross_profit
-                          : null,
-                        previous: prevSalesData.summary.gross_profit_available
-                          ? prevSalesData.summary.gross_profit
-                          : null,
-                        format: 'currency',
-                        unavailableLabel:
-                          'Unavailable — incomplete cost records',
-                      },
-                      {
                         key: 'transactions',
                         label: 'Completed Transactions',
                         current: summary.transactions,
@@ -1130,7 +1068,6 @@ function AdminSales() {
               onReset={() => {
                 setSearchInput('')
                 setAppliedSearch('')
-                setCostStatus('all')
                 setSalesOffset(0)
               }}
             >
@@ -1143,24 +1080,6 @@ function AdminSales() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                 />
-              </label>
-
-              <label className="adm64-filter-field">
-                <span>Acquisition Cost Status</span>
-                <select
-                  className="adm64-select"
-                  value={costStatus}
-                  onChange={(e) => {
-                    setCostStatus(e.target.value as SalesCostStatusFilter)
-                    setSalesOffset(0)
-                  }}
-                >
-                  <option value="all">All cost statuses</option>
-                  <option value="known">Known cost</option>
-                  <option value="partial">Partial cost</option>
-                  <option value="unknown">Unknown cost</option>
-                  <option value="review_required">Review required</option>
-                </select>
               </label>
             </AdminFilterBar>
           </div>
