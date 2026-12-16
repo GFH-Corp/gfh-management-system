@@ -1,3 +1,4 @@
+import { productDisplayLabel } from '../../../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminCatalogInventoryServiceError } from '../../../services/adminCatalogService.ts'
@@ -183,7 +184,7 @@ export function StockMovementsPanel({
       render: (row) => (
         <div className="adm64-stock-stack">
           <strong>
-            {row.product_name} — {row.variant_name}
+            {productDisplayLabel(row.product_name, row.variant_name, row.size_label)}
           </strong>
           <small style={{ color: 'var(--admin-text-secondary)' }}>
             SKU: <code>{row.sku}</code> · Batch: <code>{row.batch_number}</code>

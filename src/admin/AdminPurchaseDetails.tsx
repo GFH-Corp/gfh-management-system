@@ -1,3 +1,4 @@
+import { productDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AdminCatalogInventoryServiceError } from '../services/adminCatalogService.ts'
@@ -449,8 +450,7 @@ function AdminPurchaseDetails() {
                   <td>
                     <div className="adm64-stock-stack">
                       <strong>
-                        {item.product_name} — {item.variant_name}
-                        {item.size_label ? ` (${item.size_label})` : ''}
+                        {productDisplayLabel(item.product_name, item.variant_name, item.size_label)}
                       </strong>
                       <small style={{ color: 'var(--admin-text-secondary)' }}>
                         SKU: <code>{item.sku}</code> · {item.brand_name} ·{' '}
@@ -582,7 +582,7 @@ function AdminPurchaseDetails() {
                         return (
                           <tr key={ri.id}>
                             <td>
-                              {ri.product_name} — {ri.variant_name} ({ri.unit_name})
+                              {productDisplayLabel(ri.product_name, ri.variant_name, ri.size_label)} ({ri.unit_name})
                             </td>
                             <td>
                               <code>{ri.batch_number}</code>

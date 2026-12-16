@@ -1,3 +1,4 @@
+import { variantDisplayLabel } from './variantPresentation.ts'
 import { isRecord } from './storage.ts'
 import { isValidCustomerUuid } from './cartStorage.ts'
 
@@ -534,8 +535,8 @@ export function formatOrderItemTitle(item: CustomerOrderItem): string {
   const base = item.brandName
     ? `${item.brandName} ${item.productName}`
     : item.productName
-  const variantParts = [item.variantName, item.sizeLabel].filter(Boolean)
-  return variantParts.length > 0 ? `${base} (${variantParts.join(' · ')})` : base
+  const variantLabel = variantDisplayLabel(item.variantName, item.sizeLabel)
+  return variantLabel ? `${base} (${variantLabel})` : base
 }
 
 function extractGfhCode(message: string): string | null {

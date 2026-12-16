@@ -1,3 +1,4 @@
+import { productDisplayLabel } from './variantPresentation.ts'
 import { isValidCustomerUuid } from './cartStorage.ts'
 import { isRecord } from './storage.ts'
 import type { WholesaleUnitName } from './adminCatalogModel.ts'
@@ -1089,7 +1090,7 @@ export function computePosCartTotals(items: readonly PosCartLine[]): PosCartSumm
       ? Math.min(prev.availablePieces, line.available_pieces)
       : line.available_pieces
     variantDemand.set(line.variant_id, {
-      variantName: `${line.product_name} — ${line.variant_name}`,
+      variantName: productDisplayLabel(line.product_name, line.variant_name, line.size_label),
       requestedPieces: nextRequested,
       availablePieces: minAvail,
       exceeds: nextRequested > minAvail,

@@ -1,3 +1,4 @@
+import { productDisplayLabel } from '../../../utils/variantPresentation.ts'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AdminCatalogInventoryServiceError } from '../../../services/adminCatalogService.ts'
@@ -377,7 +378,7 @@ export function ReceivePurchaseDialog({
                       >
                         {outstandingItems.map((it) => (
                           <option key={it.id} value={it.id}>
-                            {it.product_name} — {it.variant_name} ({it.unit_name},{' '}
+                            {productDisplayLabel(it.product_name, it.variant_name, it.size_label)} ({it.unit_name},{' '}
                             {it.pieces_per_unit} pcs) · Ordered {it.quantity}, Recv{' '}
                             {it.received_quantity}, Remaining {it.remaining_quantity} @{' '}
                             {formatPhpCurrency(it.unit_cost)}

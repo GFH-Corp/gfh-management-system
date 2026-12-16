@@ -1,3 +1,4 @@
+import { variantDisplayLabel } from '../utils/variantPresentation.ts'
 import { formatPhpCurrency } from '../utils/adminModel.ts'
 import { formatManilaDateTime } from '../utils/businessDates.ts'
 import type { PosReceipt } from '../utils/posStaffModel.ts'
@@ -92,9 +93,7 @@ export function PosReceiptCard({
                     color: 'var(--admin-text-secondary)',
                   }}
                 >
-                  {item.brand_name ? `${item.brand_name} · ` : ''}
-                  {item.variant_name}
-                  {item.size_label ? ` (${item.size_label})` : ''}
+                  {[item.brand_name, variantDisplayLabel(item.variant_name, item.size_label)].filter(Boolean).join(' · ')}
                 </div>
               </td>
               <td>

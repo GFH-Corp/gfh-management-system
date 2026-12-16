@@ -1,3 +1,4 @@
+import { variantDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchAdminSupplierList } from '../services/adminPurchasingService.ts'
@@ -729,8 +730,7 @@ function AdminReports() {
             {r.product_name}
           </Link>
           <span className="adm67-subtext">
-            {r.variant_name}
-            {r.size_label ? ` · ${r.size_label}` : ''} · {r.sku}
+            {[variantDisplayLabel(r.variant_name, r.size_label), r.sku].filter(Boolean).join(' · ')}
           </span>
         </div>
       ),

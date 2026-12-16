@@ -1,3 +1,4 @@
+import { productDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -196,12 +197,11 @@ function AdminInventory() {
             variant="admin-thumb"
             variantImagePath={row.variant_image_path}
             productImagePath={row.product_image_path}
-            alt={`${row.product_name} ${row.variant_name}`}
+            alt={productDisplayLabel(row.product_name, row.variant_name, row.size_label)}
           />
           <div>
             <strong>
-              {row.product_name} — {row.variant_name}
-              {row.size_label ? ` (${row.size_label})` : ''}
+              {productDisplayLabel(row.product_name, row.variant_name, row.size_label)}
             </strong>
             <small>
               SKU: <code>{row.sku}</code> · {row.brand_name} · {row.category_name}

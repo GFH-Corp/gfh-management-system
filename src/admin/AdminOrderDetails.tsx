@@ -1,3 +1,4 @@
+import { variantDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CashPaymentDialog from '../components/fulfillment/CashPaymentDialog.tsx'
@@ -1177,9 +1178,7 @@ function AdminOrderDetails() {
                           )}
                         </td>
                         <td>
-                          {[item.variant_name, item.size_label]
-                            .filter(Boolean)
-                            .join(' · ') || 'Standard'}
+                          {variantDisplayLabel(item.variant_name, item.size_label) || '—'}
                         </td>
                         <td>
                           {item.unit_name} ({item.pieces_per_unit} pcs/unit)

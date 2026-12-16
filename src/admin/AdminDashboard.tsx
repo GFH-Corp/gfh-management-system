@@ -1,3 +1,4 @@
+import { variantDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -892,9 +893,7 @@ function AdminDashboard() {
                                   color: 'var(--admin-text-secondary)',
                                 }}
                               >
-                                {[item.variant_name, item.size_label]
-                                  .filter(Boolean)
-                                  .join(' · ') || 'Standard'}
+                                {variantDisplayLabel(item.variant_name, item.size_label) || '—'}
                               </div>
                             </td>
                             <td>

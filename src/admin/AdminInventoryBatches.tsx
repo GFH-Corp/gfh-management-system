@@ -1,3 +1,4 @@
+import { productDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -342,7 +343,7 @@ function AdminInventoryBatches() {
         <div>
           <h1 className="admin-page-title">
             {data
-              ? `${data.product.name} — ${data.variant.variant_name}`
+              ? productDisplayLabel(data.product.name, data.variant.variant_name, data.variant.size_label)
               : 'Variant Batch Inventory'}
           </h1>
           <p className="admin-page-subtitle">
@@ -454,7 +455,7 @@ function AdminInventoryBatches() {
           open={openBatchDialogOpen}
           adminId={admin.id}
           variantId={data.variant.id}
-          variantLabel={`${data.product.name} — ${data.variant.variant_name} (${data.variant.sku})`}
+          variantLabel={`${productDisplayLabel(data.product.name, data.variant.variant_name, data.variant.size_label)} (${data.variant.sku})`}
           manilaToday={data.today}
           existingBatchNumbers={batches.map((b) => b.batch_number)}
           sellingUnits={sellingUnits}

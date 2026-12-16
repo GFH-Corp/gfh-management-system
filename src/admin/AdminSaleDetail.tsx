@@ -1,3 +1,4 @@
+import { variantDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -403,9 +404,7 @@ function AdminSaleDetail() {
                     <td>
                       <strong>{item.product_name}</strong>
                       <span className="adm67-subtext">
-                        {item.variant_name}
-                        {item.size_label ? ` · ${item.size_label}` : ''}
-                        {item.brand_name ? ` · ${item.brand_name}` : ''}
+                        {[variantDisplayLabel(item.variant_name, item.size_label), item.brand_name].filter(Boolean).join(' · ')}
                       </span>
                     </td>
                     <td>

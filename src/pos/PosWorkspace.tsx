@@ -1,3 +1,4 @@
+import { productDisplayLabel, variantDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminFilterBar } from '../admin/components/shared/AdminFilterBar.tsx'
@@ -616,7 +617,7 @@ export function PosWorkspace({
                             variant="pos"
                             className="pos66-unit-thumb"
                             productImagePath={unit.image_path}
-                            alt={`${unit.product_name} — ${unit.variant_name}`}
+                            alt={productDisplayLabel(unit.product_name, unit.variant_name, unit.size_label)}
                             placeholderText={unit.sku}
                           />
 
@@ -650,8 +651,7 @@ export function PosWorkspace({
                                 color: 'var(--admin-text-secondary)',
                               }}
                             >
-                              {unit.brand_name} · {unit.variant_name}
-                              {unit.size_label ? ` (${unit.size_label})` : ''}
+                              {[unit.brand_name, variantDisplayLabel(unit.variant_name, unit.size_label)].filter(Boolean).join(' · ')}
                             </div>
                             <div
                               style={{
@@ -828,7 +828,7 @@ export function PosWorkspace({
                             color: 'var(--admin-text-secondary)',
                           }}
                         >
-                          {line.variant_name} · {line.unit_name} (
+                          {[variantDisplayLabel(line.variant_name, line.size_label), line.unit_name].filter(Boolean).join(' · ')} (
                           {line.pieces_per_unit} pcs) @{' '}
                           {formatPhpCurrency(line.unit_price)}
                         </div>

@@ -1,3 +1,4 @@
+import { productDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -247,7 +248,7 @@ function AdminPurchaseEditor() {
     setSaveError('')
     if (lines.some((l) => l.sellingUnitId === option.selling_unit_id)) {
       setSaveError(
-        `${option.product_name} — ${option.variant_name} (${option.unit_name}) is already in this purchase order.`
+        `${productDisplayLabel(option.product_name, option.variant_name, option.size_label)} (${option.unit_name}) is already in this purchase order.`
       )
       return
     }
@@ -604,8 +605,7 @@ function AdminPurchaseEditor() {
                         <td>
                           <div className="adm64-stock-stack">
                             <strong>
-                              {line.productName} — {line.variantName}
-                              {line.sizeLabel ? ` (${line.sizeLabel})` : ''}
+                              {productDisplayLabel(line.productName, line.variantName, line.sizeLabel)}
                             </strong>
                             <small style={{ color: 'var(--admin-text-secondary)' }}>
                               SKU: <code>{line.sku}</code> ·{' '}
@@ -774,8 +774,7 @@ function AdminPurchaseEditor() {
                       <td>
                         <div className="adm64-stock-stack">
                           <strong>
-                            {u.product_name} — {u.variant_name}
-                            {u.size_label ? ` (${u.size_label})` : ''}
+                            {productDisplayLabel(u.product_name, u.variant_name, u.size_label)}
                           </strong>
                           <small style={{ color: 'var(--admin-text-secondary)' }}>
                             SKU: <code>{u.sku}</code> · {u.brand_name} · {u.category_name}

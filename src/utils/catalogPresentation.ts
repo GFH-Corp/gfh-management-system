@@ -1,3 +1,4 @@
+import { visibleVariantName } from './variantPresentation.ts'
 import images from 'virtual:gfh-variant-images'
 import type { CatalogProduct, CatalogVariant } from '../services/catalogService'
 
@@ -5,7 +6,7 @@ export const previewNotice = 'Academic preview: Simulated case prices. Ordering 
 export const previewStockLabel = 'Stock not yet confirmed'
 
 export function catalogTitle(product: CatalogProduct, variant: CatalogVariant) {
-  const suffix = variant.variantName.toLowerCase() === product.name.toLowerCase() ? '' : variant.variantName
+  const suffix = visibleVariantName(variant.variantName, product.name)
   return [product.brandName, product.name, suffix].filter(Boolean).join(' ').trim()
 }
 

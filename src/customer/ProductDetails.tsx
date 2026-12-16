@@ -1,3 +1,4 @@
+import { visibleVariantName, variantDisplayLabel } from '../utils/variantPresentation.ts'
 import { useCallback, useEffect, useState } from 'react'
 import {
   Link,
@@ -282,9 +283,9 @@ function ProductDetails() {
                 <div className="information-row">
                   <span>Variant</span>
                   <strong>
-                    {selectedVariant.variantName ||
+                    {visibleVariantName(selectedVariant.variantName, product.name) ||
                       selectedVariant.sizeLabel ||
-                      'Standard'}
+                      selectedVariant.sku}
                   </strong>
                 </div>
 
@@ -345,8 +346,7 @@ function ProductDetails() {
                 <div className="details-selector-options">
                   {product.variants.map((variant) => {
                     const label =
-                      [variant.variantName !== product.name && variant.variantName, variant.sizeLabel]
-                        .filter(Boolean).join(' · ') ||
+                      variantDisplayLabel(variant.variantName, variant.sizeLabel, product.name) ||
                       variant.sku ||
                       'Variant'
                     const active = variant.id === selectedVariant.id

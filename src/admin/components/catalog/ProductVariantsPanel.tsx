@@ -1,3 +1,4 @@
+import { visibleVariantName, variantDisplayLabel, productDisplayLabel } from '../../../utils/variantPresentation.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -584,12 +585,11 @@ export function ProductVariantsPanel({
                       variant="admin-thumb"
                       variantImagePath={variant.image_path}
                       productImagePath={detail.product.image_path}
-                      alt={variant.variant_name}
+                      alt={productDisplayLabel(detail.product.name, variant.variant_name, variant.size_label)}
                     />
                     <div>
                       <strong>
-                        {variant.variant_name}{' '}
-                        {variant.size_label ? `(${variant.size_label})` : ''}
+                        {variantDisplayLabel(variant.variant_name, variant.size_label) || variant.sku}
                       </strong>
                       <small>
                         SKU: <code>{variant.sku}</code> · Version v{variant.row_version}
@@ -871,7 +871,7 @@ export function ProductVariantsPanel({
           allowRecovery={Boolean(editingVariant)}
           fallbackPath={detail.product.image_path}
           previewTitle={
-            [detail.brand.name, detail.product.name, variantNameDraft.trim()]
+            [detail.brand.name, detail.product.name, visibleVariantName(variantNameDraft, detail.product.name)]
               .filter(Boolean)
               .join(' ') || detail.product.name
           }
@@ -921,7 +921,7 @@ export function ProductVariantsPanel({
         }
         subtitle={
           toggleVariantTarget
-            ? `${toggleVariantTarget.variant_name} (${toggleVariantTarget.sku})`
+            ? [variantDisplayLabel(toggleVariantTarget.variant_name, toggleVariantTarget.size_label), toggleVariantTarget.sku].filter(Boolean).join(' · ')
             : undefined
         }
         warningText={
@@ -966,7 +966,7 @@ export function ProductVariantsPanel({
         }
         subtitle={
           unitParentVariant
-            ? `${unitParentVariant.variant_name} (${unitParentVariant.sku})`
+            ? [variantDisplayLabel(unitParentVariant.variant_name, unitParentVariant.size_label), unitParentVariant.sku].filter(Boolean).join(' · ')
             : undefined
         }
         warningText={
