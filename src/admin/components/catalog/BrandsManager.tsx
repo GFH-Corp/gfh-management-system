@@ -187,7 +187,6 @@ export function BrandsManager({
         <div className="adm64-row-title">
           <div>
             <strong>{row.name}</strong>
-            <small>Version v{row.row_version}</small>
           </div>
         </div>
       ),
@@ -291,7 +290,7 @@ export function BrandsManager({
         title={editing ? 'Edit Brand' : 'Add Brand'}
         subtitle={
           editing
-            ? `Editing "${editing.name}" (v${editing.row_version}).`
+            ? `Editing "${editing.name}".`
             : 'Create a wholesale product brand.'
         }
         confirmLabel={editing ? 'Save Brand' : 'Create Brand'}

@@ -772,10 +772,6 @@ function AdminOrderDetails() {
         <div className="admin-card">
           <div className="admin-state-box" role="status">
             <strong>Loading order details...</strong>
-            <span>
-              Retrieving order snapshots, workflow state, fulfillment state,
-              wholesale items, payments, and batch allocations.
-            </span>
           </div>
         </div>
       ) : error ? (
@@ -832,7 +828,6 @@ function AdminOrderDetails() {
                       detail.order.updated_at
                   )}{' '}
                   (PHT)
-                  {fulfillment !== null && ` · Version v${fulfillment.version}`}
                 </p>
               </div>
 
@@ -919,9 +914,7 @@ function AdminOrderDetails() {
                 style={{ marginBottom: 14 }}
               >
                 <span>
-                  Concurrent order update detected (workflow v{workflow?.version}{' '}
-                  vs. fulfillment v{fulfillment?.version}). Refresh to
-                  reconcile state before performing any action.
+                  This order changed. Refresh before taking another action.
                 </span>
                 <button
                   type="button"
@@ -1067,9 +1060,6 @@ function AdminOrderDetails() {
               <div className="admin-card-header">
                 <div>
                   <h2 className="admin-card-title">Customer Information</h2>
-                  <p className="admin-card-subtitle">
-                    Historical customer snapshot captured with this order.
-                  </p>
                 </div>
               </div>
 
@@ -1095,9 +1085,6 @@ function AdminOrderDetails() {
                       ? 'Pickup & Payment Summary'
                       : 'Delivery Snapshot & Payment'}
                   </h2>
-                  <p className="admin-card-subtitle">
-                    Preserved fulfillment instructions at the time of checkout.
-                  </p>
                 </div>
               </div>
 
@@ -1135,10 +1122,6 @@ function AdminOrderDetails() {
                 <h2 className="admin-card-title">
                   Purchased Wholesale Products
                 </h2>
-                <p className="admin-card-subtitle">
-                  Pack, Box, and Case wholesale quantities and historical unit
-                  pricing.
-                </p>
               </div>
             </div>
 
@@ -1268,10 +1251,6 @@ function AdminOrderDetails() {
               <div className="admin-card-header">
                 <div>
                   <h2 className="admin-card-title">Stock Batch Allocations</h2>
-                  <p className="admin-card-subtitle">
-                    Actual inventory batch reservations, in-transit dispatches,
-                    returns, and fulfillments.
-                  </p>
                 </div>
               </div>
 
@@ -1337,9 +1316,6 @@ function AdminOrderDetails() {
               <div className="admin-card-header">
                 <div>
                   <h2 className="admin-card-title">Status Timeline</h2>
-                  <p className="admin-card-subtitle">
-                    Chronological status transitions recorded in the database.
-                  </p>
                 </div>
               </div>
 
@@ -1381,10 +1357,6 @@ function AdminOrderDetails() {
               <div className="admin-card-header">
                 <div>
                   <h2 className="admin-card-title">Recorded Payments</h2>
-                  <p className="admin-card-subtitle">
-                    Actual payment entries returned by the backend (atomic with
-                    pickup or delivery completion).
-                  </p>
                 </div>
               </div>
 
@@ -1434,10 +1406,6 @@ function AdminOrderDetails() {
               <div className="admin-card-header">
                 <div>
                   <h2 className="admin-card-title">Linked Sale Record</h2>
-                  <p className="admin-card-subtitle">
-                    Online sale record created automatically upon completed
-                    pickup or delivery.
-                  </p>
                 </div>
               </div>
 

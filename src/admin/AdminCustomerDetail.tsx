@@ -121,7 +121,6 @@ function AdminCustomerDetail() {
       <div className="admin-card">
         <div className="admin-state-box" role="status">
           <strong>Loading customer profile...</strong>
-          <span>Retrieving account summary and online order history.</span>
         </div>
       </div>
     )
@@ -162,7 +161,7 @@ function AdminCustomerDetail() {
         <div className="admin-welcome-copy">
           <h1>{fullName}</h1>
           <p>
-            Registered online wholesale customer · Joined{' '}
+            Joined{' '}
             {formatManilaDateTime(customer.created_at)}
           </p>
         </div>
@@ -221,8 +220,7 @@ function AdminCustomerDetail() {
           <dd>{customer.profile_complete ? 'Complete' : 'Incomplete'}</dd>
           <dt>Address Privacy</dt>
           <dd>
-            Customer delivery addresses are not exposed in this directory and
-            appear only within individual delivery orders.
+            Addresses appear only on individual delivery orders.
           </dd>
         </dl>
       </div>

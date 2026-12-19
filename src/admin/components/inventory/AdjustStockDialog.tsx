@@ -223,7 +223,7 @@ export function AdjustStockDialog({
     <AdminConfirmDialog
       open={open}
       title={title}
-      subtitle={`Batch ${batch.batch_number} (v${batch.row_version}) · Exp: ${batch.expiration_date ? formatManilaDateLabel(batch.expiration_date) : 'Unknown'}`}
+      subtitle={`Batch ${batch.batch_number} · Exp: ${batch.expiration_date ? formatManilaDateLabel(batch.expiration_date) : 'Unknown'}`}
       details={[
         {
           label: 'Current on-hand quantity',

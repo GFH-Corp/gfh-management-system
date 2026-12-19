@@ -526,11 +526,11 @@ function AdminProductEditor() {
           <h1 className="admin-page-title">
             {isCreateMode ? 'New Draft Product' : detail?.product.name ?? 'Product'}
           </h1>
-          <p className="admin-page-subtitle">
-            {isCreateMode
-              ? 'New products start as inactive drafts. Save details first, then configure variants, wholesale case pricing, and opening stock.'
-              : `Product version v${detail?.product.row_version ?? 0} · Brand immutable after creation · Category editable`}
-          </p>
+          {isCreateMode && (
+            <p className="admin-page-subtitle">
+              Save the draft before adding variants, case prices, and opening stock.
+            </p>
+          )}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -555,11 +555,7 @@ function AdminProductEditor() {
 
       {/* 4-Layer Visibility & Stock Explanation */}
       <div className="adm64-banner-info">
-        <strong>Catalog &amp; Storefront Availability Rules:</strong>{' '}
-        <strong>(1) Local active</strong> controls this product’s draft/active flag;{' '}
-        <strong>(2) Effective active</strong> also requires parent Category &amp; Brand to be active;{' '}
-        <strong>(3) Online availability</strong> requires at least one active, online-enabled wholesale case unit;{' '}
-        <strong>(4) Physical stock availability</strong> comes exclusively from unexpired warehouse batch pieces (active status alone does not mean in stock).
+        Online sales require an active product, brand, category, and online case with unexpired stock.
       </div>
 
       {visibility && (
@@ -604,7 +600,7 @@ function AdminProductEditor() {
 
       {unlinkedUploads.length > 0 && (
         <div className="adm64-banner-warning" role="status">
-          Unlinked Storage upload(s) present (save product to attach or record for later controlled cleanup):{' '}
+          Unsaved photos. Save the product to attach them.{' '}
           <code>{unlinkedUploads.join(', ')}</code>
         </div>
       )}
@@ -619,11 +615,6 @@ function AdminProductEditor() {
         <div className="admin-panel-header">
           <div>
             <h2 className="admin-panel-title">Product Details</h2>
-            <p className="admin-panel-subtitle">
-              {isCreateMode
-                ? `Reserved Product UUID: ${targetEntityId}`
-                : `Product ID: ${targetEntityId}`}
-            </p>
           </div>
         </div>
 
@@ -666,7 +657,7 @@ function AdminProductEditor() {
 
           <label className="wf-field">
             <span>
-              Brand {detail ? '(Immutable after creation)' : ''}
+              Brand {detail ? '(cannot be changed)' : ''}
             </span>
             <select
               className="adm64-select"

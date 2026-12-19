@@ -234,10 +234,6 @@ function AdminActivityLogs() {
       <section className="admin-welcome-banner">
         <div className="admin-welcome-copy">
           <h1>Activity Logs</h1>
-          <p>
-            Read-only operational audit trail of administrator and staff
-            workflow events. Sensitive payloads and credentials are excluded.
-          </p>
         </div>
       </section>
 

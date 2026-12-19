@@ -308,11 +308,6 @@ export function AdminHeader({
           {alertsOpen && (
             <div className="admin-popover" role="dialog" aria-label="Operational alerts">
               <p className="admin-popover-title">Operational alerts (live)</p>
-              <p className="admin-popover-muted">
-                Badge count reflects active operational alerts (pending orders,
-                low/out-of-stock variants, expiring batches) — not an unread
-                message inbox.
-              </p>
 
               {operationsSummary || fulfillmentOverview ? (
                 <div className="admin-alert-list">

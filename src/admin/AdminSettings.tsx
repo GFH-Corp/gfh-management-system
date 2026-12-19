@@ -211,10 +211,6 @@ function AdminSettings() {
       <section className="admin-welcome-banner">
         <div className="admin-welcome-copy">
           <h1>Account Settings</h1>
-          <p>
-            Manage your personal administrator profile, sign-in email, and
-            account password. Changes apply strictly to your own account.
-          </p>
         </div>
       </section>
 
@@ -225,9 +221,6 @@ function AdminSettings() {
             <h2 id="account-overview-title" className="admin-card-title">
               Account Overview
             </h2>
-            <p className="admin-card-subtitle">
-              Your authenticated identity and backend-enforced access role.
-            </p>
           </div>
           <AdminStatusPill label="Role: Administrator (Read-Only)" tone="info" />
         </div>
@@ -265,10 +258,6 @@ function AdminSettings() {
               <h2 id="personal-info-title" className="admin-card-title">
                 Personal Information
               </h2>
-              <p className="admin-card-subtitle">
-                Update your name and contact mobile number stored on your
-                profile.
-              </p>
             </div>
           </div>
 
@@ -364,8 +353,7 @@ function AdminSettings() {
                 aria-readonly="true"
               />
               <small className="adm67-field-hint">
-                Account roles are enforced by the backend and cannot be changed
-                here.
+                You cannot change your role here.
               </small>
             </label>
 
@@ -398,8 +386,7 @@ function AdminSettings() {
                   Email Address
                 </h2>
                 <p className="admin-card-subtitle">
-                  Update the email address used to sign in to your administrator
-                  account. Verification is required before changes take effect.
+                  Verify your new email address before the change takes effect.
                 </p>
               </div>
             </div>

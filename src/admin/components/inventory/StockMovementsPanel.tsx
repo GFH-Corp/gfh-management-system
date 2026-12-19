@@ -239,7 +239,7 @@ export function StockMovementsPanel({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div className="adm64-banner-info">
-        <strong>Movement Ledger Rules:</strong> Audit history is immutable (no edits or deletions). Order reservations change <strong>Reserved Δ</strong> without deducting physical warehouse stock; dispatch deducts physical warehouse stock &amp; reservation into in-transit tracking, and delivery completion does not deduct the same stock twice.
+        Reservations hold stock. Dispatch moves it into transit. Completing delivery does not deduct stock again.
       </div>
 
       <AdminFilterBar

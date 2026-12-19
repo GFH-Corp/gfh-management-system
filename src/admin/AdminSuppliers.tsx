@@ -273,7 +273,7 @@ function AdminSuppliers() {
         <div className="adm64-stock-stack">
           <strong>{row.name}</strong>
           <small style={{ color: 'var(--admin-text-muted)' }}>
-            Version v{row.row_version} · Added {formatManilaDateTime(row.created_at)}
+            Added {formatManilaDateTime(row.created_at)}
           </small>
         </div>
       ),
@@ -366,9 +366,6 @@ function AdminSuppliers() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Suppliers Directory</h1>
-          <p className="admin-page-subtitle">
-            Manage wholesale suppliers, contact records, open purchase orders, and archive/restore lifecycle safely.
-          </p>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -476,7 +473,7 @@ function AdminSuppliers() {
         title={editing ? 'Edit Supplier' : 'Add Supplier'}
         subtitle={
           editing
-            ? `Editing "${editing.name}" (v${editing.row_version}).`
+            ? `Editing "${editing.name}".`
             : 'Create a wholesale supplier record. Only supplier name is required.'
         }
         confirmLabel={editing ? 'Save Supplier' : 'Create Supplier'}

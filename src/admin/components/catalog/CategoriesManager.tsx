@@ -202,7 +202,6 @@ export function CategoriesManager({
         <div className="adm64-row-title">
           <div>
             <strong>{row.name}</strong>
-            <small>Version v{row.row_version}</small>
           </div>
         </div>
       ),
@@ -275,9 +274,6 @@ export function CategoriesManager({
             />
             Show archived categories
           </label>
-          <span className="adm64-banner-info" style={{ padding: '6px 10px' }}>
-            "All Products" stays a storefront filter and is never added as a database category.
-          </span>
         </div>
 
         <button
@@ -312,7 +308,7 @@ export function CategoriesManager({
         title={editing ? 'Edit Category' : 'Add Category'}
         subtitle={
           editing
-            ? `Editing "${editing.name}" (v${editing.row_version}).`
+            ? `Editing "${editing.name}".`
             : 'Create a catalog category for wholesale products.'
         }
         confirmLabel={editing ? 'Save Category' : 'Create Category'}

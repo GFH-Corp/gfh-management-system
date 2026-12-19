@@ -865,10 +865,6 @@ function AdminSales() {
       <section className="admin-welcome-banner adm67-no-print">
         <div className="admin-welcome-copy">
           <h1>Sales &amp; Transaction</h1>
-          <p>
-            Combined online and walk-in wholesale transaction ledger with
-            payment information and reconciliation flags.
-          </p>
         </div>
         <div className="adm67-actions-bar adm67-no-print">
           <button
@@ -1118,9 +1114,6 @@ function AdminSales() {
                 <span className="adm67-kpi-label">Total Payment Records</span>
                 <span className="adm67-kpi-value">
                   {paymentsData.total_count.toLocaleString('en-PH')}
-                </span>
-                <span className="adm67-kpi-sub">
-                  Filtered by selected Manila date range and status
                 </span>
               </div>
 

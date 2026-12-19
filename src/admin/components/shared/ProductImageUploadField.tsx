@@ -634,7 +634,7 @@ export function ProductImageUploadField({
       : phase === 'uploading'
         ? 'Uploading image to gfh-product-images...'
         : phase === 'saving'
-          ? 'Saving image reference to database...'
+          ? 'Saving photo...'
           : phase === 'removing'
             ? 'Saving photo removal...'
             : phase === 'discovering'
@@ -650,7 +650,7 @@ export function ProductImageUploadField({
     : !hasImmediatePersist && value
       ? { label: 'Uploaded to Draft — Save Record to Persist', tone: 'warning' as const }
       : hasImmediatePersist && effectivePersistedPath
-        ? { label: 'Saved in Database', tone: 'success' as const }
+        ? { label: 'Photo saved', tone: 'success' as const }
         : null
 
   return (
@@ -814,9 +814,7 @@ export function ProductImageUploadField({
         <div className="adm64-banner-warning" role="alertdialog" aria-label="Confirm photo removal">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div>
-              <strong>Remove saved photo reference?</strong> This immediately
-              saves an empty photo reference to the database without permanently
-              deleting the underlying file from <code>gfh-product-images</code>.
+              <strong>Remove this photo?</strong> The file will remain in storage.
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <button
@@ -850,7 +848,7 @@ export function ProductImageUploadField({
               <strong>
                 {pendingUnsaved.action === 'remove'
                   ? 'Photo removal not yet saved.'
-                  : 'Photo uploaded to Storage, but not yet saved to the database.'}
+                  : 'Photo uploaded. Save to attach it.'}
               </strong>{' '}
               {pendingUnsaved.targetPath && (
                 <>
@@ -858,8 +856,8 @@ export function ProductImageUploadField({
                 </>
               )}
               {effectivePersistedPath
-                ? 'Your previously saved database photo remains intact.'
-                : 'No database photo reference is currently saved.'}
+                ? 'Your saved photo is unchanged.'
+                : 'No photo is saved yet.'}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {pendingUnsaved.isConflict ? (

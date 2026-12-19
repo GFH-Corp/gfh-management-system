@@ -440,7 +440,7 @@ function AdminPurchaseEditor() {
               : `Edit Draft ${detail?.order.purchase_order_number ?? ''}`}
           </h1>
           <p className="admin-page-subtitle">
-            Select an active supplier and enter agreed wholesale acquisition costs per case. Saving a draft does not add warehouse stock.
+            Saving a draft does not add stock.
           </p>
         </div>
 
@@ -459,7 +459,7 @@ function AdminPurchaseEditor() {
       </div>
 
       <div className="adm64-banner-info">
-        <strong>Acquisition Cost Rule:</strong> Enter the agreed supplier purchase cost manually per wholesale unit. Customer selling prices (when shown in the unit picker) are read-only commercial references only and are never treated as acquisition cost.
+        Enter the agreed supplier cost per wholesale unit. Selling prices are shown for reference.
       </div>
 
       {saveError && (

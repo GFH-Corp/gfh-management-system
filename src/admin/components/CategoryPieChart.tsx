@@ -108,7 +108,6 @@ export function CategoryPieChart({
       {loading ? (
         <div className="admin-state-box" role="status">
           <strong>Loading category breakdown...</strong>
-          <span>Aggregating merchandise sales by catalog category.</span>
         </div>
       ) : error ? (
         <div className="admin-error-box" role="alert">
