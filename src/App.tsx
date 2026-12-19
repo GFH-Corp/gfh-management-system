@@ -62,6 +62,7 @@ const AdminCustomerDetail = lazy(
 const AdminReports = lazy(() => import('./admin/AdminReports.tsx'))
 const AdminStaff = lazy(() => import('./admin/AdminStaff.tsx'))
 const AdminActivityLogs = lazy(() => import('./admin/AdminActivityLogs.tsx'))
+const DeliveryRates = lazy(() => import('./admin/DeliveryRates.tsx'))
 const AdminSettings = lazy(() => import('./admin/AdminSettings.tsx'))
 
 // LAZY STAFF POS PORTAL
@@ -240,6 +241,7 @@ function App() {
                   <Route path="reports" element={<AdminReports />} />
                   <Route path="staff" element={<AdminStaff />} />
                   <Route path="activity-logs" element={<AdminActivityLogs />} />
+                  <Route path="delivery-rates" element={<DeliveryRates />} />
                   <Route path="settings" element={<AdminSettings />} />
                   <Route
                     path="*"

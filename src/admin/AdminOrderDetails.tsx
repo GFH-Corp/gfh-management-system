@@ -84,6 +84,14 @@ function getConfirmCopy(action: AdminPrimaryWorkflowAction): {
   successMessage: string
 } {
   switch (action.action) {
+    case 'confirm_delivery':
+      return {
+        title: 'Confirm Delivery Order',
+        subtitle: 'Accept this order at the delivery fee agreed at checkout.',
+        warning: 'The total is fixed. Confirm that the address is reachable or a mainland meeting point has been agreed.',
+        confirmLabel: 'Confirm Order',
+        successMessage: 'Delivery order confirmed.',
+      }
     case 'confirm_pickup':
       return {
         title: 'Confirm Store Pickup Order',

@@ -689,6 +689,13 @@ export function getAdminCombinedActionPlan(
       kind: 'quote',
     })
   }
+  if (hasAllowedWorkflowAction(workflow, 'confirm_delivery')) {
+    phase62Primary.push({
+      action: 'confirm_delivery',
+      label: 'Confirm Delivery Order',
+      kind: 'confirm',
+    })
+  }
   if (hasAllowedWorkflowAction(workflow, 'confirm_pickup')) {
     phase62Primary.push({
       action: 'confirm_pickup',

@@ -22,6 +22,7 @@ type BreadcrumbItem = {
 const ROUTE_TITLES: Record<string, string> = {
   '/admin/dashboard': 'Dashboard',
   '/admin/orders': 'Orders',
+  '/admin/delivery-rates': 'Delivery Rates',
   '/admin/products': 'Products',
   '/admin/inventory': 'Inventory',
   '/admin/purchasing': 'Purchasing',

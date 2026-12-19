@@ -1,3 +1,5 @@
+import { DeliveryLocation, useDeliveryLocation } from '../components/DeliveryLocation.tsx'
+import { provinceName } from '../utils/deliveryArea.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
@@ -289,6 +291,9 @@ function AccountContent({
   const [addressFeedback, setAddressFeedback] = useState('')
   const [noDefaultNotice, setNoDefaultNotice] = useState(false)
   const [addressForm, setAddressForm] = useState<AddressFormState | null>(null)
+  const deliveryLocation = useDeliveryLocation(
+    addressForm ? userId : null, addressForm?.province, addressForm?.city, addressForm?.barangay
+  )
   const [addressError, setAddressError] = useState('')
   const [addressSaving, setAddressSaving] = useState(false)
   const [addressBusyId, setAddressBusyId] = useState<string | null>(null)
@@ -434,7 +439,7 @@ function AccountContent({
         warnings.push(
           reason instanceof Error
             ? reason.message
-            : 'Unable to load quotation state.'
+            : 'Unable to load order status.'
         )
       }
 
@@ -688,13 +693,17 @@ function AccountContent({
     setAddressError('')
     setAddressFeedback('')
 
+    if (!deliveryLocation.rate || deliveryLocation.unmatched) {
+      setAddressError('Choose an active delivery area.')
+      return
+    }
     const validated = validateAddressFormInput({
       label: addressForm.label,
       recipientName: addressForm.recipientName,
       phoneDigits: addressForm.phoneDigits,
-      province: addressForm.province,
-      city: addressForm.city,
-      barangay: addressForm.barangay,
+      province: provinceName,
+      city: deliveryLocation.rate.city,
+      barangay: deliveryLocation.rate.barangay,
       street: addressForm.street,
       zipCode: addressForm.zipCode,
       landmark: addressForm.landmark,
@@ -1353,7 +1362,7 @@ function AccountContent({
 
                 {selectedWorkflowLoading && !selectedWorkflow && (
                   <p className="account-muted" role="status">
-                    Checking quotation, payment, and delivery status...
+                    Checking order, payment, and delivery status...
                   </p>
                 )}
 
@@ -2028,24 +2037,6 @@ function AccountContent({
                     ],
                     ['phoneDigits', 'Phone number (+63)', true, 10],
                     [
-                      'province',
-                      'Province',
-                      true,
-                      ADDRESS_FIELD_LIMITS.province,
-                    ],
-                    [
-                      'city',
-                      'City / Municipality',
-                      true,
-                      ADDRESS_FIELD_LIMITS.city,
-                    ],
-                    [
-                      'barangay',
-                      'Barangay',
-                      true,
-                      ADDRESS_FIELD_LIMITS.barangay,
-                    ],
-                    [
                       'street',
                       'Street / building / unit',
                       true,
@@ -2065,7 +2056,16 @@ function AccountContent({
                     ],
                   ] as [AddressFormField, string, boolean, number][]
                 ).map(([field, fieldLabel, isRequired, maxLen]) => (
-                  <label key={field}>
+                  <div key={field} style={{display: 'contents'}}>
+                    {field === 'street' && (
+                      <DeliveryLocation location={deliveryLocation} disabled={addressSaving}
+                        change={(province, city, barangay) => {
+                          setAddressError('')
+                          setAddressForm(old => old && ({ ...old, province, city, barangay }))
+                        }}
+                      />
+                    )}
+                  <label>
                     {fieldLabel}
                     {isRequired ? ' *' : ''}
                     <input
@@ -2086,6 +2086,7 @@ function AccountContent({
                       }
                     />
                   </label>
+                  </div>
                 ))}
 
                 {addressForm.mode === 'edit' && addressForm.isExistingDefault ? (

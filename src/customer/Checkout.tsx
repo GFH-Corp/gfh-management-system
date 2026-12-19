@@ -1,3 +1,5 @@
+import { DeliveryLocation, useDeliveryLocation } from '../components/DeliveryLocation.tsx'
+import { provinceName } from '../utils/deliveryArea.ts'
 import { isCaseCartLine } from '../utils/storage.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -27,7 +29,6 @@ import { formatExpectedUnitPrice } from '../utils/orderModel.ts'
 import ProductImageFrame from '../components/ProductImageFrame.tsx'
 import type {
   CustomerOrder,
-  DeliveryAddressSnapshot,
   FulfillmentMethod,
   PlaceOrderRpcPayload,
 } from '../utils/orderModel.ts'
@@ -95,7 +96,8 @@ function Checkout() {
   const addressLoadSeqRef = useRef(0)
   const selectedSavedSnapshotRef = useRef<CustomerAddress | null>(null)
 
-  const [fulfillment, setFulfillment] = useState<FulfillmentMethod>('pickup')
+  const [method, setFulfillment] = useState<FulfillmentMethod>('pickup')
+  const fulfillment = pendingAttempt?.payload.p_fulfillment_method ?? method
   const [selectedAddressId, setSelectedAddressId] = useState<string>('')
   const selectedAddressIdRef = useRef<string>('')
   const hasPendingAttemptRef = useRef(Boolean(pendingAttempt))
@@ -109,6 +111,9 @@ function Checkout() {
   const [province, setProvince] = useState('')
   const [city, setCity] = useState('')
   const [barangay, setBarangay] = useState('')
+  const location = useDeliveryLocation(
+    fulfillment === 'delivery' && !pendingAttempt ? customerId : null, province, city, barangay
+  )
   const [street, setStreet] = useState('')
   const [zipCode, setZipCode] = useState('')
   const [landmark, setLandmark] = useState('')
@@ -535,8 +540,10 @@ function Checkout() {
   const hasStockIssue = items.some((item) => item.exceedsStock)
   const hasTooManyLines = items.length > MAX_ORDER_LINES
 
-  const deliveryFee = fulfillment === 'pickup' ? 0 : null
-  const total = deliveryFee === null ? null : subtotal + deliveryFee
+  const deliveryFee = fulfillment === 'pickup' ? 0 : pendingAttempt
+    ? pendingAttempt.payload.p_delivery_address?.expected_delivery_fee ?? null
+    : location.rate?.fee ?? null
+  const total = deliveryFee === null ? null : Math.round((subtotal + deliveryFee) * 100) / 100
 
   const selectedSavedAddress =
     selectedAddressId !== '' && selectedAddressId !== 'new'
@@ -622,6 +629,10 @@ function Checkout() {
 
     setSubmitting(false)
     const classified = result.error
+    if (['GFH_RATE_CHANGED', 'GFH_AREA_UNAVAILABLE', 'GFH_RATE_REQUIRED'].includes(classified.code)) {
+      setFulfillment('delivery')
+      location.reload()
+    }
     const canWriteStorage = hasCrossTabLockSupport()
 
     if (classified.disposition === 'idempotency_conflict') {
@@ -786,7 +797,7 @@ function Checkout() {
     }
 
     let addressIdToSend: string | null = null
-    let deliverySnapshotToSend: DeliveryAddressSnapshot | null = null
+    let deliverySnapshotToSend: PlaceOrderRpcPayload['p_delivery_address'] = null
 
     if (fulfillment === 'delivery') {
       if (addressReviewNotice) {
@@ -801,12 +812,16 @@ function Checkout() {
         return
       }
 
+      if (!location.rate || location.unmatched) {
+        setError('Choose a supported city and barangay before placing your order.')
+        return
+      }
       const validatedAddress = validateDeliverySnapshotInput({
         recipientName,
         phoneDigits: recipientPhone,
-        province,
-        city,
-        barangay,
+        province: provinceName,
+        city: location.rate.city,
+        barangay: location.rate.barangay,
         street,
         zipCode,
         landmark,
@@ -817,7 +832,11 @@ function Checkout() {
       }
 
       const frozen = buildCheckoutDeliveryPayload(validatedAddress.address)
-      deliverySnapshotToSend = frozen.p_delivery_address
+      deliverySnapshotToSend = {
+        ...frozen.p_delivery_address,
+        area_code: location.rate.code,
+        expected_delivery_fee: location.rate.fee,
+      }
       addressIdToSend = frozen.p_address_id
     }
 
@@ -900,6 +919,7 @@ function Checkout() {
   const crossTabLocksSupported = hasCrossTabLockSupport()
 
   const canSubmit =
+    (fulfillment === 'pickup' || (deliveryFee !== null && !location.unmatched)) &&
     crossTabLocksSupported &&
     isSupabaseConfigured &&
     catalogLoaded &&
@@ -1060,14 +1080,14 @@ function Checkout() {
 
                 <div>
                   <strong>Delivery</strong>
-                  <p>Deliver to your specified address.</p>
+                  <p>Negros Occidental and Bacolod City. Boat transfers are excluded.</p>
                 </div>
               </label>
 
               {fulfillment === 'pickup' ? (
                 <div className="checkout-pickup-info">
                   <h3>Pickup information</h3>
-                  <strong>GFH Corp Store</strong>
+                  <strong>GFH Corp Store · Silay City, Negros Occidental</strong>
                   <p>Pickup schedule will be confirmed once your order is verified.</p>
                   <hr />
                   <p>
@@ -1277,56 +1297,22 @@ function Checkout() {
                     </div>
                   </div>
 
-                  <div className="checkout-field">
-                    <label htmlFor="province">
-                      Province <span>*</span>
-                    </label>
-                    <input
-                      id="province"
-                      maxLength={ADDRESS_FIELD_LIMITS.province}
-                      value={province}
-                      readOnly={Boolean(pendingAttempt)}
-                      onChange={(e) =>
-                        handleDeliveryFieldEdit(setProvince, e.target.value)
-                      }
-                      placeholder="Enter province"
-                      required
+                  {pendingAttempt ? (
+                    <p className="checkout-fee-notice">
+                      {pendingAttempt.payload.p_delivery_address?.barangay}, {pendingAttempt.payload.p_delivery_address?.city}
+                    </p>
+                  ) : (
+                    <DeliveryLocation
+                      location={location}
+                      disabled={submitting}
+                      change={(nextProvince, nextCity, nextBarangay) => {
+                        handleDeliveryFieldEdit(setProvince, nextProvince)
+                        setCity(nextCity)
+                        setBarangay(nextBarangay)
+                        setError('')
+                      }}
                     />
-                  </div>
-
-                  <div className="checkout-field">
-                    <label htmlFor="city">
-                      City / Municipality <span>*</span>
-                    </label>
-                    <input
-                      id="city"
-                      maxLength={ADDRESS_FIELD_LIMITS.city}
-                      value={city}
-                      readOnly={Boolean(pendingAttempt)}
-                      onChange={(e) =>
-                        handleDeliveryFieldEdit(setCity, e.target.value)
-                      }
-                      placeholder="Enter city or municipality"
-                      required
-                    />
-                  </div>
-
-                  <div className="checkout-field">
-                    <label htmlFor="barangay">
-                      Barangay <span>*</span>
-                    </label>
-                    <input
-                      id="barangay"
-                      maxLength={ADDRESS_FIELD_LIMITS.barangay}
-                      value={barangay}
-                      readOnly={Boolean(pendingAttempt)}
-                      onChange={(e) =>
-                        handleDeliveryFieldEdit(setBarangay, e.target.value)
-                      }
-                      placeholder="Enter barangay"
-                      required
-                    />
-                  </div>
+                  )}
 
                   <div className="checkout-field">
                     <label htmlFor="street">
@@ -1481,7 +1467,7 @@ function Checkout() {
               <span>Delivery fee</span>
               <strong>
                 {deliveryFee === null
-                  ? 'To be confirmed'
+                  ? (pendingAttempt ? 'Pending' : 'Select delivery area')
                   : formatPhpPrice(deliveryFee)}
               </strong>
             </div>
@@ -1491,15 +1477,15 @@ function Checkout() {
                 {total === null ? 'Total' : 'Total amount'}
               </span>
               <strong>
-                {total === null ? 'To be confirmed' : formatPhpPrice(total)}
+                {total === null ? (pendingAttempt ? 'Pending' : 'Select delivery area') : formatPhpPrice(total)}
               </strong>
             </div>
 
             {fulfillment === 'delivery' && (
               <p className="checkout-fee-notice">
-                Delivery fee is to be confirmed by our team. Your subtotal is{' '}
-                {formatPhpPrice(subtotal)}, and final payable total is pending
-                delivery fee confirmation.
+                {deliveryFee === null
+                  ? 'Choose a delivery area to see the total before ordering.'
+                  : 'One delivery fee per order. Pay the total in cash on delivery.'}
               </p>
             )}
 
