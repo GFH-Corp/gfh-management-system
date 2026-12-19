@@ -15,7 +15,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 24px;
-  background: var(--admin-surface);
+  background: var(--admin-card);
   border-bottom: 1px solid var(--admin-border);
   box-shadow: 0 2px 10px rgba(16, 39, 69, 0.05);
 }
