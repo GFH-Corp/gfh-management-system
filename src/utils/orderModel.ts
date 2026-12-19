@@ -26,7 +26,10 @@ export type PlaceOrderRpcPayload = {
   p_items: PlaceOrderItemInput[]
   p_fulfillment_method: FulfillmentMethod
   p_payment_method: PaymentMethod
-  p_delivery_address: DeliveryAddressSnapshot | null
+  p_delivery_address: (DeliveryAddressSnapshot & {
+    area_code?: string
+    expected_delivery_fee?: number
+  }) | null
   p_notes: string | null
   p_address_id: string | null
 }
@@ -588,6 +591,16 @@ export function classifyOrderError(error: unknown): ClassifiedOrderError {
         refreshCatalog: true,
         userMessage:
           'One or more selected items are unavailable or do not have enough stock. Please review your cart and quantities.',
+      }
+    case 'GFH_RATE_REQUIRED':
+    case 'GFH_RATE_CHANGED':
+    case 'GFH_AREA_UNAVAILABLE':
+      return {
+        code: gfhCode,
+        disposition: 'definitive_reject',
+        userMessage: gfhCode === 'GFH_AREA_UNAVAILABLE'
+          ? 'This delivery area is unavailable. Select another area or store pickup.'
+          : 'Please review the current delivery fee and order total before placing the order again.',
       }
     case 'GFH_INVALID_ADDRESS':
     case 'GFH_ADDRESS_NOT_FOUND':

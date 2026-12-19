@@ -1,0 +1,19 @@
+.gfh-rates,.gfh-rates .admin-card {min-width:0}
+.gfh-rates h1 {margin:0 0 5px;font-size:1.45rem;line-height:1.2}
+.gfh-rates-row,.gfh-rates-buttons {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gfh-rates-row {justify-content:space-between}
+.gfh-rates-row span,.gfh-rates small {color:var(--admin-text-secondary);font-size:.88rem}
+.gfh-rates-filters {margin:22px 0 16px;display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:14px}
+.gfh-rates label:not(.gfh-rates-buttons) {display:grid;gap:6px;font-size:.88rem;font-weight:600;min-width:0}
+.gfh-rates .admin-input {width:100%;min-width:0;box-sizing:border-box}
+.gfh-rates-table {overflow:auto;margin-bottom:16px;border:1px solid var(--admin-border);border-radius:12px}
+.gfh-rates-table table {text-align:left;border-collapse:collapse;width:100%;white-space:nowrap;font-size:.92rem}
+.gfh-rates-table th {background:var(--admin-card-subtle)}
+.gfh-rates-table th,.gfh-rates-table td {padding:10px 14px;border-bottom:1px solid var(--admin-border)}
+.gfh-rates-table tbody tr:hover {background:var(--admin-card-subtle)}
+.gfh-rates dialog {background:var(--admin-card);color:var(--admin-text);border:1px solid var(--admin-border);border-radius:18px;width:min(410px,90vw);box-sizing:border-box;padding:24px}
+.gfh-rates dialog::backdrop {background:rgba(8,24,46,.52)}
+.gfh-rates dialog form {display:grid;gap:16px}
+.gfh-rates h2 {margin:0;font-size:1.2rem}
+.gfh-rates [role=alert] {color:var(--admin-danger)}
+@media(max-width:760px){.gfh-rates-filters{grid-template-columns:1fr}}

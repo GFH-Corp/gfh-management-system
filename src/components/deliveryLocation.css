@@ -1,0 +1,9 @@
+.gfh-location, .gfh-location-status {grid-column:1/-1; min-width:0; width:100%}
+.gfh-location {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.gfh-location label {display:grid;gap:7px;min-width:0;font-size:.9rem;font-weight:600;color:#213f60}
+.gfh-location select {box-sizing:border-box;min-width:0;width:100%;padding:11px 10px;border:1px solid #b7cbe2;border-radius:9px;background:white;color:#193b60;font:inherit;font-weight:400}
+.gfh-location select:focus-visible {outline:2px solid #2863ba}
+.gfh-location select:disabled {background:#f3f6fa;opacity:1}
+.gfh-location p,.gfh-location-status {grid-column:1/-1;margin:0;background:#edf5ff;color:#173f72;padding:12px 14px;border-radius:9px;line-height:1.5;box-sizing:border-box}
+.gfh-location [role=alert],.gfh-location-status[role=alert] {color:#8a4412;background:#fff5e6}
+.gfh-location-status button {font:inherit;text-decoration:underline;color:inherit;background:none;border:0;cursor:pointer}

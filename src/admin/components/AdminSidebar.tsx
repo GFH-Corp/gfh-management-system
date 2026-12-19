@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import {
   ActivityIcon,
   CustomersIcon,
+  CurrencyIcon,
   DashboardIcon,
   InventoryIcon,
   OrdersIcon,
@@ -39,6 +40,7 @@ const NAV_GROUPS: SidebarGroup[] = [
     heading: 'Operations',
     items: [
       { to: '/admin/orders', label: 'Orders', icon: <OrdersIcon /> },
+      { to: '/admin/delivery-rates', label: 'Delivery Rates', icon: <CurrencyIcon /> },
       {
         to: '/admin/products',
         label: 'Products',

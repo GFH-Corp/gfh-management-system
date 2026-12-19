@@ -380,6 +380,8 @@ function OrderConfirmation() {
             <div className="confirmation-notice">
               {activeOrder.fulfillmentMethod === 'pickup' ? (
                 'Unpaid order summary. Once confirmed, you can track preparation and pickup readiness in My Account → Orders & tracking.'
+              ) : activeOrder.deliveryFee !== null ? (
+                'Delivery fee included. Pay the total in cash on delivery. Track your order in My Account.'
               ) : (
                 <>
                   Unpaid order summary. Once the administrator sends a delivery

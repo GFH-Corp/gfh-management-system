@@ -17,6 +17,7 @@ export type DeliveryQuoteState =
 export type WorkflowActionName =
   | 'quote_delivery'
   | 'confirm_pickup'
+  | 'confirm_delivery'
   | 'start_preparing'
   | 'ready_for_pickup'
   | 'cancel'
@@ -507,6 +508,13 @@ export function getAdminPhase62ActionPlan(
     })
   }
 
+  if (hasAllowedWorkflowAction(workflow, 'confirm_delivery')) {
+    primaryActions.push({
+      action: 'confirm_delivery',
+      label: 'Confirm Delivery Order',
+      kind: 'confirm',
+    })
+  }
   if (hasAllowedWorkflowAction(workflow, 'confirm_pickup')) {
     primaryActions.push({
       action: 'confirm_pickup',
@@ -571,7 +579,7 @@ export function deriveQuotationBadge(
     }
   }
 
-  if (normalizedStatus === 'pending_confirmation') {
+  if (normalizedStatus === 'pending_confirmation' && workflow.delivery_fee === null) {
     return { label: 'Awaiting delivery quotation', tone: 'info' }
   }
 

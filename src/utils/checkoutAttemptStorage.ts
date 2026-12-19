@@ -133,7 +133,12 @@ function parseRpcPayload(raw: unknown): PlaceOrderRpcPayload | null {
     p_items: items,
     p_fulfillment_method: fulfillment as FulfillmentMethod,
     p_payment_method: payment as PaymentMethod,
-    p_delivery_address: deliveryAddress,
+    p_delivery_address: deliveryAddress && isRecord(raw.p_delivery_address) &&
+      typeof raw.p_delivery_address.area_code === 'string' &&
+      typeof raw.p_delivery_address.expected_delivery_fee === 'number'
+      ? { ...deliveryAddress, area_code: raw.p_delivery_address.area_code,
+          expected_delivery_fee: raw.p_delivery_address.expected_delivery_fee }
+      : deliveryAddress,
     p_notes: notes,
     p_address_id: addressId,
   }
