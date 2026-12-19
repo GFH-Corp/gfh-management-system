@@ -27,6 +27,7 @@ import type { AdminFulfillmentOverview } from '../utils/orderFulfillmentModel.ts
 import {
   formatManilaDateTime,
   getManilaToday,
+  resolveComparisonPeriod,
   resolveReportingPeriod,
   startOfManilaMonth,
   validateAnalyticsDateRange,
@@ -50,6 +51,8 @@ import {
   StockAlertBadge,
 } from './components/OrderStatusBadge.tsx'
 import SalesChart from './components/SalesChart.tsx'
+import PeriodComparisonCard from './components/shared/PeriodComparisonCard.tsx'
+import { buildComparisonRows } from '../utils/periodComparison.ts'
 import './styles/dashboard.css'
 
 const ACTIVE_QUICK_ACTIONS = [
@@ -101,6 +104,11 @@ function AdminDashboard() {
   const [channel, setChannel] = useState<AdminSalesChannel>(null)
   const [refreshTick, setRefreshTick] = useState(0)
 
+  const [compareEnabled, setCompareEnabled] = useState(true)
+  const [comparison, setComparison] = useState<{
+    current: AdminSalesAnalytics
+    previous: AdminSalesAnalytics | null
+  } | null>(null)
   const [analytics, setAnalytics] = useState<AdminSalesAnalytics | null>(null)
   const [analyticsLoading, setAnalyticsLoading] = useState(true)
   const [analyticsError, setAnalyticsError] = useState('')
@@ -130,10 +138,38 @@ function AdminDashboard() {
     end: customEnd,
   })
   const rangeValidation = validateAnalyticsDateRange(
-    activePeriod.start,
-    activePeriod.end,
+    preset === 'custom' ? customStart : activePeriod.start,
+    preset === 'custom' ? customEnd : activePeriod.end,
     todayManila
   )
+
+  const comparisonPeriod = compareEnabled && rangeValidation.ok
+    ? resolveComparisonPeriod(preset, activePeriod.start, activePeriod.end)
+    : null
+  const priorStart = comparisonPeriod?.start
+  const priorEnd = comparisonPeriod?.end
+
+  // Keep current totals available if the previous period is slow or unavailable.
+  useEffect(() => {
+    if (!analytics || analyticsLoading || !priorStart || !priorEnd ||
+        analytics.start !== activePeriod.start || analytics.end !== activePeriod.end ||
+        analytics.channel !== channel) return
+
+    let cancelled = false
+    void fetchAdminSalesAnalytics({ start: priorStart, end: priorEnd, channel })
+      .then((previous) => {
+        if (!cancelled) setComparison({ current: analytics, previous })
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        if (err instanceof AdminServiceError && err.classified.requiresAuthRecheck) {
+          void onAuthErrorRecheck(getAdminAuthErrorReason(err.classified.code))
+        }
+        setComparison({ current: analytics, previous: null })
+      })
+    return () => { cancelled = true }
+  }, [analytics, analyticsLoading, activePeriod.start, activePeriod.end,
+    priorStart, priorEnd, channel, onAuthErrorRecheck])
 
   const loadOperations = useCallback(async () => {
     const requestAdminId = admin.id
@@ -212,8 +248,8 @@ function AdminDashboard() {
       end: customEnd,
     })
     const check = validateAnalyticsDateRange(
-      currentRange.start,
-      currentRange.end,
+      preset === 'custom' ? customStart : currentRange.start,
+      preset === 'custom' ? customEnd : currentRange.end,
       todayManila
     )
     if (!check.ok) {
@@ -320,6 +356,19 @@ function AdminDashboard() {
     }
   }
 
+  const result = comparisonPeriod && comparison?.current === analytics ? comparison : null
+  const previous = result?.previous
+  const rows = analytics && previous ? buildComparisonRows([
+    { key: 'merchandise_sales', label: 'Merchandise Sales', format: 'currency',
+      current: analytics.merchandise_sales, previous: previous.merchandise_sales },
+    { key: 'completed_transactions', label: 'Completed Transactions', format: 'integer',
+      current: analytics.completed_transactions, previous: previous.completed_transactions },
+    { key: 'confirmed_payments', label: 'Payments Collected', format: 'currency',
+      current: analytics.confirmed_payments, previous: previous.confirmed_payments },
+    { key: 'delivery_fees', label: 'Delivery Fees', format: 'currency',
+      current: analytics.delivery_fees, previous: previous.delivery_fees },
+  ]) : []
+
   const lastUpdatedIso = dashboard?.as_of ?? analytics?.as_of ?? null
 
   return (
@@ -390,20 +439,23 @@ function AdminDashboard() {
           customStart={customStart}
           customEnd={customEnd}
           todayManila={todayManila}
-          activeStart={activePeriod.start}
-          activeEnd={activePeriod.end}
-          showCompare={false}
-          compareEnabled={false}
-          comparisonLabel=""
-          comparisonStart={activePeriod.start}
-          comparisonEnd={activePeriod.end}
+          activeStart={preset === 'custom' ? customStart : activePeriod.start}
+          activeEnd={preset === 'custom' ? customEnd : activePeriod.end}
+          showCompare
+          compareEnabled={compareEnabled && rangeValidation.ok}
+          comparisonLabel={comparisonPeriod?.label ?? 'Prior period'}
+          comparisonStart={priorStart ?? activePeriod.start}
+          comparisonEnd={priorEnd ?? activePeriod.end}
           channel={channel}
           rangeError={rangeValidation.ok ? '' : rangeValidation.message}
           onSelectPreset={handleSelectPreset}
           onChangeCustomStart={setCustomStart}
           onChangeCustomEnd={setCustomEnd}
           onChangeChannel={setChannel}
-          onToggleCompare={() => undefined}
+          onToggleCompare={(enabled) => {
+            setComparison(null)
+            setCompareEnabled(enabled)
+          }}
         />
 
         {analyticsLoading ? (
@@ -429,6 +481,7 @@ function AdminDashboard() {
               <MetricCard
                 label="Merchandise Sales"
                 value={formatPhpCurrency(analytics.merchandise_sales)}
+                comparison={rows.find((row) => row.key === 'merchandise_sales')?.comparison}
                 icon={<SalesIcon />}
                 supportingText={`Delivery fees (tracked separately): ${formatPhpCurrency(analytics.delivery_fees)}`}
               />
@@ -436,6 +489,7 @@ function AdminDashboard() {
               <MetricCard
                 label="Completed Transactions"
                 value={analytics.completed_transactions.toLocaleString('en-PH')}
+                comparison={rows.find((row) => row.key === 'completed_transactions')?.comparison}
                 icon={<OrdersIcon />}
                 supportingText={`${formatGranularityLabel(analytics.granularity)} totals`}
               />
@@ -443,6 +497,7 @@ function AdminDashboard() {
               <MetricCard
                 label="Payments Collected"
                 value={formatPhpCurrency(analytics.confirmed_payments)}
+                comparison={rows.find((row) => row.key === 'confirmed_payments')?.comparison}
                 icon={<CurrencyIcon />}
                 supportingText="Confirmed cash payments received (distinct from merchandise revenue)"
               />
@@ -478,6 +533,19 @@ function AdminDashboard() {
                 headingTag="h3"
               />
             </div>
+
+            {comparisonPeriod && (
+              <PeriodComparisonCard
+                title="Sales Comparison"
+                activeStart={activePeriod.start}
+                activeEnd={activePeriod.end}
+                comparisonLabel={comparisonPeriod.label}
+                comparisonStart={comparisonPeriod.start}
+                comparisonEnd={comparisonPeriod.end}
+                loading={!result}
+                rows={rows}
+              />
+            )}
           </>
         ) : null}
       </section>
