@@ -54,8 +54,9 @@
 }
 
 .adm67-kpi-card {
-  background: var(--admin-surface);
-  border: 1px solid var(--admin-border);
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border-strong);
+  box-shadow: var(--admin-shadow-sm);
   border-radius: 12px;
   padding: 1rem 1.1rem;
   display: flex;
@@ -68,7 +69,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--admin-text-muted);
+  color: var(--admin-text-secondary);
 }
 
 .adm67-kpi-value {
@@ -81,12 +82,12 @@
 .adm67-kpi-value.muted {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--admin-text-muted);
+  color: var(--admin-text-secondary);
 }
 
 .adm67-kpi-sub {
   font-size: 0.8rem;
-  color: var(--admin-text-muted);
+  color: var(--admin-text-secondary);
   line-height: 1.4;
 }
 
