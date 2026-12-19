@@ -157,7 +157,6 @@ function AdminInventoryBatches() {
             <code>{row.batch_number}</code>
           </strong>
           <small style={{ color: 'var(--admin-text-muted)' }}>
-            Version v{row.row_version} ·{' '}
             {row.purchase_receipt_id || row.purchase_order_item_id
               ? 'Purchase Receipt'
               : 'Opening / Manual'}
@@ -376,7 +375,7 @@ function AdminInventoryBatches() {
       </div>
 
       <div className="adm64-banner-info">
-        <strong>FEFO &amp; Expiration Rules (Asia/Manila):</strong> Batches are listed first-expiring-first-out. Dates equal to or earlier than today count as <strong>Expired</strong>. Expired and unknown-expiry batches cannot be increased; reserved pieces and in-transit pieces are never touched by manual stock adjustments.
+        Batches expire at the start of the listed date (Manila time). You cannot increase stock with expired or missing dates. Adjustments exclude reserved and in-transit pieces.
       </div>
 
       {hasReviewRequired && (

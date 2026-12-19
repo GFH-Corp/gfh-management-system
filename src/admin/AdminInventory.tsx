@@ -299,9 +299,6 @@ function AdminInventory() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Inventory &amp; Batch Control</h1>
-          <p className="admin-page-subtitle">
-            Track physical warehouse batches, FEFO expirations, stock movements, and dispatched in-transit quantities separately.
-          </p>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -377,7 +374,7 @@ function AdminInventory() {
           <span className="adm64-stat-note">
             {stock
               ? `${stock.low_stock_variants} low · ${stock.out_of_stock_variants} out · ${stock.expiring_batches_30d} exp ≤30d`
-              : 'Authoritative backend counts'}
+              : '—'}
           </span>
         </div>
       </div>
@@ -506,9 +503,6 @@ function AdminInventory() {
             />
           </div>
 
-          <div className="adm64-banner-info">
-            Switch to <strong>Warehouse Inventory</strong> filters (<code>Expired</code>, <code>Expiring ≤30d</code>, <code>Reserved</code>, or click a variant below) and open <strong>Manage Batches</strong> to inspect individual FEFO lot expirations or unknown-expiry warnings.
-          </div>
         </div>
       )}
 

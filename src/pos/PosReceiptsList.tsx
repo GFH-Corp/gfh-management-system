@@ -23,7 +23,7 @@ export function PosReceiptsList({
 }: {
   actorId: string
   title: string
-  subtitle: string
+  subtitle?: string
   posRoute?: string
   receiptBasePath: string
   onAuthErrorRecheck: (reason?: AdminAuthErrorReason) => Promise<void>
@@ -179,7 +179,7 @@ export function PosReceiptsList({
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">{title}</h1>
-          <p className="admin-page-subtitle">{subtitle}</p>
+          {subtitle && <p className="admin-page-subtitle">{subtitle}</p>}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>

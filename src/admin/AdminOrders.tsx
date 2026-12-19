@@ -262,17 +262,9 @@ function AdminOrders() {
       <section className="admin-card">
         <div className="admin-card-header" style={{ marginBottom: 14 }}>
           <div>
-            <span className="admin-badge info" style={{ marginBottom: 8 }}>
-              Read-Only Phase 6.1
-            </span>
             <h1 className="admin-card-title" style={{ fontSize: 22 }}>
               Order Management
             </h1>
-            <p className="admin-card-subtitle">
-              Search and inspect historical and active customer orders across
-              store pickup and delivery. Order mutations are disabled until the
-              processing backend is enabled.
-            </p>
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -451,7 +443,6 @@ function AdminOrders() {
         {loading ? (
           <div className="admin-state-box" role="status">
             <strong>Loading orders...</strong>
-            <span>Querying server-side paginated order records.</span>
           </div>
         ) : error ? (
           <div className="admin-error-box" role="alert">

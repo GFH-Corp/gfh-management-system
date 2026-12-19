@@ -263,7 +263,7 @@ function AdminPurchaseDetails() {
             PO <span className="admin-mono">{order.purchase_order_number}</span>
           </h1>
           <p className="admin-page-subtitle">
-            Version v{order.row_version} · Manila Today: {detail.today} ·{' '}
+            Manila Today: {detail.today} ·{' '}
             {order.supplier_reference
               ? `Supplier Ref: ${order.supplier_reference}`
               : 'No supplier ref'}

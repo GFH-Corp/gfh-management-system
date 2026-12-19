@@ -592,7 +592,7 @@ export function ProductVariantsPanel({
                         {variant.size_label ? `(${variant.size_label})` : ''}
                       </strong>
                       <small>
-                        SKU: <code>{variant.sku}</code> · Version v{variant.row_version}
+                        SKU: <code>{variant.sku}</code>
                       </small>
                     </div>
                   </div>

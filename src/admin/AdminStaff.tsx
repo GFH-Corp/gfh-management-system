@@ -277,7 +277,7 @@ function AdminStaff() {
       setBannerSuccess(
         res.replayed
           ? `Staff action confirmed for ${res.staff.display_name} (from existing request receipt).`
-          : `Updated ${res.staff.display_name} (${res.staff.status}, v${res.staff.row_version}).`
+          : `Updated ${res.staff.display_name} (${res.staff.status}).`
       )
       await loadStaff()
     } catch (err) {
@@ -346,7 +346,7 @@ function AdminStaff() {
             {row.email}
           </small>
           <small style={{ color: 'var(--admin-text-secondary)' }}>
-            v{row.row_version} · Updated {formatManilaDateTime(row.updated_at)}
+            Updated {formatManilaDateTime(row.updated_at)}
           </small>
         </div>
       ),
@@ -490,10 +490,6 @@ function AdminStaff() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Staff Management</h1>
-          <p className="admin-page-subtitle">
-            Manage dedicated employee enrollments, verify registration
-            readiness, and control cashier POS permissions.
-          </p>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>

@@ -8,7 +8,6 @@ function AdminPosReceipts() {
     <PosReceiptsList
       actorId={admin.id}
       title="POS Transactions"
-      subtitle="Complete audit history of walk-in POS transactions across all staff cashiers and historical records."
       receiptBasePath="/admin/pos/receipts"
       onAuthErrorRecheck={onAuthErrorRecheck}
     />

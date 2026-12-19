@@ -162,8 +162,7 @@ function AdminPurchasing() {
           <small style={{ color: 'var(--admin-text-muted)' }}>
             {row.supplier_reference
               ? `Ref: ${row.supplier_reference}`
-              : 'No supplier ref'}{' '}
-            · v{row.row_version}
+              : 'No supplier ref'}
           </small>
         </div>
       ),
@@ -277,9 +276,6 @@ function AdminPurchasing() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Purchasing &amp; Receiving</h1>
-          <p className="admin-page-subtitle">
-            Manage supplier purchase orders, agreed acquisition costs, partial deliveries, and warehouse receiving into FEFO inventory batches.
-          </p>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -372,7 +368,7 @@ function AdminPurchasing() {
       </div>
 
       <div className="adm64-banner-info">
-        <strong>Accounting &amp; Costing Scope:</strong> Received purchase cost records agreed supplier acquisition cost upon delivery (not cash paid to suppliers). Warehouse known-cost stock basis includes any expired physical pieces with known batch costs and excludes unknown-cost legacy/manual batches without converting them to ₱0.
+        Received costs reflect goods delivered. They do not confirm supplier payment. Stock value includes expired items with known costs and excludes items with missing costs.
       </div>
 
       <AdminFilterBar

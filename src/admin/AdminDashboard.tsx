@@ -56,27 +56,22 @@ const ACTIVE_QUICK_ACTIONS = [
   {
     to: '/admin/products',
     label: 'Manage products',
-    caption: 'Catalog, variants & wholesale pricing',
   },
   {
     to: '/admin/inventory',
     label: 'Manage inventory',
-    caption: 'FEFO stock batches & movements',
   },
   {
     to: '/admin/purchasing/new',
     label: 'Create purchase order',
-    caption: 'Supplier procurement & receiving',
   },
   {
     to: '/admin/reports',
     label: 'View sales reports',
-    caption: 'Financial performance & Excel exports',
   },
   {
     to: '/admin/staff',
     label: 'Manage staff',
-    caption: 'Cashier enrollments & access control',
   },
 ]
 
@@ -357,10 +352,6 @@ function AdminDashboard() {
             Executive Dashboard · GFH-Corp
           </span>
           <h1>Business Overview</h1>
-          <p>
-            Signed in as {admin.displayName}. Track historical revenue
-            performance alongside live operational conditions.
-          </p>
         </div>
 
         <div className="admin-hero-actions">
@@ -390,10 +381,6 @@ function AdminDashboard() {
         <div className="admin-section-header">
           <div className="admin-section-title-wrap">
             <h2 id="perf-heading">Business Performance</h2>
-            <p>
-              Historical reporting controlled exclusively by the date range and
-              sales channel filters below.
-            </p>
           </div>
           <span className="admin-scope-pill">Historical Analytics</span>
         </div>
@@ -423,7 +410,6 @@ function AdminDashboard() {
           <div className="admin-card">
             <div className="admin-state-box" role="status">
               <strong>Loading historical sales analytics...</strong>
-              <span>Querying Manila-timezone aggregates from backend.</span>
             </div>
           </div>
         ) : analyticsError ? (
@@ -451,7 +437,7 @@ function AdminDashboard() {
                 label="Completed Transactions"
                 value={analytics.completed_transactions.toLocaleString('en-PH')}
                 icon={<OrdersIcon />}
-                supportingText={`Granularity: ${formatGranularityLabel(analytics.granularity)} aggregation`}
+                supportingText={`${formatGranularityLabel(analytics.granularity)} totals`}
               />
 
               <MetricCard
@@ -468,10 +454,9 @@ function AdminDashboard() {
                   <div>
                     <h3 className="admin-card-title">Sales Performance</h3>
                     <p className="admin-card-subtitle">
-                      Online vs. walk-in merchandise sales (
-                      {formatGranularityLabel(analytics.granularity)} buckets).
+                      Online and walk-in sales · {formatGranularityLabel(analytics.granularity)}
                       {analytics.granularity !== 'day' &&
-                        ' Week/month bucket labels may start earlier; totals reflect only the selected dates.'}
+                        ' · Totals include only the selected dates, even when a week or month starts earlier.'}
                     </p>
                   </div>
                 </div>
@@ -503,8 +488,7 @@ function AdminDashboard() {
           <div className="admin-section-title-wrap">
             <h2 id="ops-heading">Current Operations</h2>
             <p>
-              Live order queue, customer registrations, and stock status —
-              unaffected by historical reporting filters.
+              Sales filters do not affect these figures.
             </p>
           </div>
           <span className="admin-scope-pill">
@@ -518,7 +502,6 @@ function AdminDashboard() {
           <div className="admin-card">
             <div className="admin-state-box" role="status">
               <strong>Loading live operations...</strong>
-              <span>Fetching current orders, customers, and inventory alerts.</span>
             </div>
           </div>
         ) : dashboardError ? (
@@ -540,7 +523,6 @@ function AdminDashboard() {
                 value={dashboard.orders.pending.toLocaleString('en-PH')}
                 icon={<OrdersIcon />}
                 iconTone={dashboard.orders.pending > 0 ? 'warning' : 'default'}
-                supportingText="Orders awaiting admin confirmation"
               />
 
               <MetricCard
@@ -599,10 +581,6 @@ function AdminDashboard() {
                 <div className="admin-card-header">
                   <div>
                     <h3 className="admin-card-title">Order Overview</h3>
-                    <p className="admin-card-subtitle">
-                      Aggregate operational order counts plus registered customer
-                      accounts.
-                    </p>
                   </div>
                   <span className="admin-badge info">
                     <CustomersIcon size={13} />
@@ -691,8 +669,7 @@ function AdminDashboard() {
                     In-Transit Inventory &amp; Live Fulfillment
                   </h3>
                   <p className="admin-card-subtitle">
-                    Separate from warehouse available stock — dispatched goods
-                    are not counted as sold until delivery completion.
+                    Dispatched stock counts as sold only after delivery.
                   </p>
                 </div>
                 {liveFulfillment && (
@@ -743,7 +720,6 @@ function AdminDashboard() {
                       label="Inventory in Transit"
                       value={`${liveFulfillment.in_transit_pieces.toLocaleString('en-PH')} pcs`}
                       icon={<InventoryIcon />}
-                      supportingText="Dispatched wholesale pieces out for delivery"
                     />
                     <MetricCard
                       label="Out for Delivery Orders"
@@ -751,7 +727,6 @@ function AdminDashboard() {
                         'en-PH'
                       )}
                       icon={<OrdersIcon />}
-                      supportingText="Active deliveries awaiting completion or update"
                     />
                     <MetricCard
                       label="Failed Delivery Orders"
@@ -788,9 +763,6 @@ function AdminDashboard() {
                 <div className="admin-card-header">
                   <div>
                     <h3 className="admin-card-title">Recent Orders</h3>
-                    <p className="admin-card-subtitle">
-                      Latest 5 orders across pickup and delivery.
-                    </p>
                   </div>
                   <Link to="/admin/orders" className="admin-btn">
                     View all orders
@@ -859,9 +831,6 @@ function AdminDashboard() {
                 <div className="admin-card-header">
                   <div>
                     <h3 className="admin-card-title">Inventory Alerts</h3>
-                    <p className="admin-card-subtitle">
-                      Variants currently flagged as low stock or out of stock.
-                    </p>
                   </div>
                 </div>
 
@@ -919,9 +888,6 @@ function AdminDashboard() {
               <div className="admin-card-header">
                 <div>
                   <h3 className="admin-card-title">Quick Actions</h3>
-                  <p className="admin-card-subtitle">
-                    Jump directly to active administrator workflows.
-                  </p>
                 </div>
               </div>
 
@@ -943,7 +909,6 @@ function AdminDashboard() {
                     className="admin-action-tile"
                   >
                     <strong>{action.label}</strong>
-                    <small>{action.caption}</small>
                   </Link>
                 ))}
               </div>

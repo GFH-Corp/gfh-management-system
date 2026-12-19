@@ -893,10 +893,6 @@ function AdminReports() {
       <section className="admin-welcome-banner adm67-no-print">
         <div className="admin-welcome-copy">
           <h1>Reports &amp; Analytics</h1>
-          <p>
-            Sales performance, financial profitability with cost-coverage
-            transparency, inventory valuation, and purchasing receipts.
-          </p>
         </div>
         <div className="adm67-actions-bar adm67-no-print">
           <button
@@ -997,7 +993,6 @@ function AdminReports() {
           <div className="admin-card">
             <div className="admin-state-box" role="status">
               <strong>Loading reporting metrics...</strong>
-              <span>Aggregating Manila-timezone sales and cost records.</span>
             </div>
           </div>
         ) : financialError ? (
@@ -1134,15 +1129,14 @@ function AdminReports() {
                     <div>
                       <h2 className="admin-card-title">Revenue Trend</h2>
                       <p className="admin-card-subtitle">
-                        Online vs. walk-in merchandise sales (
+                        Online and walk-in sales ·
                         {financial.granularity === 'day'
                           ? 'daily'
                           : financial.granularity === 'week'
                             ? 'weekly'
                             : financial.granularity === 'month'
                               ? 'monthly'
-                              : financial.granularity}{' '}
-                        buckets).
+                              : financial.granularity}
                       </p>
                     </div>
                   </div>

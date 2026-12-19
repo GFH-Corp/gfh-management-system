@@ -168,7 +168,7 @@ export function OpenBatchDialog({
     <AdminConfirmDialog
       open={open}
       title="Record Opening Batch Stock"
-      subtitle={`Variant: ${variantLabel} · Controlled initialization only`}
+      subtitle={`Variant: ${variantLabel}`}
       details={[
         { label: 'Current batch stock', value: 'New batch (0 pcs prior)' },
         {

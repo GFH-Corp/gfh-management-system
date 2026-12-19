@@ -111,9 +111,6 @@ function AdminSaleDetail() {
       <div className="admin-card">
         <div className="admin-state-box" role="status">
           <strong>Loading transaction details...</strong>
-          <span>
-            Retrieving authoritative sale, item costs, and payment records.
-          </span>
         </div>
       </div>
     )
@@ -244,7 +241,7 @@ function AdminSaleDetail() {
           </span>
           <span className="adm67-kpi-sub">
             {sale.cost_of_goods_sold !== null
-              ? `Authoritative COGS: ${formatPhpCurrency(sale.cost_of_goods_sold)} · Margin: ${formatNullablePercent(sale.gross_margin_pct)}`
+              ? `COGS: ${formatPhpCurrency(sale.cost_of_goods_sold)} · Margin: ${formatNullablePercent(sale.gross_margin_pct)}`
               : `Cost status: ${costBadge.label} (${sale.known_cost_pieces} known / ${sale.unknown_cost_pieces} unknown pcs)`}
           </span>
         </div>
@@ -359,8 +356,7 @@ function AdminSaleDetail() {
           <div>
             <h2 className="admin-card-title">Line Items &amp; Cost Breakdown</h2>
             <p className="admin-card-subtitle">
-              Item-level cost values are display-rounded; sale-level totals
-              above are authoritative.
+              Item costs are rounded for display. Use the sale totals above.
             </p>
           </div>
         </div>

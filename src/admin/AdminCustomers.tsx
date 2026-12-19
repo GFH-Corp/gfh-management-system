@@ -201,10 +201,6 @@ function AdminCustomers() {
       <section className="admin-welcome-banner">
         <div className="admin-welcome-copy">
           <h1>Registered Customers</h1>
-          <p>
-            Searchable directory of registered online wholesale customer
-            accounts and completed order activity.
-          </p>
         </div>
       </section>
 

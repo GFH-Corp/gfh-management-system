@@ -310,7 +310,7 @@ function AdminProducts() {
           <div>
             <strong>{row.name}</strong>
             <small>
-              {row.brand_name} · {row.category_name} · v{row.row_version}
+              {row.brand_name} · {row.category_name}
             </small>
           </div>
         </div>
@@ -390,9 +390,6 @@ function AdminProducts() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Products &amp; Wholesale Catalog</h1>
-          <p className="admin-page-subtitle">
-            Manage products, categories, brands, SKU variants, case wholesale pricing, and Storage images.
-          </p>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -496,7 +493,7 @@ function AdminProducts() {
       {activeTab === 'products' && (
         <>
           <div className="adm64-banner-info">
-            <strong>Visibility vs. Availability:</strong> A locally active product also requires active parent Category &amp; Brand, at least one active online-enabled case unit, and physical unexpired warehouse stock before customers can purchase it online.
+            Online sales require an active product, brand, category, and online case with unexpired stock.
           </div>
 
           <AdminFilterBar
