@@ -359,7 +359,7 @@ function AdminDashboard() {
   const result = comparisonPeriod && comparison?.current === analytics ? comparison : null
   const previous = result?.previous
   const rows = analytics && previous ? buildComparisonRows([
-    { key: 'merchandise_sales', label: 'Merchandise Sales', format: 'currency',
+    { key: 'merchandise_sales', label: 'Total Sales', format: 'currency',
       current: analytics.merchandise_sales, previous: previous.merchandise_sales },
     { key: 'completed_transactions', label: 'Completed Transactions', format: 'integer',
       current: analytics.completed_transactions, previous: previous.completed_transactions },
@@ -479,7 +479,7 @@ function AdminDashboard() {
           <>
             <div className="admin-kpi-grid-3">
               <MetricCard
-                label="Merchandise Sales"
+                label="Total Sales"
                 value={formatPhpCurrency(analytics.merchandise_sales)}
                 comparison={rows.find((row) => row.key === 'merchandise_sales')?.comparison}
                 icon={<SalesIcon />}

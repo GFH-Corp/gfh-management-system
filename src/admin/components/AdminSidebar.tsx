@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   ActivityIcon,
   CustomersIcon,
@@ -10,7 +10,6 @@ import {
   PosIcon,
   ProductsIcon,
   PurchasingIcon,
-  ReportsIcon,
   SalesIcon,
   SettingsIcon,
   StaffIcon,
@@ -22,6 +21,7 @@ type SidebarNavItem = {
   label: string
   icon: ReactNode
   soon?: boolean
+  matchPrefixes?: string[]
 }
 
 type SidebarGroup = {
@@ -78,18 +78,14 @@ const NAV_GROUPS: SidebarGroup[] = [
       },
       {
         to: '/admin/sales',
-        label: 'Sales & Transaction',
+        label: 'Sales & Reports',
         icon: <SalesIcon />,
+        matchPrefixes: ['/admin/sales', '/admin/reports'],
       },
       {
         to: '/admin/customers',
         label: 'Customers',
         icon: <CustomersIcon />,
-      },
-      {
-        to: '/admin/reports',
-        label: 'Reports & Analytics',
-        icon: <ReportsIcon />,
       },
     ],
   },
@@ -124,6 +120,8 @@ export function AdminSidebar({
   mobileOpen: boolean
   onCloseMobile: () => void
 }) {
+  const { pathname } = useLocation()
+
   return (
     <>
       <div
@@ -169,11 +167,20 @@ export function AdminSidebar({
                         : undefined
                     }
                     data-tooltip={`${item.label}${item.soon ? ' — Coming soon' : ''}`}
-                    className={({ isActive }) =>
-                      `admin-nav-link ${isActive ? 'active' : ''} ${
+                    className={({ isActive }) => {
+                      const active =
+                        isActive ||
+                        Boolean(
+                          item.matchPrefixes?.some(
+                            (prefix) =>
+                              pathname === prefix ||
+                              pathname.startsWith(`${prefix}/`)
+                          )
+                        )
+                      return `admin-nav-link ${active ? 'active' : ''} ${
                         item.soon ? 'upcoming' : ''
                       }`
-                    }
+                    }}
                   >
                     <span className="admin-nav-icon">{item.icon}</span>
                     <span className="admin-nav-label">{item.label}</span>

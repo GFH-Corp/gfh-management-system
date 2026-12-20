@@ -957,7 +957,7 @@ function AdminSales() {
           {summary && (
             <div className="adm67-kpi-grid">
               <div className="adm67-kpi-card">
-                <span className="adm67-kpi-label">Merchandise Sales</span>
+                <span className="adm67-kpi-label">Total Sales</span>
                 <span className="adm67-kpi-value">
                   {formatPhpCurrency(summary.merchandise_sales)}
                 </span>
@@ -1015,7 +1015,7 @@ function AdminSales() {
                   ? buildComparisonRows([
                       {
                         key: 'merchandise_sales',
-                        label: 'Merchandise Sales',
+                        label: 'Total Sales',
                         current: summary.merchandise_sales,
                         previous: prevSalesData.summary.merchandise_sales,
                         format: 'currency',
