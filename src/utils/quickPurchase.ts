@@ -8,6 +8,11 @@ export function newBatchNumber() {
   return 'GFH-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()
 }
 
+// Blank and zero mean unselected. Keep invalid entries for validation instead of dropping them.
+export function selectedCaseRows<T extends { cases: string }>(rows: readonly T[]): T[] {
+  return rows.filter(row => Number(row.cases) !== 0)
+}
+
 type PurchaseLine = {
   sellingUnitId: string
   piecesPerUnit: number

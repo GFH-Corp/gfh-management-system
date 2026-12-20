@@ -43,6 +43,11 @@ function AdminSuppliers() {
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<AdminSupplierRow | null>(null)
   const [nameDraft, setNameDraft] = useState('')
+  const [brandDraft, setBrandDraft] = useState<string[] | null>(null)
+  const brands = result?.brand_options ?? []
+  const linkedBrands = brandDraft ?? brands.filter(brand =>
+    brand.is_active && brand.name.trim().toLowerCase() === nameDraft.trim().toLowerCase()
+  ).map(brand => brand.id)
   const [contactDraft, setContactDraft] = useState('')
   const [emailDraft, setEmailDraft] = useState('')
   const [phoneDraft, setPhoneDraft] = useState('')
@@ -129,6 +134,7 @@ function AdminSuppliers() {
   function openCreate() {
     setEditing(null)
     setNameDraft('')
+    setBrandDraft(null)
     setContactDraft('')
     setEmailDraft('')
     setPhoneDraft('')
@@ -143,6 +149,7 @@ function AdminSuppliers() {
   function openEdit(row: AdminSupplierRow) {
     setEditing(row)
     setNameDraft(row.name)
+    setBrandDraft(row.brand_ids ?? [])
     setContactDraft(row.contact_person ?? '')
     setEmailDraft(row.email ?? '')
     setPhoneDraft(row.phone ?? '')
@@ -229,7 +236,10 @@ function AdminSuppliers() {
       ownerId: admin.id,
       supplierId: editing ? editing.id : globalThis.crypto.randomUUID(),
       expectedVersion: editing ? editing.row_version : 0,
-      data: validated.data,
+      data: {
+        ...validated.data,
+        ...(result?.brand_options && (!editing || editing.brand_ids) ? { brand_ids: linkedBrands } : {}),
+      },
     })
     void executeSave(
       frozen,
@@ -272,6 +282,9 @@ function AdminSuppliers() {
       render: (row) => (
         <div className="adm64-stock-stack">
           <strong>{row.name}</strong>
+          {row.brand_ids && <small>
+            {brands.filter(b => b.is_active && row.brand_ids?.includes(b.id)).map(b => b.name).join(', ') || 'No active brands'}
+          </small>}
           <small style={{ color: 'var(--admin-text-muted)' }}>
             Added {formatManilaDateTime(row.created_at)}
           </small>
@@ -603,6 +616,26 @@ function AdminSuppliers() {
             />
           </label>
         </div>
+
+        {result?.brand_options && (!editing || editing.brand_ids) && (
+          <fieldset style={{ border: 0, padding: 0, margin: '12px 0', minWidth: 0 }}>
+            <legend style={{ fontWeight: 600 }}>Brands supplied</legend>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginTop: 8 }}>
+              {brands.filter(b => b.is_active || linkedBrands.includes(b.id)).map(brand => (
+                <label className="wf-checkbox-row" key={brand.id}>
+                  <input type="checkbox" checked={linkedBrands.includes(brand.id)}
+                    disabled={submitting || Boolean(uncertainSub) || !brand.is_active}
+                    onChange={e => setBrandDraft(e.target.checked
+                      ? [...linkedBrands, brand.id]
+                      : linkedBrands.filter(id => id !== brand.id))} />
+                  {brand.name}{!brand.is_active && ' (archived)'}
+                </label>
+              ))}
+            </div>
+            {!brands.some(b => b.is_active && linkedBrands.includes(b.id)) &&
+              <p role="status">Select a brand to make its products available for purchasing.</p>}
+          </fieldset>
+        )}
 
         <label className="wf-checkbox-row">
           <input

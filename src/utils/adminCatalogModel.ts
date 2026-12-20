@@ -226,6 +226,7 @@ export type AdminCatalogInventoryErrorCode =
   | 'GFH_INVALID_PURCHASE_DATE'
   | 'GFH_INVALID_PURCHASE_ITEMS'
   | 'GFH_DUPLICATE_PURCHASE_UNIT'
+  | 'GFH_SUPPLIER_PRODUCT_MISMATCH'
   | 'GFH_PURCHASE_UNIT_UNAVAILABLE'
   | 'GFH_PURCHASE_AMOUNT_TOO_LARGE'
   | 'GFH_PURCHASE_DUPLICATE'
@@ -1230,6 +1231,12 @@ export function classifyAdminCatalogInventoryError(
       return {
         code: 'GFH_DUPLICATE_PURCHASE_UNIT',
         userMessage: 'Duplicate wholesale selling units are not allowed in the same purchase order.',
+      }
+    case 'GFH_SUPPLIER_PRODUCT_MISMATCH':
+      return {
+        code: 'GFH_SUPPLIER_PRODUCT_MISMATCH',
+        shouldRefresh: true,
+        userMessage: 'This supplier no longer carries one or more selected products. Refresh the purchase and check the supplier’s brands.',
       }
     case 'GFH_PURCHASE_UNIT_UNAVAILABLE':
       return {

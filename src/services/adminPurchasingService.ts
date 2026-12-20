@@ -190,16 +190,19 @@ export async function fetchAdminPurchaseList(params: {
 }
 
 export async function fetchAdminPurchaseUnits(params: {
+  supplierId: string
   search?: string | null
   limit?: number
   offset?: number
-} = {}): Promise<AdminPurchaseUnitsResponse> {
+}): Promise<AdminPurchaseUnitsResponse> {
   const limit = Math.min(100, Math.max(1, Math.trunc(params.limit ?? 25)))
   const offset = Math.max(0, Math.trunc(params.offset ?? 0))
 
   try {
     const client = requireConfiguredSupabase()
-    const { data, error } = await client.rpc('admin_purchase_units', {
+    if (!isValidCustomerUuid(params.supplierId)) return { units: [], total_count: 0, limit, offset }
+    const { data, error } = await client.rpc('admin_supplier_purchase_units', {
+      p_supplier_id: params.supplierId,
       p_search: params.search?.trim() || null,
       p_limit: limit,
       p_offset: offset,
