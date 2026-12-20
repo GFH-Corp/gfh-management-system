@@ -470,6 +470,7 @@ function AdminPurchaseDetails() {
                   </td>
                   <td>
                     <strong>{formatPhpCurrency(item.unit_cost)}</strong>
+                    {item.supplier_price_source === 'demo' && <small> · Demo price</small>}
                     <div style={{ fontSize: 11.5, color: 'var(--admin-text-muted)' }}>
                       /{item.unit_name}
                     </div>
@@ -583,9 +584,10 @@ function AdminPurchaseDetails() {
                     </thead>
                     <tbody>
                       {receipt.items.map((ri) => {
-                        const matchedVariantId = detail.items.find(
+                        const originalItem = detail.items.find(
                           (it) => it.id === ri.purchase_order_item_id
-                        )?.variant_id
+                        )
+                        const matchedVariantId = originalItem?.variant_id
                         return (
                           <tr key={ri.id}>
                             <td>
@@ -600,6 +602,7 @@ function AdminPurchaseDetails() {
                             </td>
                             <td>
                               {formatPhpCurrency(ri.line_total)} ({formatPhpCurrency(ri.unit_cost)}/{ri.unit_name})
+                              {originalItem?.supplier_price_source === 'demo' && <small> · Demo price</small>}
                             </td>
                             <td className="adm65-no-print" style={{ textAlign: 'right' }}>
                               {matchedVariantId && (

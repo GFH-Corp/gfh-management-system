@@ -1,3 +1,4 @@
+import type { SaveSupplierPrices } from '../utils/supplierPrices.ts'
 import type { RecordPurchaseRequest } from '../utils/quickPurchase.ts'
 import { isRecord } from '../utils/storage.ts'
 import { supabase, supabaseConfigError } from '../lib/supabaseClient'
@@ -357,19 +358,16 @@ export async function receiveAdminPurchase(
   }
 }
 
-export async function fetchSupplierCaseCosts(supplierId: string): Promise<Record<string, string>> {
-  const { data, error } = await requireConfiguredSupabase().rpc('admin_supplier_case_costs', {
-    p_supplier_id: supplierId,
-  })
+export async function saveSupplierPrices(request: SaveSupplierPrices): Promise<void> {
+  const { data, error } = await requireConfiguredSupabase().rpc('admin_save_supplier_prices', request)
   if (error) throw new AdminCatalogInventoryServiceError(classifyAdminCatalogInventoryError(error))
-  if (!isRecord(data)) throw new Error('Unable to load previous costs.')
-  const costs: Record<string, string> = {}
-  for (const [id, amount] of Object.entries(data)) {
-    if (isValidCustomerUuid(id) && typeof amount === 'number' && amount > 0 && Number.isFinite(amount)) {
-      costs[id] = amount.toFixed(2)
-    }
+  if (!isRecord(data) || data.supplier_id !== request.p_supplier_id || data.updated !== request.p_prices.length) {
+    throw new AdminCatalogInventoryServiceError({
+      code: 'NETWORK_UNCERTAIN',
+      isUncertain: true,
+      userMessage: 'The price update could not be confirmed.',
+    })
   }
-  return costs
 }
 
 export async function recordAdminPurchase(request: RecordPurchaseRequest): Promise<string> {

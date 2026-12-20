@@ -74,6 +74,14 @@ function getBreadcrumbs(pathname: string): BreadcrumbItem[] {
     ]
   }
 
+  if (normalized === '/admin/suppliers/prices') {
+    return [
+      { label: 'Admin', to: '/admin/dashboard' },
+      { label: 'Suppliers', to: '/admin/suppliers' },
+      { label: 'Supplier Price List' },
+    ]
+  }
+
   if (normalized === '/admin/purchasing/new') {
     return [
       { label: 'Admin', to: '/admin/dashboard' },

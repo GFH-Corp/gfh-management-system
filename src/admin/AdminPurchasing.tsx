@@ -287,6 +287,10 @@ function AdminPurchasing() {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <Link className="admin-btn admin-btn-secondary"
+            to={supplierFilter ? `/admin/suppliers/prices?supplier=${supplierFilter}` : '/admin/suppliers/prices'}>
+            Supplier Price List
+          </Link>
           <Link to="/admin/suppliers" className="admin-btn admin-btn-secondary">
             Manage Suppliers
           </Link>

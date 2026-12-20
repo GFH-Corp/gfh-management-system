@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AdminCatalogInventoryServiceError } from '../services/adminCatalogService.ts'
 import {
-  fetchAdminPurchaseUnits, fetchAdminSupplierList, fetchSupplierCaseCosts, recordAdminPurchase,
+  fetchAdminPurchaseUnits, fetchAdminSupplierList, recordAdminPurchase,
 } from '../services/adminPurchasingService.ts'
 import { getAdminAuthErrorReason } from '../utils/adminAuth.ts'
 import { formatPhpCurrency } from '../utils/adminModel.ts'
@@ -13,12 +13,13 @@ import {
 import { addCalendarDays, formatManilaDateLabel, getManilaToday } from '../utils/businessDates.ts'
 import { newBatchNumber, preparePurchase, selectedCaseRows, type RecordPurchaseRequest } from '../utils/quickPurchase.ts'
 import { useAdminOutletContext } from './adminOutletContext.ts'
+import SupplierPriceList from './SupplierPriceList.tsx'
+import { supplierPriceLabel } from '../utils/supplierPrices.ts'
 import './newPurchase.css'
 
 type Row = {
   unit: AdminPurchaseUnitOption
   cases: string
-  cost: string | null
   batchNumber: string
   expirationDate: string
 }
@@ -38,12 +39,12 @@ function productName(unit: AdminPurchaseUnitOption) {
   return [unit.brand_name, unit.product_name, unit.variant_name, unit.size_label].filter(Boolean).join(' ')
 }
 
-export default function AdminNewPurchase() {
+export default function AdminNewPurchase({ priceList = false }: { priceList?: boolean }) {
   const { admin } = useAdminOutletContext()
-  return <PurchaseForm key={admin.id} />
+  return <PurchaseForm key={admin.id + (priceList ? '-prices' : '-new')} priceList={priceList} />
 }
 
-function PurchaseForm() {
+function PurchaseForm({ priceList }: { priceList: boolean }) {
   const { refreshOperationsSummary, onAuthErrorRecheck } = useAdminOutletContext()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -59,8 +60,7 @@ function PurchaseForm() {
   const [rows, setRows] = useState<Row[]>([])
   const [search, setSearch] = useState('')
   const [received, setReceived] = useState(false)
-  const [costs, setCosts] = useState<Record<string, string>>({})
-  const [costError, setCostError] = useState(false)
+  const [managing, setManaging] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
@@ -105,9 +105,11 @@ function PurchaseForm() {
       return { rows: page.units, total: page.total_count, limit: page.limit }
     }).then(options => {
       if (!current) return
-      setRows(options.map(unit => ({
-        unit, cases: '', cost: null, batchNumber: newBatchNumber(), expirationDate: '',
-      })))
+      setRows(previous => options.map(unit => {
+        const old = previous.find(row => row.unit.selling_unit_id === unit.selling_unit_id &&
+          row.unit.pieces_per_unit === unit.pieces_per_unit)
+        return old ? { ...old, unit } : { unit, cases: '', batchNumber: newBatchNumber(), expirationDate: '' }
+      }))
       setProductsLoading(false)
     }).catch(err => {
       if (!current) return
@@ -116,15 +118,6 @@ function PurchaseForm() {
       }
       setProductsLoading(false)
       setProductsError(true)
-    })
-    void fetchSupplierCaseCosts(supplierId).then(result => {
-      if (current) setCosts(result)
-    }).catch(err => {
-      if (!current) return
-      if (err instanceof AdminCatalogInventoryServiceError && err.classified.requiresAuthRecheck) {
-        void onAuthErrorRecheck(getAdminAuthErrorReason(err.classified.code))
-      }
-      setCostError(true)
     })
     return () => { current = false }
   }, [supplierId, loading, reload, onAuthErrorRecheck])
@@ -137,8 +130,6 @@ function PurchaseForm() {
     setSupplierId(id)
     setProductsLoading(Boolean(id))
     setProductsError(false)
-    setCosts({})
-    setCostError(false)
     setRows([])
     setSearch('')
     setReference('')
@@ -157,11 +148,18 @@ function PurchaseForm() {
       sellingUnitId: row.unit.selling_unit_id,
       piecesPerUnit: row.unit.pieces_per_unit,
       quantityRaw: row.cases,
-      unitCostRaw: row.cost ?? costs[row.unit.selling_unit_id] ?? '',
+      unitCostRaw: row.unit.supplier_cost?.toFixed(2) ?? '',
       batchNumber: row.batchNumber,
       expirationDate: row.expirationDate,
     }
   }
+  function reloadPrices() {
+    setProductsLoading(true)
+    setProductsError(false)
+    setError('')
+    setReload(n => n + 1)
+  }
+
   const query = search.trim().toLowerCase()
   const visible = rows.filter(row => selected.includes(row) ||
     (productName(row.unit) + ' ' + row.unit.sku).toLowerCase().includes(query))
@@ -176,6 +174,10 @@ function PurchaseForm() {
     if (!request) {
       if (!supplier || !selected.length || productsLoading || productsError) {
         setError('Choose a supplier and enter the cases to purchase.')
+        return
+      }
+      if (selected.some(row => row.unit.supplier_cost == null)) {
+        setError('Set missing prices in the supplier price list before ordering.')
         return
       }
       const result = preparePurchase({
@@ -217,6 +219,11 @@ function PurchaseForm() {
   if (loading) return <div role="status">Loading suppliers…</div>
   if (!suppliers.length) return <div className="admin-card">Add an active supplier first. <Link to="/admin/suppliers">Manage suppliers</Link></div>
 
+  if (priceList || managing) return <SupplierPriceList
+    key={supplierId} supplierId={supplierId} suppliers={suppliers} units={rows.map(row => row.unit)}
+    loading={productsLoading} loadError={productsError} onSupplierChange={changeSupplier}
+    onReload={reloadPrices} onBack={managing ? () => setManaging(false) : undefined} />
+
   return <form className="quick-purchase" onSubmit={e => { e.preventDefault(); void save() }}>
     <div className="qp-between">
       <h1 className="admin-page-title">New Purchase</h1>
@@ -242,6 +249,7 @@ function PurchaseForm() {
       <section className="admin-card">
         <div className="qp-between">
           <h2>{supplier ? supplier.name + ' products' : 'Products'}</h2>
+          {supplier && <button type="button" className="admin-btn" onClick={() => setManaging(true)}>Supplier Price List</button>}
           {rows.length > 0 && <input className="admin-input qp-search" type="search" aria-label="Search products" placeholder="Search product or SKU"
             value={search} onChange={e => setSearch(e.target.value)} maxLength={200}
             onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }} />}
@@ -253,12 +261,13 @@ function PurchaseForm() {
         {supplier && !productsLoading && !productsError && !rows.length &&
           <p role="status">No active cases for this supplier. Check <Link to="/admin/suppliers">Brands supplied</Link> and product availability.</p>}
         {rows.length > 0 && <p>Enter the number of cases you want. Leave the others at zero.</p>}
-        {costError && <p role="status">Previous costs unavailable. Enter the cost per case.</p>}
+        {rows.some(row => row.unit.supplier_cost == null) && <p role="status">Add missing prices in the supplier price list to enable those cases.</p>}
         {query && rows.length > 0 && visible.length === selected.length && <p role="status">No other products match your search.</p>}
         {atLimit && <p role="status">Up to {PURCHASING_LIMITS.maxItemsPerPurchase} products per purchase.</p>}
         {visible.map(row => {
           const id = row.unit.selling_unit_id
           const name = productName(row.unit)
+          const unpriced = row.unit.supplier_cost == null
           const quantity = Number(row.cases)
           const included = selected.includes(row)
           const line = purchaseLine(row)
@@ -276,17 +285,17 @@ function PurchaseForm() {
                 <button type="button" aria-label={'Decrease cases for ' + name} disabled={quantity <= 0}
                   onClick={() => setQuantity(String(Math.max(0, quantity - 1)))}>−</button>
                 <input id={'cases-' + id} aria-label={'Cases for ' + name} type="number" inputMode="numeric"
-                  placeholder="0" min="0" max={max} step="1" value={row.cases} disabled={!included && atLimit}
+                  placeholder="0" min="0" max={max} step="1" value={row.cases} disabled={(unpriced || atLimit) && !included}
                   onFocus={e => e.target.select()} onChange={e => setQuantity(e.target.value)} />
-                <button type="button" aria-label={'Increase cases for ' + name} disabled={(!included && atLimit) || quantity >= max}
+                <button type="button" aria-label={'Increase cases for ' + name} disabled={unpriced || (!included && atLimit) || quantity >= max}
                   onClick={() => setQuantity(String(quantity + 1))}>+</button>
               </div>
             </div>
-            <label>Cost per case (₱)
-              <input className="admin-input" aria-label={'Cost per case for ' + name} disabled={!included} required={included}
-                inputMode="decimal" placeholder="0.00" value={line.unitCostRaw} onChange={e => edit(row, { cost: e.target.value })} />
-              {row.cost === null && costs[id] && <small>Last delivery</small>}
-            </label>
+            <div className="qp-item qp-case-price">
+              <span>Cost per case</span>
+              <strong>{row.unit.supplier_cost == null ? '—' : formatPhpCurrency(row.unit.supplier_cost)}</strong>
+              <small className={row.unit.price_source === 'demo' ? 'qp-demo' : ''}>{supplierPriceLabel(row.unit)}</small>
+            </div>
             <div className="qp-subtotal">Subtotal<strong>{subtotal.hasInvalidLine ? '—' : formatPhpCurrency(subtotal.totalCost)}</strong></div>
             {received && included && <div className="qp-lot">
               <label>Expiration date<input className="admin-input" required type="date" min={addCalendarDays(today, 1)} value={row.expirationDate} onChange={e => edit(row, { expirationDate: e.target.value })} /></label>
@@ -301,6 +310,8 @@ function PurchaseForm() {
           <strong className="qp-total" aria-live="polite">{totals.hasInvalidLine ? '—' : formatPhpCurrency(totals.totalCost)}</strong>
         </div>
         <p aria-live="polite">{selected.length} {selected.length === 1 ? 'product' : 'products'} · {totalCases.toLocaleString('en-US')} {totalCases === 1 ? 'case' : 'cases'}</p>
+        {selected.some(row => row.unit.price_source === 'demo') &&
+          <p role="status">This total includes demo prices based on 80% of the original selling price.</p>}
         <label className="qp-check"><input type="checkbox" checked={received} onChange={e => setReceived(e.target.checked)} />
           Products have already been received
         </label>
@@ -309,7 +320,9 @@ function PurchaseForm() {
           : 'Save an order you placed with the supplier as Pending. Use Receive for partial deliveries or multiple batches.'}</p>
       </section>
     </fieldset>
-    {error && <div role="alert">{error}</div>}
+    {error && <div role="alert">{error}{' '}
+      {!retry && !saving && supplier && <button type="button" className="admin-btn" onClick={reloadPrices}>Reload Prices</button>}
+    </div>}
     <div className="qp-actions">
       {!saving && !retry && <Link className="admin-btn" to="/admin/purchasing">Cancel</Link>}
       <button className="admin-btn admin-btn-primary" disabled={saving || (!retry && (!supplier || !selected.length || productsLoading || productsError))} type="submit">

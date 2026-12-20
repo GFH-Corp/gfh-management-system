@@ -225,6 +225,7 @@ function App() {
                     element={<AdminPurchaseEditor />}
                   />
                   <Route path="suppliers" element={<AdminSuppliers />} />
+                  <Route path="suppliers/prices" element={<AdminNewPurchase priceList />} />
                   <Route
                     path="pos"
                     element={<Navigate to="/admin/pos/receipts" replace />}

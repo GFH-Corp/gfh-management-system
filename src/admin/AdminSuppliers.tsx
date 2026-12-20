@@ -351,6 +351,11 @@ function AdminSuppliers() {
               New Purchase
             </Link>
           )}
+          {row.is_active && (
+            <Link to={`/admin/suppliers/prices?supplier=${row.id}`} className="admin-btn admin-btn-secondary">
+              Prices
+            </Link>
+          )}
           <Link
             to={`/admin/purchasing?supplier=${row.id}`}
             className="admin-btn admin-btn-secondary"
@@ -390,6 +395,7 @@ function AdminSuppliers() {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <Link to="/admin/suppliers/prices" className="admin-btn admin-btn-secondary">Supplier Price List</Link>
           <Link to="/admin/purchasing" className="admin-btn admin-btn-secondary">
             Go to Purchasing
           </Link>

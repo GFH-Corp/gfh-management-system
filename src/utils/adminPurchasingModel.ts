@@ -172,7 +172,16 @@ export type AdminPurchaseListResponse = {
   orders: AdminPurchaseOrderRow[]
 }
 
+export type SupplierPriceSource = 'delivery' | 'manual' | 'demo'
+
+function priceSource(value: unknown): SupplierPriceSource | null {
+  return value === 'delivery' || value === 'manual' || value === 'demo' ? value : null
+}
+
 export type AdminPurchaseUnitOption = {
+  supplier_cost: number | null
+  price_source: SupplierPriceSource | null
+  price_version: number
   selling_unit_id: string
   variant_id: string
   unit_name: 'pack' | 'box' | 'case'
@@ -196,6 +205,7 @@ export type AdminPurchaseUnitsResponse = {
 }
 
 export type AdminPurchaseDetailItem = {
+  supplier_price_source: SupplierPriceSource | null
   id: string
   purchase_order_id: string
   variant_id: string
@@ -805,6 +815,11 @@ export function parseAdminPurchaseUnitsResponse(
     const unit_name = str(row.unit_name).toLowerCase()
     const pieces_per_unit = nonNegInt(row.pieces_per_unit)
     const selling_price = nonNegNum(row.selling_price)
+    const supplier_cost = nonNegNum(row.supplier_cost)
+    const price_version = nonNegInt(row.price_version ?? 0)
+    const price_source = priceSource(row.price_source)
+    if (price_version === null) return null
+    if (row.supplier_cost != null && (supplier_cost === null || supplier_cost <= 0 || !price_source || !price_version)) return null
     const is_online_enabled = boolVal(row.is_online_enabled)
     const sku = str(row.sku)
     const variant_name = str(row.variant_name)
@@ -833,6 +848,9 @@ export function parseAdminPurchaseUnitsResponse(
 
     if (unit_name !== 'case') continue
     units.push({
+      supplier_cost,
+      price_version,
+      price_source,
       selling_unit_id,
       variant_id,
       unit_name,
@@ -965,6 +983,7 @@ export function parseAdminPurchaseDetailResponse(
     }
 
     items.push({
+      supplier_price_source: priceSource(row.supplier_price_source),
       id,
       purchase_order_id,
       variant_id,
