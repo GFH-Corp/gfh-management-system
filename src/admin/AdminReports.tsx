@@ -459,7 +459,7 @@ function AdminReports() {
               ],
               rows: [
                 {
-                  metric: 'Merchandise Sales (PHP)',
+                  metric: 'Total Sales (PHP)',
                   value: s.merchandise_sales,
                   note: `Online: ₱${s.online_sales.toFixed(2)} | Walk-in: ₱${s.walk_in_sales.toFixed(2)}`,
                 },
@@ -1011,7 +1011,7 @@ function AdminReports() {
             <>
               <div className="adm67-kpi-grid">
                 <div className="adm67-kpi-card">
-                  <span className="adm67-kpi-label">Merchandise Sales</span>
+                  <span className="adm67-kpi-label">Total Sales</span>
                   <span className="adm67-kpi-value">
                     {formatPhpCurrency(summary.merchandise_sales)}
                   </span>
@@ -1070,7 +1070,7 @@ function AdminReports() {
                       ? buildComparisonRows([
                           {
                             key: 'merchandise_sales',
-                            label: 'Merchandise Sales',
+                            label: 'Total Sales',
                             current: summary.merchandise_sales,
                             previous: prevSummary.merchandise_sales,
                             format: 'currency',
