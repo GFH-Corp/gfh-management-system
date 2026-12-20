@@ -123,7 +123,7 @@ export function DateRangeFilter({
           {preset === 'custom' && (
             <>
               <label className="admin-field">
-                <span>Start date (Manila)</span>
+                <span>Start date</span>
                 <input
                   type="date"
                   className="admin-input"
@@ -134,7 +134,7 @@ export function DateRangeFilter({
               </label>
 
               <label className="admin-field">
-                <span>End date (Manila)</span>
+                <span>End date</span>
                 <input
                   type="date"
                   className="admin-input"
@@ -167,7 +167,7 @@ export function DateRangeFilter({
 
       {(!compact || !rangeError) && <div className="admin-period-summary">
         <span>
-          <strong>{compact ? 'Selected period · Asia/Manila' : 'Selected period (Asia/Manila, weeks begin Monday):'}</strong>{' '}
+          <strong>Selected period:</strong>{' '}
           {formatManilaDateLabel(activeStart)} – {formatManilaDateLabel(activeEnd)}
         </span>
         {showCompare && compareEnabled && (
