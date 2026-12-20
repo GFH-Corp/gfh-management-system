@@ -36,6 +36,7 @@ const AdminDashboard = lazy(() => import('./admin/AdminDashboard.tsx'))
 const AdminOrders = lazy(() => import('./admin/AdminOrders.tsx'))
 const AdminOrderDetails = lazy(() => import('./admin/AdminOrderDetails.tsx'))
 const AdminProducts = lazy(() => import('./admin/AdminProducts.tsx'))
+const AdminAddProduct = lazy(() => import('./admin/AdminAddProduct.tsx'))
 const AdminProductEditor = lazy(() => import('./admin/AdminProductEditor.tsx'))
 const AdminInventory = lazy(() => import('./admin/AdminInventory.tsx'))
 const AdminInventoryBatches = lazy(
@@ -199,7 +200,7 @@ function App() {
                     element={<AdminOrderDetails />}
                   />
                   <Route path="products" element={<AdminProducts />} />
-                  <Route path="products/new" element={<AdminProductEditor />} />
+                  <Route path="products/new" element={<AdminAddProduct />} />
                   <Route
                     path="products/:productId"
                     element={<AdminProductEditor />}
