@@ -441,7 +441,7 @@ function AdminDashboard() {
           <>
             <div className="admin-kpi-grid-3">
               <MetricCard
-                label="Merchandise Sales"
+                label="Total Sales"
                 value={formatPhpCurrency(analytics.merchandise_sales)}
                 icon={<SalesIcon />}
                 supportingText={`Delivery fees (tracked separately): ${formatPhpCurrency(analytics.delivery_fees)}`}
