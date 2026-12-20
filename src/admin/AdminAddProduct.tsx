@@ -4,45 +4,12 @@ import { getSupabaseClient } from '../lib/supabaseClient.ts'
 import { fetchAdminCatalogOptions } from '../services/adminCatalogService.ts'
 import { prepareNormalizedProductImage, uploadNormalizedProductImage } from '../services/productImageService.ts'
 import { classifyAdminCatalogInventoryError, type AdminCatalogOptionsResponse } from '../utils/adminCatalogModel.ts'
-import { validateProductImageFileMeta } from '../utils/productImageModel.ts'
+import { ProductPhotoField } from './components/ProductPhotoField.tsx'
 import { buildProductRequest, newVariant, previewSku, type NewVariant } from '../utils/productCreation.ts'
 import { useAdminOutletContext } from './adminOutletContext.ts'
 import './addProduct.css'
 
 type Request = ReturnType<typeof buildProductRequest>
-
-function Photo({ label, file, change }: {
-  label: string
-  file: File | null
-  change: (file: File | null) => void
-}) {
-  const [url, setUrl] = useState('')
-  const [error, setError] = useState('')
-  useEffect(() => {
-    if (!file) { setUrl(''); return }
-    const link = URL.createObjectURL(file)
-    setUrl(link)
-    return () => URL.revokeObjectURL(link)
-  }, [file])
-  return <div className="new-photo">
-    {url && <img src={url} alt={label + ' preview'} />}
-    <label className="new-upload">
-      {file ? 'Replace photo' : '+ Add photo'}
-      <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={label}
-        onChange={e => {
-          const selected = e.target.files?.[0]
-          e.target.value = ''
-          if (!selected) return
-          const valid = validateProductImageFileMeta(selected)
-          if (!valid.ok) { setError(valid.message); return }
-          setError('')
-          change(selected)
-        }}/>
-    </label>
-    {file && <button type="button" className="new-link" onClick={() => { change(null); setError('') }}>Clear</button>}
-    {error && <span role="alert">{error}</span>}
-  </div>
-}
 
 export default function AdminAddProduct() {
   const {admin} = useAdminOutletContext()
@@ -162,7 +129,7 @@ function CreateForm() {
         <div className="new-extras">
           <label>Description (optional)<textarea className="admin-input" rows={2} maxLength={3000}
             value={product.description} onChange={e => setProduct({...product, description:e.target.value})}/></label>
-          <div>Product photo (optional)<Photo label="Product photo" file={photo} change={setPhoto}/></div>
+          <ProductPhotoField file={photo} onChange={setPhoto} />
         </div>
       </section>
       <section className="admin-card">
@@ -185,7 +152,7 @@ function CreateForm() {
               onChange={e => update(row,{pieces:e.target.value})}/></label>
             <label>Price per case (₱)<input className="admin-input" inputMode="decimal" placeholder="0.00" value={row.price}
               onChange={e => update(row,{price:e.target.value})}/></label>
-            <Photo label={'Variant '+(i+1)+' photo'} file={row.photo} change={photo => update(row,{photo})}/>
+            <ProductPhotoField variant={i + 1} file={row.photo} onChange={photo => update(row,{photo})} />
           </div>
         </div>)}
         <button type="button" className="admin-btn" onClick={() => { setRows(items => [...items,newVariant()]); setError('') }}>+ Add another variant</button>
