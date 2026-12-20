@@ -243,7 +243,7 @@ function AdminPurchasing() {
     },
     {
       key: 'created',
-      header: 'Created (Manila)',
+      header: 'Purchase Date',
       render: (row) => formatManilaDateTime(row.created_at),
     },
     {
@@ -260,11 +260,19 @@ function AdminPurchasing() {
               Edit Draft
             </Link>
           )}
+          {(row.status === 'ordered' || row.status === 'partially_received') && (
+            <Link
+              to={`/admin/purchasing/${row.id}?receive=1`}
+              className="admin-btn admin-btn-primary"
+            >
+              Receive
+            </Link>
+          )}
           <Link
             to={`/admin/purchasing/${row.id}`}
-            className="admin-btn admin-btn-primary"
+            className="admin-btn admin-btn-secondary"
           >
-            View Details
+            Details
           </Link>
         </div>
       ),
@@ -287,13 +295,13 @@ function AdminPurchasing() {
             className="admin-btn admin-btn-secondary"
             onClick={() => void loadPurchasing()}
           >
-            Refresh Purchasing
+            Refresh
           </button>
           <Link
-            to="/admin/purchasing/new"
+            to={supplierFilter ? `/admin/purchasing/new?supplier=${supplierFilter}` : '/admin/purchasing/new'}
             className="admin-btn admin-btn-primary"
           >
-            + Create Purchase Order
+            + New Purchase
           </Link>
         </div>
       </div>
@@ -301,7 +309,7 @@ function AdminPurchasing() {
       {/* Live Global Purchase Summary */}
       <div className="adm64-stat-grid">
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Outstanding Commitment</span>
+          <span className="adm64-stat-label">Awaiting Delivery</span>
           <span className="adm64-stat-value">
             {summary ? formatPhpCurrency(summary.outstanding_cost) : '—'}
           </span>
@@ -313,19 +321,19 @@ function AdminPurchasing() {
         </div>
 
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Received Acquisition Cost</span>
+          <span className="adm64-stat-label">Cost of Received Goods</span>
           <span className="adm64-stat-value">
             {summary ? formatPhpCurrency(summary.received_cost) : '—'}
           </span>
           <span className="adm64-stat-note">
             {summary
-              ? `${summary.received_pieces.toLocaleString('en-US')} pcs across ${summary.receipt_count} receipts (not proof of supplier payment)`
+              ? `${summary.received_pieces.toLocaleString('en-US')} pcs across ${summary.receipt_count} receipts`
               : 'Loading...'}
           </span>
         </div>
 
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Open / Overdue POs</span>
+          <span className="adm64-stat-label">Open Purchases</span>
           <span className="adm64-stat-value">
             {summary
               ? summary.counts.ordered + summary.counts.partially_received
@@ -333,13 +341,13 @@ function AdminPurchasing() {
           </span>
           <span className="adm64-stat-note">
             {summary
-              ? `${summary.counts.draft} draft · ${summary.counts.ordered} ordered · ${summary.counts.partially_received} partial · ${summary.counts.overdue} overdue`
+              ? `${summary.counts.draft} draft · ${summary.counts.ordered} pending · ${summary.counts.partially_received} partial · ${summary.counts.overdue} overdue`
               : 'Loading...'}
           </span>
         </div>
 
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Completed &amp; Closed POs</span>
+          <span className="adm64-stat-label">Closed Purchases</span>
           <span className="adm64-stat-value">
             {summary
               ? summary.counts.received +
@@ -355,7 +363,7 @@ function AdminPurchasing() {
         </div>
 
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Known-Cost Stock Basis</span>
+          <span className="adm64-stat-label">Stock Value at Known Cost</span>
           <span className="adm64-stat-value">
             {summary ? formatPhpCurrency(summary.known_cost_on_hand_value) : '—'}
           </span>
@@ -365,10 +373,6 @@ function AdminPurchasing() {
               : 'Loading...'}
           </span>
         </div>
-      </div>
-
-      <div className="adm64-banner-info">
-        Received costs reflect goods delivered. They do not confirm supplier payment. Stock value includes expired items with known costs and excludes items with missing costs.
       </div>
 
       <AdminFilterBar
@@ -431,9 +435,9 @@ function AdminPurchasing() {
             }}
           >
             <option value="all">All statuses</option>
-            <option value="open">Open (ordered + partial)</option>
+            <option value="open">Open (pending + partial)</option>
             <option value="draft">Draft</option>
-            <option value="ordered">Ordered</option>
+            <option value="ordered">Pending</option>
             <option value="partially_received">Partially received</option>
             <option value="received">Received</option>
             <option value="closed_partial">Closed partial</option>
@@ -477,7 +481,7 @@ function AdminPurchasing() {
         error={error}
         onRetry={() => void loadPurchasing()}
         emptyTitle="No purchase orders matched"
-        emptyMessage="Create a new draft purchase order or adjust your supplier, status, or creation date filters."
+        emptyMessage="Create a purchase or adjust your filters."
         totalCount={listResult?.total_count ?? 0}
         limit={listResult?.limit ?? limit}
         offset={listResult?.offset ?? offset}

@@ -330,11 +330,19 @@ function AdminSuppliers() {
             justifyContent: 'flex-end',
           }}
         >
+          {row.is_active && (
+            <Link
+              to={`/admin/purchasing/new?supplier=${row.id}`}
+              className="admin-btn admin-btn-primary"
+            >
+              New Purchase
+            </Link>
+          )}
           <Link
             to={`/admin/purchasing?supplier=${row.id}`}
             className="admin-btn admin-btn-secondary"
           >
-            View POs
+            Purchases
           </Link>
           <button
             type="button"
@@ -603,7 +611,7 @@ function AdminSuppliers() {
             disabled={submitting || Boolean(uncertainSub)}
             onChange={(e) => setIsActiveDraft(e.target.checked)}
           />
-          <span>Active (selectable for new drafts and newly ordered purchases)</span>
+          <span>Active for new purchases</span>
         </label>
       </AdminConfirmDialog>
 
@@ -613,8 +621,8 @@ function AdminSuppliers() {
         subtitle={toggleTarget ? `Supplier: ${toggleTarget.name}` : undefined}
         warningText={
           toggleTarget?.is_active
-            ? 'Archived suppliers cannot be selected for new drafts or newly marked ordered purchase orders. Existing ordered purchase orders can still receive incoming deliveries normally.'
-            : 'Restoring this supplier makes it selectable again for new purchase order drafts and ordering.'
+            ? 'Archiving stops new purchases. You can still receive pending deliveries.'
+            : 'Restoring makes this supplier available for new purchases.'
         }
         confirmLabel={
           toggleTarget?.is_active ? 'Confirm Archive' : 'Confirm Restore'

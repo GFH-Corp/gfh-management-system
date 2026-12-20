@@ -44,6 +44,7 @@ const AdminInventoryBatches = lazy(
 )
 const AdminSuppliers = lazy(() => import('./admin/AdminSuppliers.tsx'))
 const AdminPurchasing = lazy(() => import('./admin/AdminPurchasing.tsx'))
+const AdminNewPurchase = lazy(() => import('./admin/AdminNewPurchase.tsx'))
 const AdminPurchaseEditor = lazy(
   () => import('./admin/AdminPurchaseEditor.tsx')
 )
@@ -213,7 +214,7 @@ function App() {
                   <Route path="purchasing" element={<AdminPurchasing />} />
                   <Route
                     path="purchasing/new"
-                    element={<AdminPurchaseEditor />}
+                    element={<AdminNewPurchase />}
                   />
                   <Route
                     path="purchasing/:purchaseOrderId"

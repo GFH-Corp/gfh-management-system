@@ -1,3 +1,5 @@
+import { newBatchNumber } from '../../../utils/quickPurchase.ts'
+import { addCalendarDays } from '../../../utils/businessDates.ts'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AdminCatalogInventoryServiceError } from '../../../services/adminCatalogService.ts'
@@ -56,7 +58,7 @@ export function ReceivePurchaseDialog({
     outstandingItems.map((item, idx) => ({
       key: `lot-${idx}-${item.id}`,
       purchaseOrderItemId: item.id,
-      batchNumber: '',
+      batchNumber: newBatchNumber(),
       expirationDate: '',
       quantityRaw: String(item.remaining_quantity),
     }))
@@ -89,7 +91,7 @@ export function ReceivePurchaseDialog({
       {
         key: `lot-${Date.now()}-${prev.length}`,
         purchaseOrderItemId: defaultItem,
-        batchNumber: '',
+        batchNumber: newBatchNumber(),
         expirationDate: '',
         quantityRaw: '1',
       },
@@ -189,7 +191,7 @@ export function ReceivePurchaseDialog({
 
     if (!confirmedInspection) {
       setErrorMessage(
-        'Check the inspection confirmation box before recording accepted goods into warehouse stock.'
+        'Confirm you inspected the goods before adding them to stock.'
       )
       return
     }
@@ -226,10 +228,10 @@ export function ReceivePurchaseDialog({
         <div className="wf-dialog-header">
           <div>
             <h2 id="adm65-receive-title">
-              Receive Goods — {detail.order.purchase_order_number}
+              Receive Products — {detail.order.purchase_order_number}
             </h2>
             <p>
-              Supplier: <strong>{detail.supplier.name}</strong> · Manila cutoff strictly &gt; {detail.today}
+              <strong>{detail.supplier.name}</strong> · Expiration must be after {detail.today}.
             </p>
           </div>
         </div>
@@ -241,7 +243,7 @@ export function ReceivePurchaseDialog({
         )}
 
         <div className="wf-warning-box">
-          Only enter <strong>accepted, undamaged, unexpired</strong> wholesale quantities. Damaged, expired, rejected, or missing items must stay excluded (outstanding balance remains open or can be closed via Partial Closure). Do not manually record opening stock afterwards.
+          Enter only what arrived in good condition. For a partial delivery, reduce the quantities or remove missing products. The rest stays open.
         </div>
 
         <form
@@ -249,9 +251,11 @@ export function ReceivePurchaseDialog({
           noValidate
           style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
         >
-          <div className="adm64-form-grid">
+          <details>
+            <summary>Delivery reference and notes (optional)</summary>
+            <div className="adm64-form-grid">
             <label className="wf-field">
-              <span>Supplier delivery / DR reference (optional)</span>
+              <span>Delivery reference</span>
               <input
                 type="text"
                 className="adm64-input"
@@ -264,7 +268,7 @@ export function ReceivePurchaseDialog({
             </label>
 
             <label className="wf-field">
-              <span>Receipt notes (optional)</span>
+              <span>Notes</span>
               <input
                 type="text"
                 className="adm64-input"
@@ -275,7 +279,8 @@ export function ReceivePurchaseDialog({
                 placeholder="e.g., Partial morning truck delivery"
               />
             </label>
-          </div>
+            </div>
+          </details>
 
           <div
             style={{
@@ -286,7 +291,7 @@ export function ReceivePurchaseDialog({
             }}
           >
             <strong style={{ fontSize: 13 }}>
-              Accepted Delivery Lots ({lots.length} lot{lots.length === 1 ? '' : 's'})
+              Products received ({lots.length} lot{lots.length === 1 ? '' : 's'})
             </strong>
             <button
               type="button"
@@ -364,7 +369,7 @@ export function ReceivePurchaseDialog({
 
                   <div className="adm64-form-grid">
                     <label className="wf-field full">
-                      <span>Purchase Order Line *</span>
+                      <span>Product *</span>
                       <select
                         className="adm64-select"
                         value={lot.purchaseOrderItemId}
@@ -377,17 +382,15 @@ export function ReceivePurchaseDialog({
                       >
                         {outstandingItems.map((it) => (
                           <option key={it.id} value={it.id}>
-                            {it.product_name} — {it.variant_name} ({it.unit_name},{' '}
-                            {it.pieces_per_unit} pcs) · Ordered {it.quantity}, Recv{' '}
-                            {it.received_quantity}, Remaining {it.remaining_quantity} @{' '}
-                            {formatPhpCurrency(it.unit_cost)}
+                            {it.brand_name} {it.product_name} {it.variant_name} {it.size_label} · {it.sku} ·{' '}
+                            {it.pieces_per_unit} pcs/{it.unit_name} · {it.remaining_quantity} remaining
                           </option>
                         ))}
                       </select>
                     </label>
 
                     <label className="wf-field">
-                      <span>Batch / Lot number *</span>
+                      <span>Batch number *</span>
                       <input
                         type="text"
                         className="adm64-input"
@@ -402,10 +405,11 @@ export function ReceivePurchaseDialog({
                     </label>
 
                     <label className="wf-field">
-                      <span>Expiration date * (strictly &gt; {detail.today})</span>
+                      <span>Expiration date *</span>
                       <input
                         type="date"
                         className="adm64-input"
+                        min={addCalendarDays(detail.today, 1)}
                         value={lot.expirationDate}
                         disabled={submitting || Boolean(uncertainSub)}
                         onChange={(e) =>
@@ -437,7 +441,7 @@ export function ReceivePurchaseDialog({
                       className="wf-field"
                       style={{ justifyContent: 'flex-end' }}
                     >
-                      <span>Converted lot impact</span>
+                      <span>Pieces and cost</span>
                       <strong style={{ fontSize: 13 }}>
                         {lotPieces.toLocaleString('en-US')} pcs ·{' '}
                         {formatPhpCurrency(lotCost)}
@@ -451,11 +455,11 @@ export function ReceivePurchaseDialog({
 
           <div className="wf-summary-box">
             <div className="wf-summary-row">
-              <span>Total accepted internal pieces</span>
+              <span>Pieces to add</span>
               <strong>{preview.totalPieces.toLocaleString('en-US')} pcs</strong>
             </div>
             <div className="wf-summary-row wf-summary-total">
-              <span>Receipt acquisition cost</span>
+              <span>Cost of goods received</span>
               <strong>{formatPhpCurrency(preview.totalCost)}</strong>
             </div>
           </div>
@@ -468,7 +472,7 @@ export function ReceivePurchaseDialog({
               onChange={(e) => setConfirmedInspection(e.target.checked)}
             />
             <span>
-              I confirm all accepted lots listed above were counted, inspected, undamaged, and strictly exclude rejected, expired, or missing goods.
+              I counted and inspected these goods, excluding missing, damaged, expired or rejected items.
             </span>
           </label>
 
@@ -510,7 +514,7 @@ export function ReceivePurchaseDialog({
                 ? 'Receiving Goods...'
                 : uncertainSub
                   ? 'Retry Exact Receipt'
-                  : 'Confirm Goods Receipt'}
+                  : 'Confirm Receipt'}
             </button>
           </div>
         </form>

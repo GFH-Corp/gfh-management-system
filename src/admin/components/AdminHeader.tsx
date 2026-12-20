@@ -78,7 +78,7 @@ function getBreadcrumbs(pathname: string): BreadcrumbItem[] {
     return [
       { label: 'Admin', to: '/admin/dashboard' },
       { label: 'Purchasing', to: '/admin/purchasing' },
-      { label: 'New Purchase Order' },
+      { label: 'New Purchase' },
     ]
   }
 
