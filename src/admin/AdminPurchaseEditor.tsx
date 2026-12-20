@@ -26,6 +26,7 @@ import {
   type AdminSupplierRow,
   type FrozenPurchaseSubmission,
 } from '../utils/adminPurchasingModel.ts'
+import { supplierPriceLabel } from '../utils/supplierPrices.ts'
 import { getManilaToday } from '../utils/businessDates.ts'
 import { useAdminOutletContext } from './adminOutletContext.ts'
 import { AdminStatusPill } from './components/shared/AdminStatusPill.tsx'
@@ -73,7 +74,11 @@ function AdminPurchaseEditor() {
   // Wholesale catalog unit search
   const [unitSearchDraft, setUnitSearchDraft] = useState('')
   const [appliedUnitSearch, setAppliedUnitSearch] = useState('')
-  const [unitOptions, setUnitOptions] = useState<AdminPurchaseUnitOption[]>([])
+  const [supplierUnits, setUnitOptions] = useState<AdminPurchaseUnitOption[]>([])
+  const unitOptions = supplierUnits.filter(u =>
+    [u.sku, u.product_name, u.brand_name, u.variant_name, u.size_label].join(' ').toLowerCase()
+      .includes(appliedUnitSearch.toLowerCase())
+  )
   const [unitsLoading, setUnitsLoading] = useState(true)
   const [unitsError, setUnitsError] = useState('')
 
@@ -180,12 +185,14 @@ function AdminPurchaseEditor() {
     setUnitsLoading(true)
     setUnitsError('')
     try {
-      const res = await fetchAdminPurchaseUnits({
-        supplierId,
-        search: appliedUnitSearch,
-        limit: 100,
-        offset: 0,
-      })
+      const all: AdminPurchaseUnitOption[] = []
+      let offset = 0
+      while (supplierId) {
+        const page = await fetchAdminPurchaseUnits({ supplierId, limit: 100, offset })
+        all.push(...page.units)
+        offset += page.limit
+        if (offset >= page.total_count) break
+      }
       if (
         !isCurrentAdminRequest(
           activeAdminRef.current,
@@ -196,7 +203,13 @@ function AdminPurchaseEditor() {
       ) {
         return
       }
-      setUnitOptions(res.units)
+      setUnitOptions(all)
+      if (supplierId) {
+        setLines(previous => previous.map(line => {
+          const unit = all.find(u => u.selling_unit_id === line.sellingUnitId)
+          return { ...line, unitCostRaw: unit?.supplier_cost?.toFixed(2) ?? '' }
+        }))
+      }
       setUnitsLoading(false)
     } catch (err) {
       if (
@@ -222,7 +235,7 @@ function AdminPurchaseEditor() {
           : 'Unable to load purchasable wholesale units.'
       )
     }
-  }, [admin.id, supplierId, appliedUnitSearch, onAuthErrorRecheck])
+  }, [admin.id, supplierId, onAuthErrorRecheck])
 
   useEffect(() => {
     let active = true
@@ -259,7 +272,8 @@ function AdminPurchaseEditor() {
       return
     }
 
-    // Never pre-fill supplier acquisition cost from customer selling_price!
+    if (option.supplier_cost == null) return
+    const cost = option.supplier_cost.toFixed(2)
     setLines((prev) => [
       ...prev,
       {
@@ -273,7 +287,7 @@ function AdminPurchaseEditor() {
         piecesPerUnit: option.pieces_per_unit,
         sellingPriceRef: option.selling_price,
         quantityRaw: '1',
-        unitCostRaw: '',
+        unitCostRaw: cost,
       },
     ])
   }
@@ -285,7 +299,7 @@ function AdminPurchaseEditor() {
 
   function handleUpdateLine(
     sellingUnitId: string,
-    patch: Partial<Pick<DraftLineState, 'quantityRaw' | 'unitCostRaw'>>
+    patch: Pick<DraftLineState, 'quantityRaw'>
   ) {
     setLines((prev) =>
       prev.map((l) => (l.sellingUnitId === sellingUnitId ? { ...l, ...patch } : l))
@@ -346,6 +360,10 @@ function AdminPurchaseEditor() {
       return
     }
 
+    if (unitsLoading || unitsError || lines.some(line => !line.unitCostRaw)) {
+      setSaveError('Reload the supplier prices and check that all cases have a price.')
+      return
+    }
     const validated = validatePurchaseDraftForm({
       supplierId,
       supplierReference,
@@ -460,7 +478,9 @@ function AdminPurchaseEditor() {
       </div>
 
       <div className="adm64-banner-info">
-        Enter the agreed supplier cost per wholesale unit. Selling prices are shown for reference.
+        Costs come from the <Link to={'/admin/suppliers/prices?supplier=' + supplierId}>supplier price list</Link>.{' '}
+        <button type="button" className="admin-btn" disabled={saving || unitsLoading || !!uncertainSub}
+          onClick={() => void loadUnits()}>Reload Prices</button>
       </div>
 
       {saveError && (
@@ -643,20 +663,9 @@ function AdminPurchaseEditor() {
                           />
                         </td>
                         <td style={{ width: 165 }}>
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            className="adm64-input"
-                            aria-label={`Supplier cost for ${line.sku} ${line.unitName}`}
-                            placeholder="e.g., 100.00"
-                            value={line.unitCostRaw}
-                            disabled={saving || Boolean(uncertainSub)}
-                            onChange={(e) =>
-                              handleUpdateLine(line.sellingUnitId, {
-                                unitCostRaw: e.target.value,
-                              })
-                            }
-                          />
+                          {unitCents === null ? 'Price needed' : formatPhpCurrency(unitCents / 100)}
+                          {supplierUnits.find(u => u.selling_unit_id === line.sellingUnitId)?.price_source === 'demo' &&
+                            <small> · Demo price</small>}
                         </td>
                         <td>
                           {linePieces !== null
@@ -766,7 +775,7 @@ function AdminPurchaseEditor() {
                 <tr>
                   <th>Product &amp; Variant</th>
                   <th>Packaging</th>
-                  <th>Customer Selling Price (Ref)</th>
+                  <th>Supplier price</th>
                   <th>Storefront</th>
                   <th style={{ textAlign: 'right' }}>Add</th>
                 </tr>
@@ -792,7 +801,8 @@ function AdminPurchaseEditor() {
                       <td style={{ textTransform: 'capitalize' }}>
                         <strong>{u.unit_name}</strong> ({u.pieces_per_unit} pcs)
                       </td>
-                      <td>{formatPhpCurrency(u.selling_price)}</td>
+                      <td>{u.supplier_cost == null ? '—' : formatPhpCurrency(u.supplier_cost)}<br />
+                        <small>{supplierPriceLabel(u)}</small></td>
                       <td>
                         <AdminStatusPill
                           label={u.is_online_enabled ? 'Online' : 'Offline active'}
@@ -803,10 +813,10 @@ function AdminPurchaseEditor() {
                         <button
                           type="button"
                           className="admin-btn admin-btn-primary"
-                          disabled={alreadyAdded || saving || Boolean(uncertainSub)}
+                          disabled={alreadyAdded || saving || Boolean(uncertainSub) || u.supplier_cost == null}
                           onClick={() => handleAddUnit(u)}
                         >
-                          {alreadyAdded ? 'Added' : '+ Add Line'}
+                          {alreadyAdded ? 'Added' : u.supplier_cost == null ? 'Price needed' : '+ Add Line'}
                         </button>
                       </td>
                     </tr>

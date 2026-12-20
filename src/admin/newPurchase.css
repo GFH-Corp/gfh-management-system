@@ -119,3 +119,25 @@
 @media (max-width: 380px) {
   .qp-line { grid-template-columns: minmax(0, 1fr); }
 }
+
+.quick-purchase .qp-case-price strong { font-size: 1rem; }
+.quick-purchase small.qp-demo {
+  justify-self: start;
+  color: var(--admin-text);
+  background: rgba(236, 164, 24, .2);
+  font-weight: 700;
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+.qp-line.qp-price-row { grid-template-columns: minmax(0, 2fr) minmax(125px, 1fr) minmax(175px, 1fr); }
+.quick-purchase label.qp-verify { display: flex; align-items: center; margin-top: 9px; font-size: .8rem; }
+.qp-verify input { accent-color: var(--admin-primary); flex: none; }
+.qp-verify, .qp-price-row label { cursor: pointer; }
+@media (max-width: 950px) {
+  .qp-price-row .qp-item, .qp-line .qp-case-price { grid-column: auto; }
+  .qp-line.qp-price-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .qp-price-row .qp-item:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 430px) {
+  .qp-line.qp-price-row { grid-template-columns: minmax(0, 1fr); }
+}

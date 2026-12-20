@@ -226,6 +226,8 @@ export type AdminCatalogInventoryErrorCode =
   | 'GFH_INVALID_PURCHASE_DATE'
   | 'GFH_INVALID_PURCHASE_ITEMS'
   | 'GFH_DUPLICATE_PURCHASE_UNIT'
+  | 'GFH_SUPPLIER_PRICE_MISSING'
+  | 'GFH_SUPPLIER_PRICE_CHANGED'
   | 'GFH_SUPPLIER_PRODUCT_MISMATCH'
   | 'GFH_PURCHASE_UNIT_UNAVAILABLE'
   | 'GFH_PURCHASE_AMOUNT_TOO_LARGE'
@@ -1231,6 +1233,16 @@ export function classifyAdminCatalogInventoryError(
       return {
         code: 'GFH_DUPLICATE_PURCHASE_UNIT',
         userMessage: 'Duplicate wholesale selling units are not allowed in the same purchase order.',
+      }
+    case 'GFH_SUPPLIER_PRICE_MISSING':
+      return {
+        code: 'GFH_SUPPLIER_PRICE_MISSING',
+        userMessage: 'A case has no price. Set it in the supplier price list before ordering.',
+      }
+    case 'GFH_SUPPLIER_PRICE_CHANGED':
+      return {
+        code: 'GFH_SUPPLIER_PRICE_CHANGED',
+        userMessage: 'A supplier price changed. Reload prices and review the new amounts before saving.',
       }
     case 'GFH_SUPPLIER_PRODUCT_MISMATCH':
       return {
