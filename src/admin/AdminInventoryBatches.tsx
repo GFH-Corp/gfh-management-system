@@ -85,7 +85,7 @@ function AdminInventoryBatches() {
         )
         if (v) matchedUnits = v.selling_units
       } catch {
-        // Conversion helper gracefully falls back to piece-only entry if detail unavailable
+        // Stock can still be entered in pieces when the product details are unavailable.
       }
 
       if (
@@ -453,7 +453,14 @@ function AdminInventoryBatches() {
           open={openBatchDialogOpen}
           adminId={admin.id}
           variantId={data.variant.id}
-          variantLabel={`${data.product.name} — ${data.variant.variant_name} (${data.variant.sku})`}
+          variantLabel={[
+            data.product.name,
+            data.variant.variant_name.toLowerCase() !== data.product.name.toLowerCase()
+              ? data.variant.variant_name
+              : null,
+            data.variant.size_label,
+            data.variant.sku,
+          ].filter(Boolean).join(' · ')}
           manilaToday={data.today}
           existingBatchNumbers={batches.map((b) => b.batch_number)}
           sellingUnits={sellingUnits}

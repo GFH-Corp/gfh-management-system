@@ -7,12 +7,15 @@ import {
 } from '../../../utils/adminAuth.ts'
 import type { AdminCatalogSellingUnit } from '../../../utils/adminCatalogModel.ts'
 import {
+  INVENTORY_LIMITS,
   convertWholesaleToPieces,
   createFrozenStockSubmission,
   validateOpenBatchForm,
   type FrozenStockSubmission,
 } from '../../../utils/adminInventoryModel.ts'
+import { addCalendarDays, parseIsoDate } from '../../../utils/businessDates.ts'
 import { AdminConfirmDialog } from '../shared/AdminConfirmDialog.tsx'
+import './openBatch.css'
 
 export function OpenBatchDialog({
   open,
@@ -44,39 +47,26 @@ export function OpenBatchDialog({
 
   const [batchNumber, setBatchNumber] = useState('')
   const [expirationDate, setExpirationDate] = useState('')
-  const [quantityPieces, setQuantityPieces] = useState('')
-  const [reason, setReason] = useState('')
+  const [quantity, setQuantity] = useState('')
+  const [note, setNote] = useState('')
   const [confirmed, setConfirmed] = useState(false)
-
-  // Wholesale helper state
-  const [helperUnitId, setHelperUnitId] = useState(
-    sellingUnits[0]?.id ?? ''
+  const units = sellingUnits.filter((u) => u.is_active)
+  const [unitId, setUnitId] = useState(
+    () => units.find((u) => u.unit_name === 'case')?.id ?? units[0]?.id ?? ''
   )
-  const [helperUnitsCount, setHelperUnitsCount] = useState('')
-  const [helperError, setHelperError] = useState('')
+  const unit = units.find((u) => u.id === unitId)
+  const conversion = unit ? convertWholesaleToPieces(quantity, unit.pieces_per_unit) : null
+  const pieces = conversion?.ok ? conversion.pieces : unitId ? 0 : Number(quantity)
+  const validQuantity =
+    Number.isInteger(pieces) && pieces > 0 && pieces <= INVENTORY_LIMITS.quantityMax
+  const minDate = parseIsoDate(manilaToday) ? addCalendarDays(manilaToday, 1) : undefined
 
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [uncertainSub, setUncertainSub] =
     useState<FrozenStockSubmission | null>(null)
 
-  const selectedHelperUnit =
-    sellingUnits.find((u) => u.id === helperUnitId) ?? sellingUnits[0] ?? null
-
-  function handleApplyHelper() {
-    if (!selectedHelperUnit) return
-    const converted = convertWholesaleToPieces(
-      helperUnitsCount,
-      selectedHelperUnit.pieces_per_unit
-    )
-    if (!converted.ok) {
-      setHelperError(converted.message)
-      return
-    }
-    setHelperError('')
-    setQuantityPieces(String(converted.pieces))
-    if (errorMessage) setErrorMessage('')
-  }
+  const locked = submitting || Boolean(uncertainSub)
 
   async function executeOpenBatch(submission: FrozenStockSubmission) {
     if (submitting) return
@@ -91,11 +81,10 @@ export function OpenBatchDialog({
       setSubmitting(false)
       setUncertainSub(null)
       onClose()
-      await onSuccess(
-        response.replayed
-          ? `Opening batch recorded (+${response.quantity_delta} pcs, confirmed from existing request receipt).`
-          : `Opening batch recorded (+${response.quantity_delta} pcs).`
-      )
+      const count = response.quantity_delta.toLocaleString('en-US')
+      await onSuccess(response.replayed
+        ? `Opening stock already saved (${count} pcs).`
+        : `Opening stock saved (${count} pcs).`)
     } catch (err) {
       if (activeAdminRef.current !== reqAdmin) return
       setSubmitting(false)
@@ -118,19 +107,36 @@ export function OpenBatchDialog({
       }
 
       setUncertainSub(submission)
-      setErrorMessage(
-        'Could not confirm whether opening stock saved. Refresh batches before retrying.'
-      )
+      setErrorMessage('Save status unknown. Retry the same request to check.')
     }
   }
 
   function handleConfirm() {
+    if (locked) return
+    if (!batchNumber.trim()) {
+      setErrorMessage('Enter a batch number.')
+      return
+    }
+    if (unitId && !unit) {
+      setErrorMessage('The unit changed. Reopen the form to check it.')
+      return
+    }
+    if (!expirationDate || expirationDate <= manilaToday) {
+      setErrorMessage('Choose a future expiration date.')
+      return
+    }
+    if (!validQuantity) {
+      setErrorMessage(Number.isInteger(Number(quantity)) && Number(quantity) > 0
+        ? 'This quantity is too large.'
+        : 'Enter a whole number greater than zero.')
+      return
+    }
     const validated = validateOpenBatchForm({
       variantId,
       batchNumber,
       expirationDate,
-      quantityPiecesRaw: quantityPieces,
-      reason,
+      quantityPiecesRaw: pieces,
+      reason: note.trim() || 'Opening stock',
       manilaToday,
       existingBatchNumbers,
     })
@@ -141,9 +147,7 @@ export function OpenBatchDialog({
     }
 
     if (!confirmed) {
-      setErrorMessage(
-        'Check the confirmation box before recording opening warehouse stock.'
-      )
+      setErrorMessage('Please confirm the stock details.')
       return
     }
 
@@ -158,31 +162,13 @@ export function OpenBatchDialog({
     void executeOpenBatch(frozen)
   }
 
-  const parsedPieces = Number(quantityPieces)
-  const validPreviewPieces =
-    Number.isInteger(parsedPieces) && parsedPieces > 0
-      ? `${parsedPieces.toLocaleString('en-US')} pcs`
-      : '—'
-
   return (
     <AdminConfirmDialog
       open={open}
-      title="Record Opening Batch Stock"
-      subtitle={`Variant: ${variantLabel}`}
-      details={[
-        { label: 'Current batch stock', value: 'New batch (0 pcs prior)' },
-        {
-          label: 'Proposed opening quantity',
-          value: validPreviewPieces,
-          highlight: true,
-        },
-        {
-          label: 'Manila today cutoff (strictly >)',
-          value: manilaToday || 'Asia/Manila',
-        },
-      ]}
-      warningText="Opening stock initializes physical warehouse inventory only. It does not replace supplier purchasing workflows and does not create sales, payment records, or invented purchasing cost."
-      confirmLabel="Confirm Opening Batch"
+      title="Opening stock"
+      subtitle={variantLabel}
+      confirmLabel="Save stock"
+      confirmDisabled={!confirmed}
       submitting={submitting}
       uncertainRetryAvailable={Boolean(uncertainSub)}
       errorMessage={errorMessage}
@@ -195,142 +181,96 @@ export function OpenBatchDialog({
         onClose()
       }}
     >
-      <div className="adm64-form-grid">
+      <div
+        className="opening-stock-fields"
+        onChange={() => {
+          setConfirmed(false)
+          setErrorMessage('')
+        }}
+      >
         <label className="wf-field">
-          <span>Batch number (unique per variant, max 120 chars)</span>
+          Batch number
           <input
             type="text"
             className="adm64-input"
             value={batchNumber}
-            maxLength={120}
-            disabled={submitting || Boolean(uncertainSub)}
-            onChange={(e) => {
-              setBatchNumber(e.target.value)
-              if (errorMessage) setErrorMessage('')
-            }}
-            placeholder="e.g., B-2026-001"
+            maxLength={INVENTORY_LIMITS.batchNumberMax}
+            disabled={locked}
+            onChange={(e) => setBatchNumber(e.target.value)}
+            placeholder="e.g. B-001"
           />
         </label>
-
         <label className="wf-field">
-          <span>Expiration date (future Manila date, YYYY-MM-DD)</span>
+          Expiration date
           <input
             type="date"
             className="adm64-input"
+            min={minDate}
             value={expirationDate}
-            disabled={submitting || Boolean(uncertainSub)}
-            onChange={(e) => {
-              setExpirationDate(e.target.value)
-              if (errorMessage) setErrorMessage('')
-            }}
+            disabled={locked}
+            onChange={(e) => setExpirationDate(e.target.value)}
           />
         </label>
-      </div>
-
-      {sellingUnits.length > 0 && (
-        <div
-          style={{
-            border: '1px solid var(--admin-border)',
-            borderRadius: 10,
-            padding: 10,
-            background: 'var(--admin-card-subtle)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
-          <span
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              color: 'var(--admin-text-secondary)',
-            }}
-          >
-            Wholesale Quantity Conversion Helper (optional — submits validated pieces)
-          </span>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <label className={units.length ? 'wf-field' : 'wf-field opening-stock-wide'}>
+          {units.length ? 'Quantity' : 'Quantity (pieces)'}
+          <input
+            type="number"
+            min={1}
+            step={1}
+            inputMode="numeric"
+            className="adm64-input"
+            value={quantity}
+            placeholder="0"
+            disabled={locked}
+            onChange={(e) => setQuantity(e.target.value)}
+          />
+        </label>
+        {units.length > 0 && (
+          <label className="wf-field">
+            Unit
             <select
               className="adm64-select"
-              style={{ flex: '1 1 160px' }}
-              value={selectedHelperUnit?.id ?? ''}
-              disabled={submitting || Boolean(uncertainSub)}
-              onChange={(e) => setHelperUnitId(e.target.value)}
+              value={unit?.id ?? ''}
+              disabled={locked}
+              onChange={(e) => setUnitId(e.target.value)}
             >
-              {sellingUnits.map((u) => (
+              {units.map((u) => (
                 <option key={u.id} value={u.id}>
-                  {u.unit_name} ({u.pieces_per_unit} pcs)
+                  {u.unit_name.charAt(0).toUpperCase() + u.unit_name.slice(1)} ({u.pieces_per_unit} pcs)
                 </option>
               ))}
+              <option value="">Pieces</option>
             </select>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              className="adm64-input"
-              style={{ width: 110 }}
-              placeholder="Units"
-              value={helperUnitsCount}
-              disabled={submitting || Boolean(uncertainSub)}
-              onChange={(e) => setHelperUnitsCount(e.target.value)}
-            />
-            <button
-              type="button"
-              className="admin-btn admin-btn-secondary"
-              disabled={submitting || Boolean(uncertainSub)}
-              onClick={handleApplyHelper}
-            >
-              Convert to Pieces
-            </button>
-          </div>
-          {helperError && (
-            <small style={{ color: 'var(--admin-danger)' }}>{helperError}</small>
-          )}
+          </label>
+        )}
+        <div className="opening-stock-wide opening-stock-total">
+          <span>Stock to add</span>
+          <output aria-live="polite">
+            {validQuantity ? pieces.toLocaleString('en-US') + (pieces === 1 ? ' piece' : ' pieces') : '—'}
+          </output>
         </div>
-      )}
-
-      <label className="wf-field">
-        <span>Opening quantity (internal physical pieces)</span>
-        <input
-          type="number"
-          min={1}
-          step={1}
-          className="adm64-input"
-          value={quantityPieces}
-          disabled={submitting || Boolean(uncertainSub)}
-          onChange={(e) => {
-            setQuantityPieces(e.target.value)
-            if (errorMessage) setErrorMessage('')
-          }}
-          placeholder="e.g., 60"
-        />
-      </label>
-
-      <label className="wf-field">
-        <span>Reason (single line, max 500 chars)</span>
-        <input
-          type="text"
-          className="adm64-input"
-          value={reason}
-          maxLength={500}
-          disabled={submitting || Boolean(uncertainSub)}
-          onChange={(e) => {
-            setReason(e.target.value)
-            if (errorMessage) setErrorMessage('')
-          }}
-          placeholder="e.g., Initial warehouse count for wholesale opening stock"
-        />
-      </label>
-
-      <label className="wf-checkbox-row">
+        <details className="opening-stock-wide opening-stock-note">
+          <summary>{note.trim() ? 'Edit note' : 'Add note'}</summary>
+          <input
+            type="text"
+            aria-label="Note"
+            className="adm64-input"
+            value={note}
+            maxLength={INVENTORY_LIMITS.reasonMax}
+            placeholder="Opening stock"
+            disabled={locked}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </details>
+      </div>
+      <label className="opening-stock-confirm">
         <input
           type="checkbox"
           checked={confirmed}
-          disabled={submitting || Boolean(uncertainSub)}
+          disabled={locked}
           onChange={(e) => setConfirmed(e.target.checked)}
         />
-        <span>
-          I verified the physical batch count, unique batch number, and future expiration date.
-        </span>
+        I checked the batch and quantity
       </label>
     </AdminConfirmDialog>
   )

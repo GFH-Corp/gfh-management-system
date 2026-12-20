@@ -1,0 +1,94 @@
+.wf-dialog:has(.opening-stock-fields) {
+  box-sizing: border-box;
+  max-width: 500px;
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+
+.opening-stock-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+
+.opening-stock-fields .wf-field { min-width: 0; }
+.opening-stock-fields :is(input, select) {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 42px;
+  padding: 0 11px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+[data-admin-theme='dark'] .opening-stock-fields input[type='date'] {
+  color-scheme: dark;
+}
+
+.opening-stock-wide { grid-column: 1 / -1; }
+.opening-stock-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: var(--admin-accent-soft);
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.opening-stock-total output {
+  color: var(--admin-info);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.opening-stock-note summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--admin-info);
+  font-size: 13px;
+  font-weight: 600;
+}
+.opening-stock-note input { margin-top: 8px; }
+
+.opening-stock-confirm {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.opening-stock-confirm input {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: var(--admin-primary);
+}
+
+.opening-stock-confirm ~ .wf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--admin-border);
+  padding-top: 16px;
+  margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+  .wf-dialog:has(.opening-stock-fields) { padding: 16px; gap: 16px; }
+  .opening-stock-fields { gap: 12px 10px; }
+  .opening-stock-fields .wf-field:nth-child(-n+2) { grid-column: 1 / -1; }
+  .opening-stock-fields :is(input, select) { padding: 0 8px; height: 44px; }
+  .opening-stock-confirm ~ .wf-actions .wf-btn { flex: 1 0 auto; height: 42px; }
+}
+
+@media (max-width: 359px) {
+  .opening-stock-fields { grid-template-columns: minmax(0, 1fr); }
+}
