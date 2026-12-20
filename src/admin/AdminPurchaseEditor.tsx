@@ -181,8 +181,9 @@ function AdminPurchaseEditor() {
     setUnitsError('')
     try {
       const res = await fetchAdminPurchaseUnits({
+        supplierId,
         search: appliedUnitSearch,
-        limit: 25,
+        limit: 100,
         offset: 0,
       })
       if (
@@ -221,7 +222,7 @@ function AdminPurchaseEditor() {
           : 'Unable to load purchasable wholesale units.'
       )
     }
-  }, [admin.id, appliedUnitSearch, onAuthErrorRecheck])
+  }, [admin.id, supplierId, appliedUnitSearch, onAuthErrorRecheck])
 
   useEffect(() => {
     let active = true
@@ -487,6 +488,12 @@ function AdminPurchaseEditor() {
                 value={supplierId}
                 disabled={saving || Boolean(uncertainSub)}
                 onChange={(e) => {
+                  if (lines.length && !window.confirm('Switch suppliers and remove the current products from this draft?')) return
+                  unitsSeqRef.current += 1
+                  setLines([])
+                  setUnitOptions([])
+                  setUnitSearchDraft('')
+                  setAppliedUnitSearch('')
                   setSupplierId(e.target.value)
                   if (saveError) setSaveError('')
                 }}
@@ -721,7 +728,7 @@ function AdminPurchaseEditor() {
           <div>
             <h2 className="admin-panel-title">Add Cases</h2>
             <p className="admin-panel-subtitle">
-              Includes active online and offline cases (minimum 2 pieces).
+              {supplierId ? 'Only products supplied by this supplier are shown.' : 'Select a supplier to see its products.'}
             </p>
           </div>
 
@@ -751,7 +758,7 @@ function AdminPurchaseEditor() {
         ) : unitsLoading ? (
           <p className="admin-panel-subtitle">Loading active wholesale units...</p>
         ) : unitOptions.length === 0 ? (
-          <p className="admin-panel-subtitle">No active wholesale units matched.</p>
+          <p className="admin-panel-subtitle">No matching cases for this supplier.</p>
         ) : (
           <div className="adm64-table-scroll">
             <table className="adm64-table">
@@ -796,7 +803,7 @@ function AdminPurchaseEditor() {
                         <button
                           type="button"
                           className="admin-btn admin-btn-primary"
-                          disabled={alreadyAdded || saving}
+                          disabled={alreadyAdded || saving || Boolean(uncertainSub)}
                           onClick={() => handleAddUnit(u)}
                         >
                           {alreadyAdded ? 'Added' : '+ Add Line'}

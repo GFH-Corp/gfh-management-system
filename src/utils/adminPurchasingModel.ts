@@ -44,7 +44,10 @@ export type PurchaseAllowedAction =
   | 'cancel'
   | 'close_remaining'
 
+export type SupplierBrand = { id: string; name: string; is_active: boolean }
+
 export type AdminSupplierRow = {
+  brand_ids?: string[]
   id: string
   name: string
   contact_person: string | null
@@ -61,6 +64,7 @@ export type AdminSupplierRow = {
 }
 
 export type AdminSupplierListResponse = {
+  brand_options?: SupplierBrand[]
   total_count: number
   limit: number
   offset: number
@@ -73,6 +77,7 @@ export type AdminSupplierListResponse = {
 }
 
 export type SaveSupplierData = {
+  brand_ids?: string[]
   name: string
   contact_person: string | null
   email: string | null
@@ -477,6 +482,8 @@ function parseSupplierRow(raw: unknown): AdminSupplierRow | null {
   const created_at = str(raw.created_at)
   const updated_at = str(raw.updated_at) || created_at
   const row_version = nonNegInt(raw.row_version)
+  const brandIds = raw.brand_ids
+  if (brandIds !== undefined && (!Array.isArray(brandIds) || !brandIds.every(isValidCustomerUuid))) return null
   const purchase_count =
     raw.purchase_count === undefined ? 0 : nonNegInt(raw.purchase_count)
   const open_purchase_count =
@@ -509,6 +516,7 @@ function parseSupplierRow(raw: unknown): AdminSupplierRow | null {
     row_version,
     purchase_count,
     open_purchase_count,
+    ...(brandIds !== undefined ? { brand_ids: brandIds } : {}),
   }
 }
 
@@ -539,6 +547,15 @@ export function parseAdminSupplierListResponse(
     return null
   }
 
+  const brands: SupplierBrand[] = []
+  if (root.brand_options !== undefined) {
+    if (!Array.isArray(root.brand_options)) return null
+    for (const brand of root.brand_options) {
+      if (!isRecord(brand) || !isValidCustomerUuid(brand.id) ||
+        !str(brand.name) || typeof brand.is_active !== 'boolean') return null
+      brands.push({ id: brand.id, name: str(brand.name), is_active: brand.is_active })
+    }
+  }
   const suppliers: AdminSupplierRow[] = []
   for (const row of root.suppliers) {
     const parsed = parseSupplierRow(row)
@@ -551,6 +568,7 @@ export function parseAdminSupplierListResponse(
     limit,
     offset,
     suppliers,
+    ...(root.brand_options !== undefined ? { brand_options: brands } : {}),
     counts: { total, active, inactive },
   }
 }
