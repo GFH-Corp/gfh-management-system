@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AdminCatalogInventoryServiceError } from '../services/adminCatalogService.ts'
 import {
   advanceAdminPurchase,
@@ -36,7 +36,14 @@ function AdminPurchaseDetails() {
   const [error, setError] = useState('')
   const [bannerSuccess, setBannerSuccess] = useState('')
 
-  const [receiveOpen, setReceiveOpen] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const receiveOpen = searchParams.get('receive') === '1'
+  function setReceiveOpen(open: boolean) {
+    const next = new URLSearchParams(searchParams)
+    if (open) next.set('receive', '1')
+    else next.delete('receive')
+    setSearchParams(next, { replace: true })
+  }
   const [advanceModalAction, setAdvanceModalAction] =
     useState<PurchaseAdvanceAction | null>(null)
   const [advanceReason, setAdvanceReason] = useState('')
@@ -313,7 +320,7 @@ function AdminPurchaseDetails() {
               className="admin-btn admin-btn-primary"
               onClick={() => setReceiveOpen(true)}
             >
-              Receive Goods
+              Receive Products
             </button>
           )}
           {hasAllowedPurchaseAction(detail, 'close_remaining') && (
@@ -374,7 +381,7 @@ function AdminPurchaseDetails() {
       {/* Supplier Snapshot + Financial & Piece Summary */}
       <div className="adm64-stat-grid">
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Historical Supplier Snapshot</span>
+          <span className="adm64-stat-label">Supplier at Purchase</span>
           <strong style={{ fontSize: 16 }}>{supplier.name}</strong>
           <span className="adm64-stat-note">
             {[supplier.contact_person, supplier.email, supplier.phone]
@@ -387,7 +394,7 @@ function AdminPurchaseDetails() {
         </div>
 
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Ordered Basis</span>
+          <span className="adm64-stat-label">Total Purchase Amount</span>
           <span className="adm64-stat-value">
             {formatPhpCurrency(totals.ordered_cost)}
           </span>
@@ -413,7 +420,7 @@ function AdminPurchaseDetails() {
           <span className="adm64-stat-label">
             {isTerminalClosed
               ? 'Closed / Cancelled Balance'
-              : 'Outstanding Remaining'}
+              : 'Awaiting Delivery'}
           </span>
           <span className="adm64-stat-value">
             {isTerminalClosed
@@ -511,7 +518,7 @@ function AdminPurchaseDetails() {
         </h2>
         {detail.receipts.length === 0 ? (
           <p className="admin-panel-subtitle">
-            No deliveries received yet. Draft and ordered purchase orders do not add warehouse inventory until a goods receipt is confirmed.
+            No deliveries recorded. Stock updates when you confirm receipt.
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -650,7 +657,7 @@ function AdminPurchaseDetails() {
       </section>
 
       {/* Receive Goods Modal */}
-      {receiveOpen && (
+      {receiveOpen && hasAllowedPurchaseAction(detail, 'receive') && (
         <ReceivePurchaseDialog
           open
           adminId={admin.id}

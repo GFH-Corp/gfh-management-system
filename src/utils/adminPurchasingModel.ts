@@ -1821,7 +1821,7 @@ export function formatPurchaseStatus(
     case 'draft':
       return { label: 'Draft', tone: 'neutral' }
     case 'ordered':
-      return { label: overdue ? 'Ordered (Overdue)' : 'Ordered', tone: overdue ? 'warning' : 'info' }
+      return { label: overdue ? 'Pending (Overdue)' : 'Pending', tone: overdue ? 'warning' : 'info' }
     case 'partially_received':
       return {
         label: overdue ? 'Partially Received (Overdue)' : 'Partially Received',

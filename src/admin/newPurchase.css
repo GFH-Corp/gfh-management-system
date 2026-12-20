@@ -1,0 +1,94 @@
+.quick-purchase, .quick-purchase fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  color: var(--admin-text);
+}
+.quick-purchase { max-width: 1080px; font-size: .9rem; }
+.quick-purchase h1, .quick-purchase h2 { margin: 0; }
+.quick-purchase h2 { font-size: 1.08rem; }
+.quick-purchase :is(small, p, summary, .qp-between span) {
+  color: var(--admin-text-secondary);
+  font-weight: 400;
+  line-height: 1.5;
+}
+.quick-purchase p { margin: 6px 0 0; }
+.quick-purchase summary { cursor: pointer; margin-top: 12px; }
+.quick-purchase label, .qp-item, .qp-subtotal {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: .85rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.quick-purchase :is(.admin-input, .admin-select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 42px;
+  font: inherit;
+  font-weight: 400;
+}
+.qp-between, .qp-actions, .quick-purchase .qp-check {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.qp-actions { justify-content: flex-end; }
+.qp-actions a { text-decoration: none; }
+.qp-options, .qp-picker, .qp-line, .qp-lot {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin-top: 14px;
+}
+.qp-picker { grid-template-columns: minmax(150px, 1fr) minmax(190px, 2fr) auto; align-items: stretch; }
+.qp-line {
+  grid-template-columns: minmax(0, 2fr) minmax(76px, .55fr) minmax(130px, .95fr) minmax(120px, 1fr);
+  border-top: 1px solid var(--admin-border);
+  padding-top: 16px;
+}
+.qp-item strong { font-size: .95rem; }
+.qp-item button {
+  background: none;
+  color: var(--admin-danger);
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  justify-self: start;
+}
+.qp-lot { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.qp-subtotal { text-align: right; font-variant-numeric: tabular-nums; }
+.qp-subtotal strong { font-size: 1rem; padding-top: 10px; }
+.qp-total { font-size: 1.45rem; }
+.quick-purchase .qp-check {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--admin-border);
+  cursor: pointer;
+  font-size: .95rem;
+}
+.qp-check input { accent-color: var(--admin-primary); margin: 0; width: 18px; height: 18px; flex: none; }
+.quick-purchase [role=alert] { color: var(--admin-danger); }
+@media (max-width: 950px) {
+  .qp-options, .qp-picker { grid-template-columns: minmax(0, 1fr); }
+  .qp-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .qp-item, .qp-subtotal { grid-column: 1 / -1; }
+  .qp-subtotal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  .qp-subtotal strong { padding: 0; }
+}
+@media (max-width: 540px) {
+  .quick-purchase .admin-card { padding: 14px; }
+  .qp-lot { grid-template-columns: minmax(0, 1fr); }
+  .qp-actions > * { flex: 1; justify-content: center; }
+}

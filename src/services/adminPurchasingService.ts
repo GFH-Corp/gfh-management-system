@@ -1,3 +1,5 @@
+import type { RecordPurchaseRequest } from '../utils/quickPurchase.ts'
+import { isRecord } from '../utils/storage.ts'
 import { supabase, supabaseConfigError } from '../lib/supabaseClient'
 import { isValidCustomerUuid } from '../utils/cartStorage.ts'
 import { classifyAdminCatalogInventoryError } from '../utils/adminCatalogModel.ts'
@@ -350,4 +352,33 @@ export async function receiveAdminPurchase(
       classifyAdminCatalogInventoryError(err)
     )
   }
+}
+
+export async function fetchSupplierCaseCosts(supplierId: string): Promise<Record<string, string>> {
+  const { data, error } = await requireConfiguredSupabase().rpc('admin_supplier_case_costs', {
+    p_supplier_id: supplierId,
+  })
+  if (error) throw new AdminCatalogInventoryServiceError(classifyAdminCatalogInventoryError(error))
+  if (!isRecord(data)) throw new Error('Unable to load previous costs.')
+  const costs: Record<string, string> = {}
+  for (const [id, amount] of Object.entries(data)) {
+    if (isValidCustomerUuid(id) && typeof amount === 'number' && amount > 0 && Number.isFinite(amount)) {
+      costs[id] = amount.toFixed(2)
+    }
+  }
+  return costs
+}
+
+export async function recordAdminPurchase(request: RecordPurchaseRequest): Promise<string> {
+  const { data, error } = await requireConfiguredSupabase().rpc('admin_record_purchase', request)
+  if (error) throw new AdminCatalogInventoryServiceError(classifyAdminCatalogInventoryError(error))
+  if (!isRecord(data) || data.id !== request.p_id ||
+      data.status !== (request.p_received ? 'received' : 'ordered')) {
+    throw new AdminCatalogInventoryServiceError({
+      code: 'NETWORK_UNCERTAIN',
+      isUncertain: true,
+      userMessage: 'The purchase could not be confirmed.',
+    })
+  }
+  return request.p_id
 }
