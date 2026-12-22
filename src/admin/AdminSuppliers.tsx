@@ -11,6 +11,7 @@ import {
 } from '../utils/adminAuth.ts'
 import {
   createFrozenSupplierSubmission,
+  supplierNotesForDisplay,
   validateSupplierForm,
   type AdminSupplierListResponse,
   type AdminSupplierRow,
@@ -52,7 +53,7 @@ function AdminSuppliers() {
   const [emailDraft, setEmailDraft] = useState('')
   const [phoneDraft, setPhoneDraft] = useState('')
   const [addressDraft, setAddressDraft] = useState('')
-  const [notesDraft, setNotesDraft] = useState('')
+  const [notesDraft, setNotesDraft] = useState<string | null>(null)
   const [isActiveDraft, setIsActiveDraft] = useState(true)
 
   // Archive / Restore modal
@@ -160,7 +161,7 @@ function AdminSuppliers() {
     setEmailDraft(row.email ?? '')
     setPhoneDraft(row.phone ?? '')
     setAddressDraft(row.address ?? '')
-    setNotesDraft(row.notes ?? '')
+    setNotesDraft(null)
     setIsActiveDraft(row.is_active)
     setDialogError('')
     setUncertainSub(null)
@@ -229,7 +230,7 @@ function AdminSuppliers() {
       email: emailDraft,
       phone: phoneDraft,
       address: addressDraft,
-      notes: notesDraft,
+      notes: notesDraft ?? editing?.notes ?? '',
       isActive: isActiveDraft,
     })
     if (!validated.ok) {
@@ -480,7 +481,6 @@ function AdminSuppliers() {
 
           <SupplierRatingInput
             value={ratingDraft === undefined ? editing?.rating ?? null : ratingDraft}
-            demo={ratingDraft === undefined && editing?.rating_is_demo === true}
             onChange={setRatingDraft}
             disabled={submitting || Boolean(uncertainSub)}
           />
@@ -490,7 +490,7 @@ function AdminSuppliers() {
             <textarea
               className="adm64-textarea"
               style={{ minHeight: 68 }}
-              value={notesDraft}
+              value={notesDraft ?? supplierNotesForDisplay(editing?.notes)}
               maxLength={2000}
               disabled={submitting || Boolean(uncertainSub)}
               onChange={(e) => {
