@@ -7,6 +7,26 @@ type CustomerStoreHeaderProps = {
   showHome?: boolean
 }
 
+export function CartIcon({ size = 21 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 3h2l2.6 12.4a1.5 1.5 0 0 0 1.5 1.2h9.7a1.5 1.5 0 0 0 1.5-1.1L22 7H6" />
+      <circle cx="9.5" cy="20.5" r="1.5" />
+      <circle cx="18" cy="20.5" r="1.5" />
+    </svg>
+  )
+}
+
 export default function CustomerStoreHeader({ cartCount, showHome = false }: CustomerStoreHeaderProps) {
   return (
     <header className="account-header">
@@ -56,21 +76,7 @@ export default function CustomerStoreHeader({ cartCount, showHome = false }: Cus
           className="account-cart"
           aria-label={`Shopping cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
         >
-          <svg
-            width="21"
-            height="21"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 3h2l2.6 12.4a1.5 1.5 0 0 0 1.5 1.2h9.7a1.5 1.5 0 0 0 1.5-1.1L22 7H6" />
-            <circle cx="9.5" cy="20.5" r="1.5" />
-            <circle cx="18" cy="20.5" r="1.5" />
-          </svg>
+          <CartIcon />
           <span>{cartCount}</span>
         </Link>
         <AccountNav />

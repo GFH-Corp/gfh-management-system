@@ -55,6 +55,8 @@ export type AdminFinancialSummary = {
   fully_costed_merchandise: number | null
   fully_costed_cogs: number | null
   fully_costed_gross_profit: number | null
+  estimated_gross_profit?: number | null
+  estimated_sales?: number
   fully_costed_margin_pct: number | null
   known_allocated_cost: number | null
   gross_profit_available: boolean
@@ -501,6 +503,8 @@ export function parseAdminFinancialSummary(
     fully_costed_merchandise,
     fully_costed_cogs: nullableNum(raw.fully_costed_cogs),
     fully_costed_gross_profit: nullableNum(raw.fully_costed_gross_profit),
+    estimated_gross_profit: nullableNum(raw.estimated_gross_profit),
+    estimated_sales: nonNegInt(raw.estimated_sales) ?? 0,
     fully_costed_margin_pct: nullableNum(raw.fully_costed_margin_pct),
     known_allocated_cost,
     gross_profit_available,

@@ -13,7 +13,7 @@ import { useCheckout } from '../context/CheckoutContext'
 import { isSupabaseConfigured } from '../lib/supabaseClient'
 import { UNSUPPORTED_BROWSER_STORAGE_MESSAGE } from '../utils/cartStorage.ts'
 import { isProfileComplete } from '../utils/customerProfile'
-import AccountNav from '../components/AccountNav'
+import CustomerStoreHeader, { CartIcon } from '../components/CustomerStoreHeader'
 import ProductImageFrame from '../components/ProductImageFrame.tsx'
 import './ShoppingCart.css'
 
@@ -325,25 +325,7 @@ function ShoppingCart() {
 
   return (
     <div className="shopping-cart-page">
-      <header className="shopping-cart-header">
-        <Link
-          to={customer ? '/products' : '/'}
-          className="shopping-cart-brand"
-        >
-          <h2>GFH Corp</h2>
-          <span>FOOD &amp; BEVERAGES</span>
-        </Link>
-
-        <nav className="shopping-cart-navigation">
-          {!customer && <Link to="/">Home</Link>}
-          <Link to="/products">Products</Link>
-        </nav>
-
-        <div className="shopping-cart-header-actions">
-          <span>🛒 {cartCount}</span>
-          <AccountNav />
-        </div>
-      </header>
+      <CustomerStoreHeader cartCount={cartCount} showHome={!customer} />
 
       <main className="shopping-cart-container">
         <Link to="/products" className="continue-shopping-link">
@@ -352,7 +334,7 @@ function ShoppingCart() {
 
         <div className="shopping-cart-heading">
           <h1>Shopping Cart</h1>
-          <p>{cartCount} product entries in your cart</p>
+          <p>{cartCount} {cartCount === 1 ? 'item' : 'items'} in your cart</p>
         </div>
 
         {pendingAttempt && (
@@ -470,7 +452,9 @@ function ShoppingCart() {
           </div>
         ) : detailedItems.length === 0 ? (
           <div className="empty-shopping-cart">
-            <span className="empty-cart-icon">🛒</span>
+            <div className="empty-cart-icon">
+              <CartIcon size={52} />
+            </div>
 
             <h2>{cartItems.length ? 'No purchasable cases in your cart' : 'Your cart is empty'}</h2>
 
