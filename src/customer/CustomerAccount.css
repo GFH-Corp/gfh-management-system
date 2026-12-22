@@ -10,9 +10,9 @@
 /* Header */
 
 .account-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   padding: 18px 5%;
   background: #173b56;
@@ -20,6 +20,7 @@
 }
 
 .account-brand {
+  justify-self: start;
   color: #ffffff;
   text-decoration: none;
 }
@@ -36,26 +37,83 @@
   color: #b5d5e8;
 }
 
-.account-header-nav {
-  display: flex;
-  gap: 30px;
-}
-
-.account-header-nav a,
+.account-products-link,
 .account-cart {
-  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: white;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 650;
 }
 
-.account-header-nav a:hover {
-  color: #c3d6e4;
+.account-products-link {
+  padding: 0 17px;
+  border: 1px solid #619eef;
+  background: linear-gradient(115deg, #226ac5, #1852a4);
+  box-shadow: 0 3px 9px #061d3933, inset 0 1px #ffffff24;
+}
+
+.account-products-link:is(:hover, :focus-visible) {
+  background: linear-gradient(115deg, #2874d1, #1c60b9);
+  border-color: #a6d5ff;
+}
+
+.account-products-arrow {
+  margin-left: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-products-arrow {
+    transition: transform 0.18s ease;
+  }
+
+  .account-products-link:is(:hover, :focus-visible) .account-products-arrow {
+    transform: translateX(3px);
+  }
+}
+
+.account-products-link:focus-visible,
+.account-cart:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.account-cart {
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.account-cart:hover {
+  background: #ffffff1f;
+}
+
+.account-cart span {
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 12px;
+  background: #e4f3ff;
+  color: #173b56;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
 }
 
 .account-header-actions {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 18px;
+}
+
+.account-header .account-nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Keep the shared account link looking like the other headers */
@@ -629,8 +687,15 @@
   }
 
   .account-header {
-    flex-wrap: wrap;
+    grid-template-columns: 1fr auto;
     gap: 12px;
+  }
+
+  .account-header-actions {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .account-info-grid,
@@ -645,6 +710,32 @@
   .account-items {
     display: block;
     overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .account-brand h2 {
+    font-size: 22px;
+  }
+
+  .account-brand span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .account-products-link {
+    padding: 0 12px;
+    gap: 7px;
+    font-size: 14px;
+  }
+
+  .account-products-arrow {
+    display: none;
+  }
+
+  .account-header .account-nav,
+  .account-header .account-nav-summary {
+    min-width: 0;
   }
 }
 
