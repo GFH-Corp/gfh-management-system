@@ -15,25 +15,25 @@ import { resolveCustomerPostAuthRoute } from '../utils/customerRedirect.ts'
 import AccountNav from '../components/AccountNav'
 import foodHero from '../assets/food-hero.png'
 
-const featuredProducts: Record<string, string[]> = {
-  Beverages: ['Cola', 'Mango Juice', 'Lemon-Lime Soda'],
-  'Coffee & Dairy': ['3-in-1 Coffee', 'Instant Coffee', 'UHT Milk'],
-  'Snacks & Confectionery': ['Cheese Corn Puffs', 'Potato Chips', 'Milk Chocolate Bar'],
-  Biscuits: ['Butter Cookies', 'Chocolate-Coated Cookies', 'Cream Biscuits'],
-  'Canned Goods': ['Canned Mackerel', 'Corned Beef', 'Sardines in Tomato Sauce'],
-  'Noodles & Grains': ['Beef Noodles', 'Rolled Oats', 'Instant Noodles'],
-  'Condiments & Pantry': ['Banana Ketchup', 'Cane Vinegar', 'Soy Sauce'],
-}
+const featuredProducts = new Map([
+  ['Beverages', 'Mango Juice'],
+  ['Coffee & Dairy', 'Instant Coffee'],
+  ['Snacks & Confectionery', 'Potato Chips'],
+  ['Biscuits', 'Chocolate-Coated Cookies'],
+  ['Canned Goods', 'Corned Beef'],
+  ['Noodles & Grains', 'Beef Noodles'],
+  ['Condiments & Pantry', 'Banana Ketchup'],
+])
 
 type HomeCategory = CatalogCategory & { photos: string[] }
 
 function categoriesWithPhotos({ categories, products }: CatalogSnapshot): HomeCategory[] {
   return categories.map((category) => {
-    const featured = Object.hasOwn(featuredProducts, category.name) ? featuredProducts[category.name] : []
+    const featured = featuredProducts.get(category.name)
     const matches = products.filter((product) => product.categoryId === category.id)
-    const preferred = featured.map((name) => matches.find((product) => product.name === name))
+    const preferred = matches.find((product) => product.name === featured)
     const photos = new Set<string>()
-    for (const product of [...preferred, ...matches]) {
+    for (const product of [preferred, ...matches]) {
       if (!product) continue
       const path = product.imagePath ?? product.variants.find((variant) => variant.imagePath)?.imagePath
       const url = resolveCatalogImageUrl(path)
@@ -44,24 +44,21 @@ function categoriesWithPhotos({ categories, products }: CatalogSnapshot): HomeCa
   })
 }
 
-function CategoryPhotos({ photos, category }: { photos: string[]; category?: string }) {
-  const [failed, setFailed] = useState<string[]>([])
-  const visible = photos.filter((url) => !failed.includes(url))
-  if (!visible.length) return null
-  const narrow = category === 'Beverages' || category === 'Coffee & Dairy' || category === 'Condiments & Pantry'
+function CategoryPhoto({ photos }: { photos: string[] }) {
+  const [index, setIndex] = useState(0)
+  const src = photos[index]
+  if (!src) return null
 
   return (
-    <div className={narrow ? 'category-photos category-photos-narrow' : 'category-photos'}>
-      {visible.map((url) => (
-        <img
-          key={url}
-          src={url}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailed((previous) => [...previous, url])}
-        />
-      ))}
+    <div className="category-spotlight">
+      <img
+        key={src}
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={() => setIndex((current) => current + 1)}
+      />
     </div>
   )
 }
@@ -262,8 +259,7 @@ function CustomerHome() {
         to={`/products?category=${encodeURIComponent(category.name)}`}
         className="category-card category-card-link"
       >
-        <CategoryPhotos photos={category.photos} category={category.name} />
-
+        <CategoryPhoto photos={category.photos} />
         <h3>{category.name}</h3>
       </Link>
     ))}
@@ -272,7 +268,6 @@ function CustomerHome() {
       to="/products"
       className="category-card category-card-link all-products-card"
     >
-      <CategoryPhotos photos={[foodHero]} />
       <h3>All Products</h3>
     </Link>
 
