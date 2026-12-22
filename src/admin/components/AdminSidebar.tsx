@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
-  ActivityIcon,
   CustomersIcon,
   CurrencyIcon,
   DashboardIcon,
@@ -12,7 +11,6 @@ import {
   PurchasingIcon,
   SalesIcon,
   SettingsIcon,
-  StaffIcon,
   SuppliersIcon,
 } from './AdminIcons.tsx'
 
@@ -93,19 +91,10 @@ const NAV_GROUPS: SidebarGroup[] = [
     heading: 'Administration',
     items: [
       {
-        to: '/admin/staff',
-        label: 'Staff Management',
-        icon: <StaffIcon />,
-      },
-      {
-        to: '/admin/activity-logs',
-        label: 'Activity Logs',
-        icon: <ActivityIcon />,
-      },
-      {
         to: '/admin/settings',
         label: 'Settings',
         icon: <SettingsIcon />,
+        matchPrefixes: ['/admin/staff', '/admin/activity-logs'],
       },
     ],
   },

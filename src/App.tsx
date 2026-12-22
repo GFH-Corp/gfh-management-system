@@ -63,6 +63,7 @@ const AdminCustomers = lazy(() => import('./admin/AdminCustomers.tsx'))
 const AdminCustomerDetail = lazy(
   () => import('./admin/AdminCustomerDetail.tsx')
 )
+const AdminSettingsLayout = lazy(() => import('./admin/AdminSettingsLayout.tsx'))
 const AdminStaff = lazy(() => import('./admin/AdminStaff.tsx'))
 const AdminActivityLogs = lazy(() => import('./admin/AdminActivityLogs.tsx'))
 const DeliveryRates = lazy(() => import('./admin/DeliveryRates.tsx'))
@@ -249,10 +250,12 @@ function App() {
                     path="reports"
                     element={<AdminSalesAndReports section="reports" />}
                   />
-                  <Route path="staff" element={<AdminStaff />} />
-                  <Route path="activity-logs" element={<AdminActivityLogs />} />
                   <Route path="delivery-rates" element={<DeliveryRates />} />
-                  <Route path="settings" element={<AdminSettings />} />
+                  <Route element={<AdminSettingsLayout />}>
+                    <Route path="settings" element={<AdminSettings />} />
+                    <Route path="staff" element={<AdminStaff />} />
+                    <Route path="activity-logs" element={<AdminActivityLogs />} />
+                  </Route>
                   <Route
                     path="*"
                     element={<Navigate to="/admin/dashboard" replace />}
