@@ -42,6 +42,7 @@ const AdminInventory = lazy(() => import('./admin/AdminInventory.tsx'))
 const AdminInventoryBatches = lazy(
   () => import('./admin/AdminInventoryBatches.tsx')
 )
+const AdminProcurementLayout = lazy(() => import('./admin/AdminProcurementLayout.tsx'))
 const AdminSuppliers = lazy(() => import('./admin/AdminSuppliers.tsx'))
 const AdminPurchasing = lazy(() => import('./admin/AdminPurchasing.tsx'))
 const AdminNewPurchase = lazy(() => import('./admin/AdminNewPurchase.tsx'))
@@ -212,7 +213,10 @@ function App() {
                     path="inventory/:variantId"
                     element={<AdminInventoryBatches />}
                   />
-                  <Route path="purchasing" element={<AdminPurchasing />} />
+                  <Route element={<AdminProcurementLayout />}>
+                    <Route path="suppliers" element={<AdminSuppliers />} />
+                    <Route path="purchasing" element={<AdminPurchasing />} />
+                  </Route>
                   <Route
                     path="purchasing/new"
                     element={<AdminNewPurchase />}
@@ -225,7 +229,6 @@ function App() {
                     path="purchasing/:purchaseOrderId/edit"
                     element={<AdminPurchaseEditor />}
                   />
-                  <Route path="suppliers" element={<AdminSuppliers />} />
                   <Route path="suppliers/prices" element={<AdminNewPurchase priceList />} />
                   <Route
                     path="pos"

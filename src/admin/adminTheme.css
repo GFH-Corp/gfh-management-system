@@ -1547,11 +1547,37 @@
   }
 }
 
+.admin-procurement-tabs .adm67-tab-btn,
 .admin-settings-tabs .adm67-tab-btn {
   text-decoration: none;
 }
 
+.admin-procurement-tabs .adm67-tab-btn:not(.active) {
+  color: var(--admin-text);
+}
+
+.admin-procurement-tabs .adm67-tab-btn.active {
+  background: #2863ba;
+  border-color: #2863ba;
+}
+
 @media (max-width: 640px) {
+  .admin-shell:has(.admin-procurement-tabs) .admin-breadcrumbs span[aria-current='page'] {
+    white-space: normal;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .admin-procurement-tabs.adm67-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-procurement-tabs .adm67-tab-btn {
+    justify-content: center;
+    padding-inline: 4px;
+  }
+
   .admin-settings-tabs.adm67-tabs {
     display: grid;
     grid-template-columns: 1fr 1.25fr 1fr;
@@ -1568,8 +1594,8 @@
     text-wrap: balance;
   }
 
-  .admin-shell:has(.admin-settings-tabs) .admin-breadcrumbs > span:not(:last-child),
-  .admin-shell:has(.admin-settings-tabs) .admin-breadcrumb-sep {
+  .admin-shell:has(.admin-settings-tabs, .admin-procurement-tabs) .admin-breadcrumbs > span:not(:last-child),
+  .admin-shell:has(.admin-settings-tabs, .admin-procurement-tabs) .admin-breadcrumb-sep {
     display: none !important;
   }
 }

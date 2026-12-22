@@ -293,9 +293,6 @@ function AdminPurchasing() {
             to={supplierFilter ? `/admin/suppliers/prices?supplier=${supplierFilter}` : '/admin/suppliers/prices'}>
             Supplier Price List
           </Link>
-          <Link to="/admin/suppliers" className="admin-btn admin-btn-secondary">
-            Manage Suppliers
-          </Link>
           <button
             type="button"
             className="admin-btn admin-btn-secondary"
