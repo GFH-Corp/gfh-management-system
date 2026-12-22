@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   Link,
   useParams,
-  useNavigate,
   useSearchParams,
 } from 'react-router-dom'
 import {
@@ -18,7 +17,7 @@ import type { CatalogProduct } from '../services/catalogService'
 import { useCart } from '../context/CartContext'
 import { useCheckout } from '../context/CheckoutContext'
 import { UNSUPPORTED_BROWSER_STORAGE_MESSAGE } from '../utils/cartStorage.ts'
-import AccountNav from '../components/AccountNav'
+import CustomerStoreHeader from '../components/CustomerStoreHeader'
 import { catalogTitle, localVariantPhoto, previewNotice, previewStockLabel } from '../utils/catalogPresentation'
 import ProductImageFrame from '../components/ProductImageFrame.tsx'
 import './ProductDetails.css'
@@ -27,7 +26,6 @@ function ProductDetails() {
   const { addToCart, cartCount, cartItems, storageSyncSupported } = useCart()
   const { customer } = useCheckout()
   const { id } = useParams()
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [product, setProduct] = useState<CatalogProduct | null>(null)
@@ -212,29 +210,7 @@ function ProductDetails() {
 
   return (
     <div className="product-details-page">
-      <header className="details-header">
-        <Link to={customer ? '/products' : '/'} className="details-brand">
-          <h2>GFH Corp</h2>
-          <span>FOOD &amp; BEVERAGES</span>
-        </Link>
-
-        <nav className="details-navigation">
-          {!customer && <Link to="/">Home</Link>}
-          <Link to="/products">Products</Link>
-        </nav>
-
-        <div className="details-header-actions">
-          <button
-            type="button"
-            aria-label="Shopping cart"
-            onClick={() => navigate('/cart')}
-          >
-            🛒 {cartCount}
-          </button>
-
-          <AccountNav />
-        </div>
-      </header>
+      <CustomerStoreHeader cartCount={cartCount} showHome={!customer} />
 
       <main className="details-container">
         <div className="details-top-navigation">
