@@ -1546,3 +1546,34 @@
     display: none;
   }
 }
+
+.admin-settings-tabs .adm67-tab-btn {
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .admin-settings-tabs.adm67-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 6px;
+  }
+
+  .admin-settings-tabs .adm67-tab-btn {
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: center;
+    padding: 9px 2px;
+    font-size: 12px;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .admin-shell:has(.admin-settings-tabs) .admin-breadcrumbs > span:not(:last-child),
+  .admin-shell:has(.admin-settings-tabs) .admin-breadcrumb-sep {
+    display: none !important;
+  }
+}
+
+@media (max-width: 460px) {
+  .admin-settings-tabs .adm67-tab-btn span { width: min-content; }
+}

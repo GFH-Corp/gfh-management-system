@@ -134,6 +134,14 @@ function getBreadcrumbs(pathname: string): BreadcrumbItem[] {
   }
 
   const label = ROUTE_TITLES[normalized] ?? 'Workspace'
+  if (normalized === '/admin/staff' || normalized === '/admin/activity-logs') {
+    return [
+      { label: 'Admin', to: '/admin/dashboard' },
+      { label: 'Settings', to: '/admin/settings' },
+      { label },
+    ]
+  }
+
   return [{ label: 'Admin', to: '/admin/dashboard' }, { label }]
 }
 
