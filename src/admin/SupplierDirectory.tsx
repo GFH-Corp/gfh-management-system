@@ -18,50 +18,6 @@ function SupplierStatus({ active }: { active: boolean }) {
   return <AdminStatusPill label={active ? 'Active' : 'Archived'} tone={active ? 'success' : 'neutral'} />
 }
 
-function Star({ fill }: { fill: number }) {
-  return (
-    <span className="supplier-star" aria-hidden="true">
-      <span style={{ width: Math.min(100, Math.max(0, fill * 100)) + '%' }} />
-    </span>
-  )
-}
-
-const stars = [1, 2, 3, 4, 5]
-
-function SupplierRating({ row }: { row: AdminSupplierRow }) {
-  const score = row.rating
-  if (score == null) return <span className="supplier-unrated">Not rated</span>
-  return (
-    <span className="supplier-rating" role="img"
-      aria-label={'Rating ' + score + ' out of 5'}>
-      {stars.map(n => <Star key={n} fill={score - n + 1} />)}
-      <strong>{score.toFixed(1)}</strong>
-    </span>
-  )
-}
-
-export function SupplierRatingInput({ value, onChange, disabled }: {
-  value: number | null
-  onChange: (next: number | null) => void
-  disabled: boolean
-}) {
-  return (
-    <div className="wf-field full" role="group" aria-label="Supplier rating">
-      <span>Rating (optional)</span>
-      <div className="supplier-rating-input">
-        {stars.map(n => (
-          <button type="button" key={n} disabled={disabled} aria-label={n === 1 ? '1 star' : n + ' stars'}
-            aria-pressed={value === n} onClick={() => onChange(n)}>
-            <Star fill={(value ?? 0) - n + 1} />
-          </button>
-        ))}
-        <span aria-live="polite">{value === null ? 'Not rated' : value.toFixed(1) + ' / 5'}</span>
-        {value !== null && <button type="button" disabled={disabled} onClick={() => onChange(null)}>Clear</button>}
-      </div>
-    </div>
-  )
-}
-
 function SupplierDetails({ row, brands, onClose, onEdit, onToggle }: Actions & {
   row: AdminSupplierRow
   brands: string[]
@@ -91,7 +47,6 @@ function SupplierDetails({ row, brands, onClose, onEdit, onToggle }: Actions & {
           <button type="button" className="admin-btn" aria-label="Close supplier details" onClick={onClose}>×</button>
         </div>
         <h2 id="supplier-name">{row.name}</h2>
-        <SupplierRating row={row} />
         <dl>
           <dt>Contact person</dt><dd>{row.contact_person || '—'}</dd>
           <dt>Phone</dt><dd>{row.phone || '—'}</dd>
@@ -184,8 +139,8 @@ export function SupplierDirectory({ result, loading, error, onRetry, onPageChang
                 <span>Added<strong>{Number.isNaN(added.getTime()) ? '—' : monthYear.format(added)}</strong></span>
               </span>
               <span className="supplier-card-row supplier-footer">
-                <SupplierRating row={row} />
-                <span className="supplier-contact">{row.contact_person || row.phone || 'View details'}<span aria-hidden="true"> ›</span></span>
+                <span className="supplier-contact">{row.contact_person || row.phone}</span>
+                <strong>View details <span aria-hidden="true">›</span></strong>
               </span>
             </button>
           )
