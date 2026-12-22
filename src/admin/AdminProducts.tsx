@@ -50,7 +50,7 @@ function AdminProducts() {
   const [categoryFilter, setCategoryFilter] = useState('')
   const [brandFilter, setBrandFilter] = useState('')
   const [statusFilter, setStatusFilter] =
-    useState<CatalogListStatusFilter>('all')
+    useState<CatalogListStatusFilter>('active')
   const [limit, setLimit] = useState(25)
   const [offset, setOffset] = useState(0)
 
@@ -146,6 +146,10 @@ function AdminProducts() {
           reqSeq
         )
       ) {
+        return
+      }
+      if (offset > 0 && offset >= data.total_count) {
+        setOffset(Math.max(0, Math.floor((data.total_count - 1) / limit) * limit))
         return
       }
       setListResult(data)
@@ -384,6 +388,9 @@ function AdminProducts() {
   ]
 
   const counts = options?.counts
+  const includeArchived = statusFilter === 'inactive' || statusFilter === 'all'
+  const activeCategories = options?.categories.filter(c => c.is_active)
+  const activeBrands = options?.brands.filter(b => b.is_active)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -405,41 +412,34 @@ function AdminProducts() {
       {/* Live Catalog Statistics */}
       <div className="adm64-stat-grid">
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Catalog Products</span>
+          <span className="adm64-stat-label">Active Products</span>
           <span className="adm64-stat-value">
-            {counts ? counts.products : '—'}
-          </span>
-          <span className="adm64-stat-note">
-            {counts ? `${counts.active_products} active · ${counts.online_products} online` : 'Loading...'}
+            {counts?.active_products ?? '—'}
           </span>
         </div>
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">SKU Variants</span>
+          <span className="adm64-stat-label">Active Variants</span>
           <span className="adm64-stat-value">
-            {counts ? counts.variants : '—'}
+            {counts?.active_variants ?? '—'}
           </span>
-          <span className="adm64-stat-note">Active &amp; archived</span>
         </div>
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Case Configurations</span>
+          <span className="adm64-stat-label">Active Cases</span>
           <span className="adm64-stat-value">
-            {counts ? counts.selling_units : '—'}
+            {counts?.active_selling_units ?? '—'}
           </span>
-
         </div>
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Categories</span>
+          <span className="adm64-stat-label">Active Categories</span>
           <span className="adm64-stat-value">
-            {counts ? counts.categories : '—'}
+            {activeCategories?.length ?? '—'}
           </span>
-          <span className="adm64-stat-note">Excludes "All Products" filter</span>
         </div>
         <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Brands</span>
+          <span className="adm64-stat-label">Active Brands</span>
           <span className="adm64-stat-value">
-            {counts ? counts.brands : '—'}
+            {activeBrands?.length ?? '—'}
           </span>
-          <span className="adm64-stat-note">Managed catalog brands</span>
         </div>
       </div>
 
@@ -506,7 +506,7 @@ function AdminProducts() {
               setAppliedSearch('')
               setCategoryFilter('')
               setBrandFilter('')
-              setStatusFilter('all')
+              setStatusFilter('active')
               setLimit(25)
               setOffset(0)
             }}
@@ -533,7 +533,7 @@ function AdminProducts() {
                 }}
               >
                 <option value="">All categories</option>
-                {(options?.categories ?? []).map((c) => (
+                {(includeArchived ? options?.categories : activeCategories)?.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} {!c.is_active ? '(Archived)' : ''}
                   </option>
@@ -552,7 +552,7 @@ function AdminProducts() {
                 }}
               >
                 <option value="">All brands</option>
-                {(options?.brands ?? []).map((b) => (
+                {(includeArchived ? options?.brands : activeBrands)?.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name} {!b.is_active ? '(Archived)' : ''}
                   </option>
@@ -566,15 +566,20 @@ function AdminProducts() {
                 className="adm64-select"
                 value={statusFilter}
                 onChange={(e) => {
-                  setStatusFilter(e.target.value as CatalogListStatusFilter)
+                  const next = e.target.value as CatalogListStatusFilter
+                  if (next !== 'inactive' && next !== 'all') {
+                    if (!categoryActiveMap.get(categoryFilter)) setCategoryFilter('')
+                    if (!brandActiveMap.get(brandFilter)) setBrandFilter('')
+                  }
+                  setStatusFilter(next)
                   setOffset(0)
                 }}
               >
-                <option value="all">All</option>
                 <option value="active">Active</option>
-                <option value="inactive">Draft / Archived</option>
                 <option value="online">Online eligible</option>
                 <option value="offline">Offline / Incomplete</option>
+                <option value="inactive">Draft / Archived</option>
+                <option value="all">All products</option>
               </select>
             </label>
           </AdminFilterBar>

@@ -174,9 +174,9 @@ function AdminProductEditor() {
           setIsActiveDraft(merged.isActive)
         } else if (isCreateMode) {
           const firstActiveCat =
-            optsRes.categories.find((c) => c.is_active) ?? optsRes.categories[0]
+            optsRes.categories.find((c) => c.is_active)
           const firstActiveBrand =
-            optsRes.brands.find((b) => b.is_active) ?? optsRes.brands[0]
+            optsRes.brands.find((b) => b.is_active)
           setCategoryIdDraft((prev) => prev || firstActiveCat?.id || '')
           setBrandIdDraft((prev) => prev || firstActiveBrand?.id || '')
           if (!preserveDirtyFields) {
@@ -499,8 +499,10 @@ function AdminProductEditor() {
     )
   }
 
-  const totalUnits =
-    detail?.variants.reduce((sum, v) => sum + v.selling_units.length, 0) ?? 0
+  const activeVariants = detail?.variants.filter(v => v.is_active) ?? []
+  const totalUnits = activeVariants.reduce(
+    (sum, v) => sum + v.selling_units.filter(u => u.is_active).length, 0
+  )
   const onlineUnits =
     detail?.variants.reduce(
       (sum, v) =>
@@ -575,9 +577,9 @@ function AdminProductEditor() {
               {visibility.summary}
             </span>
           </div>
-          {detail && detail.variants.length > 0 && (
+          {detail?.effective_active && activeVariants.length > 0 && (
             <Link
-              to={`/admin/inventory/${detail.variants[0].id}`}
+              to={`/admin/inventory/${activeVariants[0].id}`}
               className="admin-btn admin-btn-secondary"
             >
               Inspect Warehouse Batches →
@@ -647,7 +649,7 @@ function AdminProductEditor() {
               }}
             >
               <option value="">Select category...</option>
-              {(options?.categories ?? []).map((c) => (
+              {options?.categories.filter(c => c.is_active || c.id === detail?.product.category_id).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} {!c.is_active ? '(Archived)' : ''}
                 </option>
@@ -671,7 +673,7 @@ function AdminProductEditor() {
               }}
             >
               <option value="">Select brand...</option>
-              {(options?.brands ?? []).map((b) => (
+              {options?.brands.filter(b => b.is_active || b.id === detail?.product.brand_id).map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name} {!b.is_active ? '(Archived)' : ''}
                 </option>

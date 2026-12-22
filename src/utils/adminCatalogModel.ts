@@ -55,6 +55,8 @@ export type AdminCatalogCounts = {
   categories: number
   brands: number
   active_products: number
+  active_variants?: number
+  active_selling_units?: number
   online_products: number
 }
 
@@ -449,6 +451,8 @@ export function parseAdminCatalogOptionsResponse(
       categories: catCount,
       brands: brandCount,
       active_products,
+      active_variants: nonNegInt(root.counts.active_variants) ?? undefined,
+      active_selling_units: nonNegInt(root.counts.active_selling_units) ?? undefined,
       online_products,
     },
   }

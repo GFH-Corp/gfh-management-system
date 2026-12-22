@@ -9,6 +9,7 @@ export const INVENTORY_LIMITS = {
 } as const
 
 export type InventoryListStatusFilter =
+  | 'active'
   | 'all'
   | 'in_stock'
   | 'low_stock'

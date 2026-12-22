@@ -44,6 +44,10 @@ export function ProductVariantsPanel({
     activeAdminRef.current = adminId
   }, [adminId])
 
+  const [showArchived, setShowArchived] = useState(false)
+  const hasArchived = detail.variants.some(v => !v.is_active || v.selling_units.some(u => !u.is_active))
+  const visibleVariants = showArchived ? detail.variants : detail.variants.filter(v => v.is_active)
+
   const [bannerSuccess, setBannerSuccess] = useState('')
   const [unlinkedVariantUploads, setUnlinkedVariantUploads] = useState<string[]>([])
 
@@ -519,11 +523,15 @@ export function ProductVariantsPanel({
       >
         <div>
           <h2 className="admin-panel-title">
-            Variants &amp; Case Configurations ({detail.variants.length})
+            Variants &amp; Case Configurations ({visibleVariants.length})
           </h2>
-          <p className="admin-panel-subtitle">
-            Configure the case price and number of pieces for each variant.
-          </p>
+          {hasArchived && (
+            <label className="admin-panel-subtitle" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input type="checkbox" checked={showArchived}
+                onChange={e => setShowArchived(e.target.checked)} />
+              Show archived variants and cases
+            </label>
+          )}
         </div>
 
         <button
@@ -548,16 +556,17 @@ export function ProductVariantsPanel({
         </div>
       )}
 
-      {detail.variants.length === 0 ? (
+      {visibleVariants.length === 0 ? (
         <div className="adm64-empty">
-          <h3>No variants configured yet</h3>
-          <p>
-            Add at least one SKU variant and case configuration, then add opening warehouse stock before publishing.
-          </p>
+          <h3>No active variants</h3>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {detail.variants.map((variant) => (
+          {visibleVariants.map((variant) => {
+            const visibleUnits = showArchived
+              ? variant.selling_units
+              : variant.selling_units.filter(u => u.is_active)
+            return (
               <div
                 key={variant.id}
                 style={{
@@ -663,7 +672,7 @@ export function ProductVariantsPanel({
                     }}
                   >
                     <strong style={{ fontSize: 13 }}>
-                      Case Configurations ({variant.selling_units.length})
+                      Case Configurations ({visibleUnits.length})
                     </strong>
                     <button
                       type="button"
@@ -674,11 +683,9 @@ export function ProductVariantsPanel({
                     </button>
                   </div>
 
-                  {variant.selling_units.length === 0 ? (
+                  {visibleUnits.length === 0 ? (
                     <div className="adm64-empty" style={{ padding: 16 }}>
-                      <p>
-                        Add a case configuration with at least 2 pieces.
-                      </p>
+                      <p>No active cases</p>
                     </div>
                   ) : (
                     <div className="adm64-table-scroll">
@@ -694,7 +701,7 @@ export function ProductVariantsPanel({
                           </tr>
                         </thead>
                         <tbody>
-                          {variant.selling_units.map((unit) => (
+                          {visibleUnits.map((unit) => (
                             <tr key={unit.id}>
                               <td style={{ textTransform: 'capitalize', fontWeight: 600 }}>
                                 {unit.unit_name}
@@ -757,7 +764,8 @@ export function ProductVariantsPanel({
                   )}
                 </div>
               </div>
-          ))}
+            )
+          })}
         </div>
       )}
 

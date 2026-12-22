@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { SupplierHistoryFilter } from './components/shared/SupplierHistoryFilter.tsx'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AdminCatalogInventoryServiceError } from '../services/adminCatalogService.ts'
 import {
@@ -33,6 +34,7 @@ function AdminPurchasing() {
   const [summary, setSummary] = useState<AdminPurchaseSummaryResponse | null>(
     null
   )
+  const [showArchivedSuppliers, setShowArchivedSuppliers] = useState(false)
   const [suppliers, setSuppliers] = useState<AdminSupplierRow[]>([])
 
   const [searchDraft, setSearchDraft] = useState('')
@@ -387,6 +389,7 @@ function AdminPurchasing() {
         onReset={() => {
           setSearchDraft('')
           setAppliedSearch('')
+          setShowArchivedSuppliers(false)
           setSupplierFilter('')
           setStatusFilter('all')
           setStartDate('')
@@ -407,26 +410,17 @@ function AdminPurchasing() {
           />
         </label>
 
-        <label className="adm64-filter-field">
-          <span>Supplier</span>
-          <select
-            className="adm64-select"
-            value={supplierFilter}
-            onChange={(e) => {
-              const next = e.target.value
-              setSupplierFilter(next)
-              setOffset(0)
-              setSearchParams(next ? { supplier: next } : {}, { replace: true })
-            }}
-          >
-            <option value="">All suppliers</option>
-            {suppliers.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} {!s.is_active ? '(Archived)' : ''}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SupplierHistoryFilter
+          suppliers={suppliers}
+          value={supplierFilter}
+          showArchived={showArchivedSuppliers}
+          onShowArchived={setShowArchivedSuppliers}
+          onChange={next => {
+            setSupplierFilter(next)
+            setOffset(0)
+            setSearchParams(next ? { supplier: next } : {}, { replace: true })
+          }}
+        />
 
         <label className="adm64-filter-field">
           <span>PO Status</span>

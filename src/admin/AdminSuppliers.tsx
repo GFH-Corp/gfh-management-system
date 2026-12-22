@@ -30,7 +30,7 @@ function AdminSuppliers() {
 
   const [searchDraft, setSearchDraft] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<SupplierStatusFilter>('all')
+  const [statusFilter, setStatusFilter] = useState<SupplierStatusFilter>('active')
   const [limit, setLimit] = useState(25)
   const [offset, setOffset] = useState(0)
 
@@ -93,6 +93,10 @@ function AdminSuppliers() {
           reqSeq
         )
       ) {
+        return
+      }
+      if (offset > 0 && offset >= data.total_count) {
+        setOffset(Math.max(0, Math.floor((data.total_count - 1) / limit) * limit))
         return
       }
       setResult(data)
@@ -392,6 +396,7 @@ function AdminSuppliers() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Suppliers Directory</h1>
+          {counts && <span className="adm64-stat-note">{counts.active} active suppliers</span>}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -409,30 +414,6 @@ function AdminSuppliers() {
         </div>
       </div>
 
-      <div className="adm64-stat-grid">
-        <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Total Suppliers</span>
-          <span className="adm64-stat-value">
-            {counts ? counts.total : '—'}
-          </span>
-          <span className="adm64-stat-note">Never hard-deleted</span>
-        </div>
-        <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Active Suppliers</span>
-          <span className="adm64-stat-value">
-            {counts ? counts.active : '—'}
-          </span>
-          <span className="adm64-stat-note">Eligible for new purchase orders</span>
-        </div>
-        <div className="adm64-stat-card">
-          <span className="adm64-stat-label">Archived Suppliers</span>
-          <span className="adm64-stat-value">
-            {counts ? counts.inactive : '—'}
-          </span>
-          <span className="adm64-stat-note">Open ordered POs may still receive</span>
-        </div>
-      </div>
-
       {bannerSuccess && (
         <div className="adm64-banner-info" role="status">
           {bannerSuccess}
@@ -447,7 +428,7 @@ function AdminSuppliers() {
         onReset={() => {
           setSearchDraft('')
           setAppliedSearch('')
-          setStatusFilter('all')
+          setStatusFilter('active')
           setLimit(25)
           setOffset(0)
         }}
@@ -473,9 +454,9 @@ function AdminSuppliers() {
               setOffset(0)
             }}
           >
-            <option value="all">All suppliers</option>
             <option value="active">Active</option>
             <option value="inactive">Archived</option>
+            <option value="all">All suppliers</option>
           </select>
         </label>
       </AdminFilterBar>
@@ -627,14 +608,14 @@ function AdminSuppliers() {
           <fieldset style={{ border: 0, padding: 0, margin: '12px 0', minWidth: 0 }}>
             <legend style={{ fontWeight: 600 }}>Brands supplied</legend>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginTop: 8 }}>
-              {brands.filter(b => b.is_active || linkedBrands.includes(b.id)).map(brand => (
+              {brands.filter(b => b.is_active).map(brand => (
                 <label className="wf-checkbox-row" key={brand.id}>
                   <input type="checkbox" checked={linkedBrands.includes(brand.id)}
-                    disabled={submitting || Boolean(uncertainSub) || !brand.is_active}
+                    disabled={submitting || Boolean(uncertainSub)}
                     onChange={e => setBrandDraft(e.target.checked
                       ? [...linkedBrands, brand.id]
                       : linkedBrands.filter(id => id !== brand.id))} />
-                  {brand.name}{!brand.is_active && ' (archived)'}
+                  {brand.name}
                 </label>
               ))}
             </div>

@@ -83,7 +83,7 @@ function AdminInventoryBatches() {
         const v = productDetail.variants.find(
           (entry) => entry.id === batchesRes.variant.id
         )
-        if (v) matchedUnits = v.selling_units
+        if (v) matchedUnits = v.selling_units.filter(unit => unit.is_active)
       } catch {
         // Stock can still be entered in pieces when the product details are unavailable.
       }
