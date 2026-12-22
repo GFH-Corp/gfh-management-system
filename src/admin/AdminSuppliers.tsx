@@ -20,7 +20,7 @@ import {
 import { useAdminOutletContext } from './adminOutletContext.ts'
 import { AdminConfirmDialog } from './components/shared/AdminConfirmDialog.tsx'
 import { AdminFilterBar } from './components/shared/AdminFilterBar.tsx'
-import { SupplierDirectory } from './SupplierDirectory.tsx'
+import { SupplierDirectory, SupplierRatingInput } from './SupplierDirectory.tsx'
 
 const PAGE_SIZE = 24
 
@@ -47,6 +47,7 @@ function AdminSuppliers() {
   const linkedBrands = brandDraft ?? brands.filter(brand =>
     brand.is_active && brand.name.trim().toLowerCase() === nameDraft.trim().toLowerCase()
   ).map(brand => brand.id)
+  const [ratingDraft, setRatingDraft] = useState<number | null | undefined>(undefined)
   const [contactDraft, setContactDraft] = useState('')
   const [emailDraft, setEmailDraft] = useState('')
   const [phoneDraft, setPhoneDraft] = useState('')
@@ -138,6 +139,7 @@ function AdminSuppliers() {
     setEditing(null)
     setNameDraft('')
     setBrandDraft(null)
+    setRatingDraft(undefined)
     setContactDraft('')
     setEmailDraft('')
     setPhoneDraft('')
@@ -153,6 +155,7 @@ function AdminSuppliers() {
     setEditing(row)
     setNameDraft(row.name)
     setBrandDraft(row.brand_ids ?? [])
+    setRatingDraft(undefined)
     setContactDraft(row.contact_person ?? '')
     setEmailDraft(row.email ?? '')
     setPhoneDraft(row.phone ?? '')
@@ -241,6 +244,7 @@ function AdminSuppliers() {
       expectedVersion: editing ? editing.row_version : 0,
       data: {
         ...validated.data,
+        ...(ratingDraft !== undefined ? { rating: ratingDraft } : {}),
         ...(result?.brand_options && (!editing || editing.brand_ids) ? { brand_ids: linkedBrands } : {}),
       },
     })
@@ -473,6 +477,13 @@ function AdminSuppliers() {
               placeholder="Warehouse / billing address"
             />
           </label>
+
+          <SupplierRatingInput
+            value={ratingDraft === undefined ? editing?.rating ?? null : ratingDraft}
+            demo={ratingDraft === undefined && editing?.rating_is_demo === true}
+            onChange={setRatingDraft}
+            disabled={submitting || Boolean(uncertainSub)}
+          />
 
           <label className="wf-field full">
             <span>Notes (optional, max 2,000 characters)</span>

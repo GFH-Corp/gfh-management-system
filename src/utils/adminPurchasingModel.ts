@@ -47,6 +47,8 @@ export type PurchaseAllowedAction =
 export type SupplierBrand = { id: string; name: string; is_active: boolean }
 
 export type AdminSupplierRow = {
+  rating?: number | null
+  rating_is_demo?: boolean
   brand_ids?: string[]
   id: string
   name: string
@@ -77,6 +79,7 @@ export type AdminSupplierListResponse = {
 }
 
 export type SaveSupplierData = {
+  rating?: number | null
   brand_ids?: string[]
   name: string
   contact_person: string | null
@@ -492,6 +495,8 @@ function parseSupplierRow(raw: unknown): AdminSupplierRow | null {
   const created_at = str(raw.created_at)
   const updated_at = str(raw.updated_at) || created_at
   const row_version = nonNegInt(raw.row_version)
+  const rating = raw.rating
+  if (rating != null && (typeof rating !== 'number' || !Number.isFinite(rating) || rating < 1 || rating > 5)) return null
   const brandIds = raw.brand_ids
   if (brandIds !== undefined && (!Array.isArray(brandIds) || !brandIds.every(isValidCustomerUuid))) return null
   const purchase_count =
@@ -526,6 +531,7 @@ function parseSupplierRow(raw: unknown): AdminSupplierRow | null {
     row_version,
     purchase_count,
     open_purchase_count,
+    ...(rating !== undefined ? { rating, rating_is_demo: raw.rating_is_demo === true } : {}),
     ...(brandIds !== undefined ? { brand_ids: brandIds } : {}),
   }
 }
