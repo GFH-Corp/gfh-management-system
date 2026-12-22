@@ -23,7 +23,6 @@ import type {
   AdminSalesAnalytics,
   AdminSalesChannel,
 } from '../utils/adminModel.ts'
-import type { AdminFulfillmentOverview } from '../utils/orderFulfillmentModel.ts'
 import {
   formatManilaDateTime,
   getManilaToday,
@@ -115,9 +114,6 @@ function AdminDashboard() {
 
   // Section B — Current Operations (strictly unaffected by historical filters)
   const [dashboard, setDashboard] = useState<AdminDashboardData | null>(null)
-  const [liveFulfillment, setLiveFulfillment] =
-    useState<AdminFulfillmentOverview | null>(null)
-  const [fulfillmentOverviewError, setFulfillmentOverviewError] = useState('')
   const [dashboardLoading, setDashboardLoading] = useState(true)
   const [dashboardError, setDashboardError] = useState('')
 
@@ -176,7 +172,6 @@ function AdminDashboard() {
     const reqSeq = ++opsSeqRef.current
     setDashboardLoading(true)
     setDashboardError('')
-    setFulfillmentOverviewError('')
 
     const [dashRes, fulRes] = await Promise.allSettled([
       fetchAdminDashboard(),
@@ -212,23 +207,15 @@ function AdminDashboard() {
     }
 
     if (fulRes.status === 'fulfilled') {
-      setLiveFulfillment(fulRes.value)
       setFulfillmentOverview(fulRes.value)
-      setFulfillmentOverviewError('')
     } else {
       const fErr = fulRes.reason
-      setLiveFulfillment(null)
       if (
         fErr instanceof OrderFulfillmentServiceError &&
         fErr.classified.requiresAuthRecheck
       ) {
         void onAuthErrorRecheck(getAdminAuthErrorReason(fErr.classified.code))
       }
-      setFulfillmentOverviewError(
-        fErr instanceof Error
-          ? fErr.message
-          : 'Unable to load in-transit fulfillment metrics.'
-      )
     }
 
     setDashboardLoading(false)
@@ -727,102 +714,6 @@ function AdminDashboard() {
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* In-Transit Inventory & Live Fulfillment */}
-            <div className="admin-card">
-              <div className="admin-card-header">
-                <div>
-                  <h3 className="admin-card-title">
-                    In-Transit Inventory &amp; Live Fulfillment
-                  </h3>
-                  <p className="admin-card-subtitle">
-                    Dispatched stock counts as sold only after delivery.
-                  </p>
-                </div>
-                {liveFulfillment && (
-                  <span className="admin-scope-pill">
-                    Updated {formatManilaDateTime(liveFulfillment.as_of)} (PHT)
-                  </span>
-                )}
-              </div>
-
-              {fulfillmentOverviewError ? (
-                <div className="admin-error-box" role="alert">
-                  <span>{fulfillmentOverviewError}</span>
-                  <button
-                    type="button"
-                    className="admin-btn"
-                    onClick={() => void loadOperations()}
-                  >
-                    Retry fulfillment overview
-                  </button>
-                </div>
-              ) : liveFulfillment ? (
-                <>
-                  {liveFulfillment.expired_in_transit_pieces > 0 && (
-                    <div
-                      className="admin-error-box"
-                      role="alert"
-                      style={{ marginBottom: 14 }}
-                    >
-                      <span>
-                        <strong>Expired in-transit stock alert:</strong>{' '}
-                        {liveFulfillment.expired_in_transit_pieces.toLocaleString(
-                          'en-PH'
-                        )}{' '}
-                        dispatched piece(s) have passed expiration and require
-                        failure recording or verified physical return inspection.
-                      </span>
-                      <Link
-                        to="/admin/orders?status=out_for_delivery"
-                        className="admin-btn"
-                      >
-                        Inspect out-for-delivery orders
-                      </Link>
-                    </div>
-                  )}
-
-                  <div className="admin-kpi-grid-4">
-                    <MetricCard
-                      label="Inventory in Transit"
-                      value={`${liveFulfillment.in_transit_pieces.toLocaleString('en-PH')} pcs`}
-                      icon={<InventoryIcon />}
-                    />
-                    <MetricCard
-                      label="Out for Delivery Orders"
-                      value={liveFulfillment.out_for_delivery_orders.toLocaleString(
-                        'en-PH'
-                      )}
-                      icon={<OrdersIcon />}
-                    />
-                    <MetricCard
-                      label="Failed Delivery Orders"
-                      value={liveFulfillment.failed_delivery_orders.toLocaleString(
-                        'en-PH'
-                      )}
-                      icon={<AlertIcon />}
-                      iconTone={
-                        liveFulfillment.failed_delivery_orders > 0
-                          ? 'warning'
-                          : 'default'
-                      }
-                      supportingText="Awaiting delivery retry or verified intact return"
-                    />
-                    <MetricCard
-                      label="Expired In-Transit Stock"
-                      value={`${liveFulfillment.expired_in_transit_pieces.toLocaleString('en-PH')} pcs`}
-                      icon={<AlertIcon />}
-                      iconTone={
-                        liveFulfillment.expired_in_transit_pieces > 0
-                          ? 'danger'
-                          : 'default'
-                      }
-                      supportingText="Cannot be delivered; requires inspection/return"
-                    />
-                  </div>
-                </>
-              ) : null}
             </div>
 
             <div className="admin-two-col-even">
