@@ -4,33 +4,72 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import './CustomerHome.css'
 import { useCart } from '../context/CartContext'
 import { useCheckout } from '../context/CheckoutContext'
-import { fetchCatalog, type CatalogCategory } from '../services/catalogService'
+import {
+  fetchCatalog,
+  resolveCatalogImageUrl,
+  type CatalogCategory,
+  type CatalogSnapshot,
+} from '../services/catalogService'
 import { isProfileComplete } from '../utils/customerProfile'
 import { resolveCustomerPostAuthRoute } from '../utils/customerRedirect.ts'
 import AccountNav from '../components/AccountNav'
 import foodHero from '../assets/food-hero.png'
 
-const CATEGORY_ICON_MAP: Record<string, string> = {
-  Beverages: '🥤',
-  'Coffee & Dairy': '☕',
-  'Snacks & Confectionery': '🍫',
-  Biscuits: '🍪',
-  'Canned Goods': '🥫',
-  'Noodles & Grains': '🍜',
-  'Condiments & Pantry': '🧂',
+const featuredProducts: Record<string, string[]> = {
+  Beverages: ['Cola', 'Mango Juice', 'Lemon-Lime Soda'],
+  'Coffee & Dairy': ['3-in-1 Coffee', 'Instant Coffee', 'UHT Milk'],
+  'Snacks & Confectionery': ['Cheese Corn Puffs', 'Potato Chips', 'Milk Chocolate Bar'],
+  Biscuits: ['Butter Cookies', 'Chocolate-Coated Cookies', 'Cream Biscuits'],
+  'Canned Goods': ['Canned Mackerel', 'Corned Beef', 'Sardines in Tomato Sauce'],
+  'Noodles & Grains': ['Beef Noodles', 'Rolled Oats', 'Instant Noodles'],
+  'Condiments & Pantry': ['Banana Ketchup', 'Cane Vinegar', 'Soy Sauce'],
 }
 
-function getCategoryEmoji(name: string): string {
-  return CATEGORY_ICON_MAP[name] ?? '📦'
+type HomeCategory = CatalogCategory & { photos: string[] }
+
+function categoriesWithPhotos({ categories, products }: CatalogSnapshot): HomeCategory[] {
+  return categories.map((category) => {
+    const featured = Object.hasOwn(featuredProducts, category.name) ? featuredProducts[category.name] : []
+    const matches = products.filter((product) => product.categoryId === category.id)
+    const preferred = featured.map((name) => matches.find((product) => product.name === name))
+    const photos = new Set<string>()
+    for (const product of [...preferred, ...matches]) {
+      if (!product) continue
+      const path = product.imagePath ?? product.variants.find((variant) => variant.imagePath)?.imagePath
+      const url = resolveCatalogImageUrl(path)
+      if (url) photos.add(url)
+      if (photos.size === 3) break
+    }
+    return { ...category, photos: [...photos] }
+  })
 }
 
+function CategoryPhotos({ photos, category }: { photos: string[]; category?: string }) {
+  const [failed, setFailed] = useState<string[]>([])
+  const visible = photos.filter((url) => !failed.includes(url))
+  if (!visible.length) return null
+  const narrow = category === 'Beverages' || category === 'Coffee & Dairy' || category === 'Condiments & Pantry'
 
-  
+  return (
+    <div className={narrow ? 'category-photos category-photos-narrow' : 'category-photos'}>
+      {visible.map((url) => (
+        <img
+          key={url}
+          src={url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed((previous) => [...previous, url])}
+        />
+      ))}
+    </div>
+  )
+}
 
 function CustomerHome() {
   const { cartCount } = useCart()
   const { customer, authLoading } = useCheckout()
-  const [activeCategories, setActiveCategories] = useState<CatalogCategory[]>([])
+  const [activeCategories, setActiveCategories] = useState<HomeCategory[]>([])
 
   const { hash } = useLocation()
   const navigate = useNavigate()
@@ -40,7 +79,7 @@ function CustomerHome() {
     fetchCatalog()
       .then((snapshot) => {
         if (!active) return
-        setActiveCategories(snapshot.categories)
+        setActiveCategories(categoriesWithPhotos(snapshot))
       })
       .catch(() => {
         if (!active) return
@@ -223,9 +262,7 @@ function CustomerHome() {
         to={`/products?category=${encodeURIComponent(category.name)}`}
         className="category-card category-card-link"
       >
-        <div className="category-image">
-          <span>{getCategoryEmoji(category.name)}</span>
-        </div>
+        <CategoryPhotos photos={category.photos} category={category.name} />
 
         <h3>{category.name}</h3>
       </Link>
@@ -235,23 +272,8 @@ function CustomerHome() {
       to="/products"
       className="category-card category-card-link all-products-card"
     >
-      <div className="category-image">
-        <svg
-          width="36"
-          height="36"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        >
-          <rect x="3" y="3" width="7" height="7" rx="2" />
-          <rect x="14" y="3" width="7" height="7" rx="2" />
-          <rect x="3" y="14" width="7" height="7" rx="2" />
-          <rect x="14" y="14" width="7" height="7" rx="2" />
-        </svg>
-      </div>
-
-      <h3>All Products →</h3>
+      <CategoryPhotos photos={[foodHero]} />
+      <h3>All Products</h3>
     </Link>
 
   </div>
