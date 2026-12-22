@@ -11,7 +11,6 @@ import {
   PurchasingIcon,
   SalesIcon,
   SettingsIcon,
-  SuppliersIcon,
 } from './AdminIcons.tsx'
 
 type SidebarNavItem = {
@@ -55,14 +54,10 @@ const NAV_GROUPS: SidebarGroup[] = [
     heading: 'Procurement',
     items: [
       {
-        to: '/admin/purchasing',
-        label: 'Purchasing',
-        icon: <PurchasingIcon />,
-      },
-      {
         to: '/admin/suppliers',
-        label: 'Suppliers',
-        icon: <SuppliersIcon />,
+        label: 'Supplier & Purchasing',
+        icon: <PurchasingIcon />,
+        matchPrefixes: ['/admin/purchasing'],
       },
     ],
   },
