@@ -72,6 +72,16 @@ export function PosWorkspace({
   const activeActorRef = useRef<string | null>(actorId)
   const catalogSeqRef = useRef(0)
   const submittingRef = useRef(false)
+  const cartItemsRef = useRef<HTMLDivElement>(null)
+  const previousLineCount = useRef(0)
+
+  useEffect(() => {
+    const list = cartItemsRef.current
+    if (list && cart.length > previousLineCount.current) {
+      list.scrollTop = list.scrollHeight
+    }
+    previousLineCount.current = cart.length
+  }, [cart.length])
 
   useEffect(() => {
     activeActorRef.current = actorId
@@ -805,7 +815,13 @@ export function PosWorkspace({
               walk-in cash transaction.
             </p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div
+              ref={cartItemsRef}
+              className="pos66-cart-items"
+              role="region"
+              aria-label="Cart items"
+              tabIndex={0}
+            >
               {cart.map((line) => {
                 const demand = cartSummary.variantDemand.get(line.variant_id)
                 return (
