@@ -17,12 +17,12 @@ import {
   type FrozenSupplierSubmission,
   type SupplierStatusFilter,
 } from '../utils/adminPurchasingModel.ts'
-import { formatManilaDateTime } from '../utils/businessDates.ts'
 import { useAdminOutletContext } from './adminOutletContext.ts'
 import { AdminConfirmDialog } from './components/shared/AdminConfirmDialog.tsx'
-import { AdminDataTable, type AdminDataColumn } from './components/shared/AdminDataTable.tsx'
 import { AdminFilterBar } from './components/shared/AdminFilterBar.tsx'
-import { AdminStatusPill } from './components/shared/AdminStatusPill.tsx'
+import { SupplierDirectory } from './SupplierDirectory.tsx'
+
+const PAGE_SIZE = 24
 
 function AdminSuppliers() {
   const { admin, refreshOperationsSummary, onAuthErrorRecheck } =
@@ -31,7 +31,6 @@ function AdminSuppliers() {
   const [searchDraft, setSearchDraft] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<SupplierStatusFilter>('active')
-  const [limit, setLimit] = useState(25)
   const [offset, setOffset] = useState(0)
 
   const [result, setResult] = useState<AdminSupplierListResponse | null>(null)
@@ -82,7 +81,7 @@ function AdminSuppliers() {
       const data = await fetchAdminSupplierList({
         search: appliedSearch,
         status: statusFilter,
-        limit,
+        limit: PAGE_SIZE,
         offset,
       })
       if (
@@ -96,7 +95,7 @@ function AdminSuppliers() {
         return
       }
       if (offset > 0 && offset >= data.total_count) {
-        setOffset(Math.max(0, Math.floor((data.total_count - 1) / limit) * limit))
+        setOffset(Math.max(0, Math.floor((data.total_count - 1) / PAGE_SIZE) * PAGE_SIZE))
         return
       }
       setResult(data)
@@ -123,7 +122,7 @@ function AdminSuppliers() {
         err instanceof Error ? err.message : 'Unable to load suppliers.'
       )
     }
-  }, [admin.id, appliedSearch, limit, offset, onAuthErrorRecheck, statusFilter])
+  }, [admin.id, appliedSearch, offset, onAuthErrorRecheck, statusFilter])
 
   useEffect(() => {
     let active = true
@@ -279,116 +278,6 @@ function AdminSuppliers() {
     )
   }
 
-  const columns: AdminDataColumn<AdminSupplierRow>[] = [
-    {
-      key: 'name',
-      header: 'Supplier',
-      render: (row) => (
-        <div className="adm64-stock-stack">
-          <strong>{row.name}</strong>
-          {row.brand_ids && <small>
-            {brands.filter(b => b.is_active && row.brand_ids?.includes(b.id)).map(b => b.name).join(', ') || 'No active brands'}
-          </small>}
-          <small style={{ color: 'var(--admin-text-muted)' }}>
-            Added {formatManilaDateTime(row.created_at)}
-          </small>
-        </div>
-      ),
-    },
-    {
-      key: 'contact',
-      header: 'Contact Details',
-      render: (row) => (
-        <div className="adm64-stock-stack">
-          <span>{row.contact_person || 'No contact person'}</span>
-          <small style={{ color: 'var(--admin-text-secondary)' }}>
-            {[row.email, row.phone].filter(Boolean).join(' · ') || 'No email/phone'}
-          </small>
-          {row.address && (
-            <small style={{ color: 'var(--admin-text-muted)' }}>
-              {row.address}
-            </small>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: 'po_counts',
-      header: 'Purchase Orders',
-      render: (row) => (
-        <div className="adm64-stock-stack">
-          <strong>{row.purchase_count} total POs</strong>
-          <small style={{ color: 'var(--admin-text-secondary)' }}>
-            {row.open_purchase_count} open
-          </small>
-        </div>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: (row) => (
-        <AdminStatusPill
-          label={row.is_active ? 'Active' : 'Archived'}
-          tone={row.is_active ? 'success' : 'neutral'}
-        />
-      ),
-    },
-    {
-      key: 'actions',
-      header: 'Actions',
-      align: 'right',
-      render: (row) => (
-        <div
-          style={{
-            display: 'inline-flex',
-            flexWrap: 'wrap',
-            gap: 6,
-            justifyContent: 'flex-end',
-          }}
-        >
-          {row.is_active && (
-            <Link
-              to={`/admin/purchasing/new?supplier=${row.id}`}
-              className="admin-btn admin-btn-primary"
-            >
-              New Purchase
-            </Link>
-          )}
-          {row.is_active && (
-            <Link to={`/admin/suppliers/prices?supplier=${row.id}`} className="admin-btn admin-btn-secondary">
-              Prices
-            </Link>
-          )}
-          <Link
-            to={`/admin/purchasing?supplier=${row.id}`}
-            className="admin-btn admin-btn-secondary"
-          >
-            Purchases
-          </Link>
-          <button
-            type="button"
-            className="admin-btn admin-btn-secondary"
-            onClick={() => openEdit(row)}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className="admin-btn admin-btn-secondary"
-            onClick={() => {
-              setToggleTarget(row)
-              setDialogError('')
-              setUncertainSub(null)
-            }}
-          >
-            {row.is_active ? 'Archive' : 'Restore'}
-          </button>
-        </div>
-      ),
-    },
-  ]
-
   const counts = result?.counts
 
   return (
@@ -429,7 +318,6 @@ function AdminSuppliers() {
           setSearchDraft('')
           setAppliedSearch('')
           setStatusFilter('active')
-          setLimit(25)
           setOffset(0)
         }}
       >
@@ -461,19 +349,18 @@ function AdminSuppliers() {
         </label>
       </AdminFilterBar>
 
-      <AdminDataTable
-        columns={columns}
-        rows={result?.suppliers ?? []}
-        rowKey={(r) => r.id}
+      <SupplierDirectory
+        result={result}
         loading={loading}
         error={error}
         onRetry={() => void loadSuppliers()}
-        emptyTitle="No suppliers found"
-        emptyMessage="Add a supplier or adjust your search and status filters."
-        totalCount={result?.total_count ?? 0}
-        limit={result?.limit ?? limit}
-        offset={result?.offset ?? offset}
-        onPageChange={(nextOffset) => setOffset(nextOffset)}
+        onPageChange={setOffset}
+        onEdit={openEdit}
+        onToggle={(row) => {
+          setToggleTarget(row)
+          setDialogError('')
+          setUncertainSub(null)
+        }}
       />
 
       <AdminConfirmDialog
