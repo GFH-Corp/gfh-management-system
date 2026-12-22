@@ -131,8 +131,7 @@
 }
 .supplier-rating { flex: none; gap: 1px; }
 .supplier-rating strong { margin-left: 5px; }
-.supplier-rating small, .supplier-unrated { color: var(--admin-text-secondary); font-size: 12px; }
-.supplier-rating small { margin-left: 4px; }
+.supplier-unrated { color: var(--admin-text-secondary); font-size: 12px; }
 .supplier-star {
   display: block;
   width: 15px;

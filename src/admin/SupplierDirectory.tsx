@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { AdminSupplierListResponse, AdminSupplierRow } from '../utils/adminPurchasingModel.ts'
+import { supplierNotesForDisplay, type AdminSupplierListResponse, type AdminSupplierRow } from '../utils/adminPurchasingModel.ts'
 import { MANILA_TIMEZONE, formatManilaDateTime } from '../utils/businessDates.ts'
 import { AdminStatusPill } from './components/shared/AdminStatusPill.tsx'
 import './supplierDirectory.css'
@@ -33,17 +33,15 @@ function SupplierRating({ row }: { row: AdminSupplierRow }) {
   if (score == null) return <span className="supplier-unrated">Not rated</span>
   return (
     <span className="supplier-rating" role="img"
-      aria-label={(row.rating_is_demo ? 'Demo rating ' : 'Rating ') + score + ' out of 5'}>
+      aria-label={'Rating ' + score + ' out of 5'}>
       {stars.map(n => <Star key={n} fill={score - n + 1} />)}
       <strong>{score.toFixed(1)}</strong>
-      {row.rating_is_demo && <small>Demo</small>}
     </span>
   )
 }
 
-export function SupplierRatingInput({ value, demo, onChange, disabled }: {
+export function SupplierRatingInput({ value, onChange, disabled }: {
   value: number | null
-  demo: boolean
   onChange: (next: number | null) => void
   disabled: boolean
 }) {
@@ -57,7 +55,7 @@ export function SupplierRatingInput({ value, demo, onChange, disabled }: {
             <Star fill={(value ?? 0) - n + 1} />
           </button>
         ))}
-        <span aria-live="polite">{value === null ? 'Not rated' : value.toFixed(1) + (demo ? ' · Demo' : ' / 5')}</span>
+        <span aria-live="polite">{value === null ? 'Not rated' : value.toFixed(1) + ' / 5'}</span>
         {value !== null && <button type="button" disabled={disabled} onClick={() => onChange(null)}>Clear</button>}
       </div>
     </div>
@@ -69,6 +67,7 @@ function SupplierDetails({ row, brands, onClose, onEdit, onToggle }: Actions & {
   brands: string[]
   onClose: () => void
 }) {
+  const notes = supplierNotesForDisplay(row.notes)
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const element = dialog.current!
@@ -101,7 +100,7 @@ function SupplierDetails({ row, brands, onClose, onEdit, onToggle }: Actions & {
           <dt>Active brands</dt><dd>{brands.join(', ') || '—'}</dd>
           <dt>Purchase orders</dt><dd>{row.purchase_count} total · {row.open_purchase_count} open</dd>
           <dt>Added</dt><dd>{formatManilaDateTime(row.created_at)}</dd>
-          {row.notes && <><dt>Notes</dt><dd>{row.notes}</dd></>}
+          {notes && <><dt>Notes</dt><dd>{notes}</dd></>}
         </dl>
         <div className="supplier-actions">
           {row.is_active && <>

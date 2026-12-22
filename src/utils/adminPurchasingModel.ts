@@ -65,6 +65,12 @@ export type AdminSupplierRow = {
   open_purchase_count: number
 }
 
+const sampleSupplierNote = 'Fictional brand-matched supplier for academic simulation. No actual commercial relationship.'
+
+export function supplierNotesForDisplay(notes: string | null | undefined): string {
+  return notes?.trim() === sampleSupplierNote ? '' : notes ?? ''
+}
+
 export type AdminSupplierListResponse = {
   brand_options?: SupplierBrand[]
   total_count: number
