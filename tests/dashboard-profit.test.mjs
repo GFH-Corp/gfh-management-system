@@ -46,3 +46,29 @@ test('zero and loss baselines use peso changes', () => {
   assert.match(improved.comparison.summaryText, /^\+₱15.00/)
   assert.equal(dashboardProfit(sales(-10), sales(0)).row.deltaDisplay, '-₱10.00')
 })
+
+test('demo costs label estimates separately in the card and each comparison period', () => {
+  const estimated = { ...sales(40, 2), estimated_sales: 1, estimated_gross_profit: 65 }
+  const card = dashboardProfit(estimated, sales(50))
+  assert.equal(card.label, 'Estimated Gross Profit')
+  assert.equal(card.value, '₱65.00')
+  assert.match(card.supportingText, /Demo costs used for 1 of 3 sales/)
+  assert.equal(card.mutedValue, false)
+  assert.equal(card.comparison, null)
+  assert.equal(card.row.selectedDisplay, '₱65.00 (estimated)')
+  assert.equal(card.row.deltaDisplay, '—')
+  const prior = dashboardProfit(sales(100), estimated)
+  assert.equal(prior.label, 'Gross Profit')
+  assert.equal(prior.row.previousDisplay, '₱65.00 (estimated)')
+  assert.equal(prior.comparison, null)
+})
+
+test('estimated profit requires full coverage and accepts zero or negative amounts', () => {
+  const incomplete = { ...sales(40, 1), estimated_sales: 1, estimated_gross_profit: 55 }
+  assert.equal(dashboardProfit(incomplete).label, 'Gross Profit (partial)')
+  const demo = { ...sales(null, 0), estimated_sales: 3, estimated_gross_profit: 0 }
+  assert.equal(dashboardProfit(demo).value, '₱0.00')
+  assert.equal(dashboardProfit({ ...demo, estimated_gross_profit: -20 }).label, 'Estimated Gross Profit')
+  assert.equal(dashboardProfit({ ...demo, estimated_gross_profit: null }).value, 'Unavailable')
+  assert.equal(dashboardProfit({ ...sales(30), estimated_gross_profit: 50 }).value, '₱30.00')
+})
