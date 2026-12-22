@@ -27,7 +27,7 @@ insert into selling_units select id,true,'case',sku<>'SKU-Item 1',12 from produc
 insert into selling_units select id,false,'case',true,24 from product_variants where sku='SKU-Item 1';
 insert into stock_batches(variant_id,batch_number,quantity_on_hand,quantity_reserved,expiration_date) select id,'batch',60,0,current_date-2 from product_variants where sku='SKU-Item 2';
 `)
-  const sql = await readFile(new URL('../supabase/migrations/20261222075255_gfh_active_admin_lists.sql', import.meta.url), 'utf8')
+  const sql = await readFile(new URL('../supabase/migrations/20261222075935_gfh_active_admin_lists.sql', import.meta.url), 'utf8')
   await db.exec(sql)
 
   async function read(statement, params = []) {
