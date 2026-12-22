@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import {
   AdminServiceError,
   fetchAdminDashboard,
-  fetchAdminSalesAnalytics,
 } from '../services/adminService.ts'
+import { AdminReportsServiceError, fetchAdminFinancialReport } from '../services/adminReportsService.ts'
+import type { AdminFinancialReportResponse } from '../utils/adminReportsModel.ts'
+import { dashboardProfit } from '../utils/dashboardProfit.ts'
 import {
   OrderFulfillmentServiceError,
   fetchAdminFulfillmentOverview,
@@ -20,7 +22,6 @@ import {
 } from '../utils/adminModel.ts'
 import type {
   AdminDashboardData,
-  AdminSalesAnalytics,
   AdminSalesChannel,
 } from '../utils/adminModel.ts'
 import {
@@ -105,10 +106,10 @@ function AdminDashboard() {
 
   const [compareEnabled, setCompareEnabled] = useState(true)
   const [comparison, setComparison] = useState<{
-    current: AdminSalesAnalytics
-    previous: AdminSalesAnalytics | null
+    current: AdminFinancialReportResponse
+    previous: AdminFinancialReportResponse | null
   } | null>(null)
-  const [analytics, setAnalytics] = useState<AdminSalesAnalytics | null>(null)
+  const [analytics, setAnalytics] = useState<AdminFinancialReportResponse | null>(null)
   const [analyticsLoading, setAnalyticsLoading] = useState(true)
   const [analyticsError, setAnalyticsError] = useState('')
 
@@ -152,13 +153,13 @@ function AdminDashboard() {
         analytics.channel !== channel) return
 
     let cancelled = false
-    void fetchAdminSalesAnalytics({ start: priorStart, end: priorEnd, channel })
+    void fetchAdminFinancialReport({ start: priorStart, end: priorEnd, channel })
       .then((previous) => {
         if (!cancelled) setComparison({ current: analytics, previous })
       })
       .catch((err: unknown) => {
         if (cancelled) return
-        if (err instanceof AdminServiceError && err.classified.requiresAuthRecheck) {
+        if (err instanceof AdminReportsServiceError && err.classified.requiresAuthRecheck) {
           void onAuthErrorRecheck(getAdminAuthErrorReason(err.classified.code))
         }
         setComparison({ current: analytics, previous: null })
@@ -250,7 +251,7 @@ function AdminDashboard() {
     setAnalyticsError('')
 
     try {
-      const currentData = await fetchAdminSalesAnalytics({
+      const currentData = await fetchAdminFinancialReport({
         start: currentRange.start,
         end: currentRange.end,
         channel,
@@ -282,7 +283,7 @@ function AdminDashboard() {
       }
       setAnalytics(null)
       setAnalyticsLoading(false)
-      if (err instanceof AdminServiceError && err.classified.requiresAuthRecheck) {
+      if (err instanceof AdminReportsServiceError && err.classified.requiresAuthRecheck) {
         void onAuthErrorRecheck(getAdminAuthErrorReason(err.classified.code))
       }
       setAnalyticsError(
@@ -345,16 +346,18 @@ function AdminDashboard() {
 
   const result = comparisonPeriod && comparison?.current === analytics ? comparison : null
   const previous = result?.previous
-  const rows = analytics && previous ? buildComparisonRows([
-    { key: 'merchandise_sales', label: 'Total Sales', format: 'currency',
-      current: analytics.merchandise_sales, previous: previous.merchandise_sales },
-    { key: 'completed_transactions', label: 'Completed Transactions', format: 'integer',
-      current: analytics.completed_transactions, previous: previous.completed_transactions },
-    { key: 'confirmed_payments', label: 'Payments Collected', format: 'currency',
-      current: analytics.confirmed_payments, previous: previous.confirmed_payments },
-    { key: 'delivery_fees', label: 'Delivery Fees', format: 'currency',
-      current: analytics.delivery_fees, previous: previous.delivery_fees },
-  ]) : []
+  const profit = analytics && dashboardProfit(analytics.summary, previous?.summary)
+  const rows = analytics && previous && profit ? [
+    ...buildComparisonRows([
+      { key: 'merchandise_sales', label: 'Total Sales', format: 'currency',
+        current: analytics.merchandise_sales, previous: previous.merchandise_sales },
+      { key: 'completed_transactions', label: 'Completed Transactions', format: 'integer',
+        current: analytics.completed_transactions, previous: previous.completed_transactions },
+      { key: 'delivery_fees', label: 'Delivery Fees', format: 'currency',
+        current: analytics.delivery_fees, previous: previous.delivery_fees },
+    ]),
+    profit.row,
+  ] : []
 
   const lastUpdatedIso = dashboard?.as_of ?? analytics?.as_of ?? null
 
@@ -462,7 +465,7 @@ function AdminDashboard() {
               Retry analytics
             </button>
           </div>
-        ) : analytics ? (
+        ) : analytics && profit ? (
           <>
             <div className="admin-kpi-grid-3">
               <MetricCard
@@ -482,11 +485,12 @@ function AdminDashboard() {
               />
 
               <MetricCard
-                label="Payments Collected"
-                value={formatPhpCurrency(analytics.confirmed_payments)}
-                comparison={rows.find((row) => row.key === 'confirmed_payments')?.comparison}
+                label={profit.label}
+                value={profit.value}
+                mutedValue={profit.mutedValue}
+                comparison={profit.comparison}
                 icon={<CurrencyIcon />}
-                supportingText="Confirmed cash payments received (distinct from merchandise revenue)"
+                supportingText={profit.supportingText}
               />
             </div>
 
