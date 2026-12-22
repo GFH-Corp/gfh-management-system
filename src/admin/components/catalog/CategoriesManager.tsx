@@ -40,7 +40,7 @@ export function CategoriesManager({
     activeAdminRef.current = adminId
   }, [adminId])
 
-  const [showInactive, setShowInactive] = useState(true)
+  const [showInactive, setShowInactive] = useState(false)
   const [bannerSuccess, setBannerSuccess] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<AdminCatalogCategory | null>(null)

@@ -40,7 +40,7 @@ export function BrandsManager({
     activeAdminRef.current = adminId
   }, [adminId])
 
-  const [showInactive, setShowInactive] = useState(true)
+  const [showInactive, setShowInactive] = useState(false)
   const [bannerSuccess, setBannerSuccess] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<AdminCatalogBrand | null>(null)

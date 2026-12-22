@@ -34,6 +34,7 @@ function resolveTab(param: string | null): InventoryTab {
 
 const VALID_INVENTORY_STATUSES = new Set<InventoryListStatusFilter>([
   'all',
+  'active',
   'in_stock',
   'low_stock',
   'out_of_stock',
@@ -59,7 +60,7 @@ function AdminInventory() {
   const initialStatus: InventoryListStatusFilter =
     urlStatusParam && VALID_INVENTORY_STATUSES.has(urlStatusParam)
       ? urlStatusParam
-      : 'all'
+      : 'active'
 
   const [categories, setCategories] = useState<AdminCatalogCategory[]>([])
   const [searchDraft, setSearchDraft] = useState('')
@@ -123,6 +124,10 @@ function AdminInventory() {
       ) {
         return
       }
+      if (offset > 0 && offset >= data.total_count) {
+        setOffset(Math.max(0, Math.floor((data.total_count - 1) / limit) * limit))
+        return
+      }
       setResult(data)
       setLoading(false)
     } catch (err) {
@@ -169,21 +174,21 @@ function AdminInventory() {
     }
   }, [loadInventory])
 
-  function handleTabChange(nextTab: InventoryTab) {
-    if (nextTab === 'stock') {
-      setSearchParams(
-        statusFilter === 'all' ? {} : { status: statusFilter },
-        { replace: true }
-      )
-    } else {
-      setSearchParams({ tab: nextTab }, { replace: true })
-    }
+  function handleTabChange(nextTab: InventoryTab, status = statusFilter) {
+    const params = new URLSearchParams()
+    if (nextTab !== 'stock') params.set('tab', nextTab)
+    if (status !== 'active') params.set('status', status)
+    setSearchParams(params, { replace: true })
   }
 
-  function applyQuickExpirationFilter(nextStatus: InventoryListStatusFilter) {
-    setStatusFilter(nextStatus)
+  function changeStatus(next: InventoryListStatusFilter, tab: InventoryTab = activeTab) {
+    const archivedCategory = categories.some(c => c.id === categoryFilter && !c.is_active)
+    if (archivedCategory && next !== 'all' && next !== 'inactive') {
+      setCategoryFilter('')
+    }
+    setStatusFilter(next)
     setOffset(0)
-    setSearchParams({ status: nextStatus }, { replace: true })
+    handleTabChange(tab, next)
   }
 
   const columns: AdminDataColumn<AdminInventoryVariantRow>[] = [
@@ -426,7 +431,7 @@ function AdminInventory() {
                 <button
                   type="button"
                   className="admin-btn admin-btn-secondary"
-                  onClick={() => applyQuickExpirationFilter('expired')}
+                  onClick={() => changeStatus('expired', 'stock')}
                 >
                   Filter Expired Variants
                 </button>
@@ -445,7 +450,7 @@ function AdminInventory() {
                 <button
                   type="button"
                   className="admin-btn admin-btn-secondary"
-                  onClick={() => applyQuickExpirationFilter('expiring')}
+                  onClick={() => changeStatus('expiring', 'stock')}
                 >
                   Filter Expiring Variants
                 </button>
@@ -488,7 +493,7 @@ function AdminInventory() {
                   <button
                     type="button"
                     className="admin-btn admin-btn-secondary"
-                    onClick={() => applyQuickExpirationFilter('reserved')}
+                    onClick={() => changeStatus('reserved', 'stock')}
                   >
                     Filter Reserved Stock
                   </button>
@@ -517,12 +522,8 @@ function AdminInventory() {
               setSearchDraft('')
               setAppliedSearch('')
               setCategoryFilter('')
-              setStatusFilter('all')
+              changeStatus('active')
               setLimit(25)
-              setOffset(0)
-              if (activeTab === 'stock') {
-                setSearchParams({}, { replace: true })
-              }
             }}
           >
             <label className="adm64-filter-field search">
@@ -547,7 +548,7 @@ function AdminInventory() {
                 }}
               >
                 <option value="">All categories</option>
-                {categories.map((c) => (
+                {categories.filter(c => c.is_active || statusFilter === 'all' || statusFilter === 'inactive').map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} {!c.is_active ? '(Archived)' : ''}
                   </option>
@@ -560,13 +561,9 @@ function AdminInventory() {
               <select
                 className="adm64-select"
                 value={statusFilter}
-                onChange={(e) => {
-                  const next = e.target.value as InventoryListStatusFilter
-                  setStatusFilter(next)
-                  setOffset(0)
-                }}
+                onChange={(e) => changeStatus(e.target.value as InventoryListStatusFilter)}
               >
-                <option value="all">All (active &amp; archived)</option>
+                <option value="active">Active items</option>
                 <option value="in_stock">In stock</option>
                 <option value="low_stock">Low stock (1–5 units)</option>
                 <option value="out_of_stock">Out of stock</option>
@@ -574,8 +571,9 @@ function AdminInventory() {
                 <option value="expiring">Expiring ≤30 days</option>
                 <option value="reserved">Has reserved stock</option>
                 <option value="in_transit">Has in-transit stock</option>
-                <option value="inactive">Archived catalog items</option>
-                <option value="no_selling_unit">No active online unit</option>
+                <option value="no_selling_unit">No active unit</option>
+                <option value="inactive">Archived items</option>
+                <option value="all">All items</option>
               </select>
             </label>
           </AdminFilterBar>

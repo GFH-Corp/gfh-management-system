@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { SupplierHistoryFilter } from './components/shared/SupplierHistoryFilter.tsx'
 import { Link } from 'react-router-dom'
 import { fetchAdminSupplierList } from '../services/adminPurchasingService.ts'
 import {
@@ -90,6 +91,7 @@ function AdminReports() {
   const [inventoryLoading, setInventoryLoading] = useState(false)
   const [inventoryError, setInventoryError] = useState('')
 
+  const [showArchivedSuppliers, setShowArchivedSuppliers] = useState(false)
   const [suppliers, setSuppliers] = useState<AdminSupplierRow[]>([])
   const [recSupplierId, setRecSupplierId] = useState('')
   const [recSearchInput, setRecSearchInput] = useState('')
@@ -1564,6 +1566,7 @@ function AdminReports() {
               onReset={() => {
                 setRecSearchInput('')
                 setRecAppliedSearch('')
+                setShowArchivedSuppliers(false)
                 setRecSupplierId('')
                 setRecOffset(0)
               }}
@@ -1579,24 +1582,16 @@ function AdminReports() {
                 />
               </label>
 
-              <label className="adm64-filter-field">
-                <span>Supplier</span>
-                <select
-                  className="adm64-select"
-                  value={recSupplierId}
-                  onChange={(e) => {
-                    setRecSupplierId(e.target.value)
-                    setRecOffset(0)
-                  }}
-                >
-                  <option value="">All suppliers</option>
-                  {suppliers.map((sup) => (
-                    <option key={sup.id} value={sup.id}>
-                      {sup.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <SupplierHistoryFilter
+                suppliers={suppliers}
+                value={recSupplierId}
+                showArchived={showArchivedSuppliers}
+                onShowArchived={setShowArchivedSuppliers}
+                onChange={next => {
+                  setRecSupplierId(next)
+                  setRecOffset(0)
+                }}
+              />
             </AdminFilterBar>
           </div>
 
