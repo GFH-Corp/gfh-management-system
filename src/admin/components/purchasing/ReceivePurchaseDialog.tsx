@@ -63,6 +63,7 @@ export function ReceivePurchaseDialog({
       quantityRaw: String(item.remaining_quantity),
     }))
   )
+  const [split, setSplit] = useState<{ key: string; quantity: string } | null>(null)
   const [confirmedInspection, setConfirmedInspection] = useState(false)
 
   const [submitting, setSubmitting] = useState(false)
@@ -83,34 +84,44 @@ export function ReceivePurchaseDialog({
     !detail.supplier_current_active ||
     detail.items.some((item) => item.remaining_quantity > 0 && !item.current_active)
 
-  function handleAddLot(itemId?: string) {
-    const defaultItem = itemId ?? outstandingItems[0]?.id ?? ''
-    if (!defaultItem) return
-    setLots((prev) => [
-      ...prev,
-      {
-        key: `lot-${Date.now()}-${prev.length}`,
-        purchaseOrderItemId: defaultItem,
-        batchNumber: newBatchNumber(),
-        expirationDate: '',
-        quantityRaw: '1',
-      },
-    ])
+  const locked = submitting || Boolean(uncertainSub)
+  const atLimit = lots.length >= PURCHASING_LIMITS.maxLinesPerReceipt
+  const skipped = outstandingItems.filter(item => !lots.some(l => l.purchaseOrderItemId === item.id))
+
+  function updateLots(next: LotRowDraft[]) {
+    if (locked) return
+    setLots(next)
+    setConfirmedInspection(false)
+    setSplit(null)
+    setErrorMessage('')
   }
 
-  function handleRemoveLot(key: string) {
-    setLots((prev) => prev.filter((l) => l.key !== key))
-    if (errorMessage) setErrorMessage('')
+  function newRow(item: AdminPurchaseDetailItem, quantity: number): LotRowDraft {
+    return {
+      key: crypto.randomUUID(),
+      purchaseOrderItemId: item.id,
+      batchNumber: newBatchNumber(),
+      expirationDate: '',
+      quantityRaw: String(quantity),
+    }
   }
 
-  function handleUpdateLot(
-    key: string,
-    patch: Partial<Omit<LotRowDraft, 'key'>>
-  ) {
-    setLots((prev) =>
-      prev.map((l) => (l.key === key ? { ...l, ...patch } : l))
+  function splitBatch(index: number, count: number) {
+    const lot = lots[index]
+    const item = itemMap.get(lot.purchaseOrderItemId)
+    const qty = Number(lot.quantityRaw)
+    if (locked || atLimit || !item || !Number.isInteger(qty) || qty > item.remaining_quantity ||
+        !Number.isInteger(count) || count < 1 || count >= qty) return
+    const next = [...lots]
+    next.splice(index, 1,
+      { ...lot, quantityRaw: String(qty - count) },
+      newRow(item, count)
     )
-    if (errorMessage) setErrorMessage('')
+    updateLots(next)
+  }
+
+  function handleUpdateLot(key: string, patch: Partial<Pick<LotRowDraft, 'quantityRaw' | 'expirationDate' | 'batchNumber'>>) {
+    updateLots(lots.map(l => l.key === key ? { ...l, ...patch } : l))
   }
 
   async function executeReceive(submission: FrozenReceivePurchaseSubmission) {
@@ -171,6 +182,7 @@ export function ReceivePurchaseDialog({
       return
     }
 
+    if (split) return
     const validated = validateReceivePurchaseForm({
       supplierDeliveryReference: supplierDeliveryRef,
       notes,
@@ -185,7 +197,7 @@ export function ReceivePurchaseDialog({
     })
 
     if (!validated.ok) {
-      setErrorMessage(validated.message)
+      setErrorMessage(validated.message.replace(/^Lot (\d+):/, 'Batch $1:'))
       return
     }
 
@@ -224,7 +236,7 @@ export function ReceivePurchaseDialog({
       aria-modal="true"
       aria-labelledby="adm65-receive-title"
     >
-      <div className="wf-dialog" style={{ maxWidth: 820 }}>
+      <div className="wf-dialog" style={{ maxWidth: 820, overflowWrap: 'anywhere' }}>
         <div className="wf-dialog-header">
           <div>
             <h2 id="adm65-receive-title">
@@ -243,7 +255,7 @@ export function ReceivePurchaseDialog({
         )}
 
         <div className="wf-warning-box">
-          Enter only what arrived in good condition. For a partial delivery, reduce the quantities or remove missing products. The rest stays open.
+          Enter only accepted quantities. Skipped products stay on the order.
         </div>
 
         <form
@@ -261,7 +273,7 @@ export function ReceivePurchaseDialog({
                 className="adm64-input"
                 value={supplierDeliveryRef}
                 maxLength={PURCHASING_LIMITS.supplierReferenceMax}
-                disabled={submitting || Boolean(uncertainSub)}
+                disabled={locked}
                 onChange={(e) => setSupplierDeliveryRef(e.target.value)}
                 placeholder="e.g., DR-2026-0891"
               />
@@ -274,7 +286,7 @@ export function ReceivePurchaseDialog({
                 className="adm64-input"
                 value={notes}
                 maxLength={PURCHASING_LIMITS.purchaseNotesMax}
-                disabled={submitting || Boolean(uncertainSub)}
+                disabled={locked}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g., Partial morning truck delivery"
               />
@@ -282,31 +294,7 @@ export function ReceivePurchaseDialog({
             </div>
           </details>
 
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
-            <strong style={{ fontSize: 13 }}>
-              Products received ({lots.length} lot{lots.length === 1 ? '' : 's'})
-            </strong>
-            <button
-              type="button"
-              className="wf-btn wf-btn-secondary"
-              disabled={
-                submitting ||
-                Boolean(uncertainSub) ||
-                lots.length >= PURCHASING_LIMITS.maxLinesPerReceipt
-              }
-              onClick={() => handleAddLot()}
-            >
-              + Add Another Lot
-            </button>
-          </div>
-
+          <strong style={{ fontSize: 14 }}>Products received</strong>
           <div
             style={{
               maxHeight: 300,
@@ -317,10 +305,21 @@ export function ReceivePurchaseDialog({
               paddingRight: 4,
             }}
           >
+            {skipped.map(item => (
+              <div className="wf-summary-row" key={item.id}>
+                <span>{item.product_name} · {item.sku} · Skipped</span>
+                <button type="button" className="wf-btn" disabled={locked || atLimit}
+                  onClick={() => updateLots([...lots, newRow(item, item.remaining_quantity)])}>Include</button>
+              </div>
+            ))}
             {lots.map((lot, idx) => {
               const matchedItem = itemMap.get(lot.purchaseOrderItemId)
               const qty = Number(lot.quantityRaw)
               const validQty = Number.isInteger(qty) && qty > 0
+              const canSplit = matchedItem && validQty && qty >= 2 && qty <= matchedItem.remaining_quantity
+              const splitting = split?.key === lot.key
+              const move = Number(split?.quantity)
+              const sameProduct = lots.some(other => other.key !== lot.key && other.purchaseOrderItemId === lot.purchaseOrderItemId)
               const lotPieces =
                 matchedItem && validQty
                   ? qty * matchedItem.pieces_per_unit
@@ -343,52 +342,46 @@ export function ReceivePurchaseDialog({
                     gap: 8,
                   }}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}
-                  >
-                    <span style={{ fontSize: 12, fontWeight: 700 }}>
-                      Lot #{idx + 1}
-                    </span>
-                    {lots.length > 1 && (
-                      <button
-                        type="button"
-                        className="wf-btn wf-btn-secondary"
-                        style={{ padding: '4px 10px', fontSize: 12 }}
-                        disabled={submitting || Boolean(uncertainSub)}
-                        onClick={() => handleRemoveLot(lot.key)}
-                      >
-                        Remove Lot
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <div style={{ flex: '1 1 230px', minWidth: 0 }}>
+                      <strong style={{ fontSize: 14 }}>
+                        {matchedItem ? [matchedItem.brand_name, matchedItem.product_name, matchedItem.variant_name, matchedItem.size_label].filter(Boolean).join(' ') : 'Product no longer outstanding'}
+                      </strong>
+                      <div style={{ fontSize: 12, color: 'var(--admin-text-secondary)', marginTop: 4 }}>
+                        Batch {idx + 1}
+                        {matchedItem && <> · {matchedItem.sku} · {matchedItem.pieces_per_unit} pcs/{matchedItem.unit_name} · {matchedItem.remaining_quantity} remaining</>}
+                      </div>
+                    </div>
+                    {canSplit && !splitting && (
+                      <button type="button" className="wf-btn" disabled={locked || atLimit}
+                        onClick={() => {
+                          setErrorMessage('')
+                          setSplit({ key: lot.key, quantity: '1' })
+                        }}>Split Batch</button>
+                    )}
+                    {(lots.length > 1 || !matchedItem) && (
+                      <button type="button" className="wf-btn" disabled={locked}
+                        onClick={() => updateLots(lots.filter(l => l.key !== lot.key))}>
+                        {sameProduct ? 'Remove Batch' : 'Skip'}
                       </button>
                     )}
                   </div>
-
+                  {splitting && split && matchedItem && (
+                    <div style={{ display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: 8 }}>
+                      <label className="wf-field" style={{ flex: '1 1 180px', minWidth: 0 }}>
+                        Move to new batch ({matchedItem.unit_name})
+                        <input className="adm64-input" type="number" min={1} max={qty - 1} step={1}
+                          disabled={locked} value={split.quantity}
+                          onChange={e => setSplit({ key: lot.key, quantity: e.target.value })} />
+                      </label>
+                      <button type="button" className="wf-btn wf-btn-primary"
+                        disabled={locked || atLimit || !canSplit || !Number.isInteger(move) || move < 1 || move >= qty}
+                        onClick={() => splitBatch(idx, move)}>Apply Split</button>
+                      <button type="button" className="wf-btn" disabled={locked}
+                        onClick={() => { setSplit(null); setErrorMessage('') }}>Cancel Split</button>
+                    </div>
+                  )}
                   <div className="adm64-form-grid">
-                    <label className="wf-field full">
-                      <span>Product *</span>
-                      <select
-                        className="adm64-select"
-                        value={lot.purchaseOrderItemId}
-                        disabled={submitting || Boolean(uncertainSub)}
-                        onChange={(e) =>
-                          handleUpdateLot(lot.key, {
-                            purchaseOrderItemId: e.target.value,
-                          })
-                        }
-                      >
-                        {outstandingItems.map((it) => (
-                          <option key={it.id} value={it.id}>
-                            {it.brand_name} {it.product_name} {it.variant_name} {it.size_label} · {it.sku} ·{' '}
-                            {it.pieces_per_unit} pcs/{it.unit_name} · {it.remaining_quantity} remaining
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
                     <label className="wf-field">
                       <span>Batch number *</span>
                       <input
@@ -396,7 +389,7 @@ export function ReceivePurchaseDialog({
                         className="adm64-input"
                         value={lot.batchNumber}
                         maxLength={120}
-                        disabled={submitting || Boolean(uncertainSub)}
+                        disabled={locked}
                         onChange={(e) =>
                           handleUpdateLot(lot.key, { batchNumber: e.target.value })
                         }
@@ -411,7 +404,7 @@ export function ReceivePurchaseDialog({
                         className="adm64-input"
                         min={addCalendarDays(detail.today, 1)}
                         value={lot.expirationDate}
-                        disabled={submitting || Boolean(uncertainSub)}
+                        disabled={locked}
                         onChange={(e) =>
                           handleUpdateLot(lot.key, {
                             expirationDate: e.target.value,
@@ -430,7 +423,7 @@ export function ReceivePurchaseDialog({
                         step={1}
                         className="adm64-input"
                         value={lot.quantityRaw}
-                        disabled={submitting || Boolean(uncertainSub)}
+                        disabled={locked}
                         onChange={(e) =>
                           handleUpdateLot(lot.key, { quantityRaw: e.target.value })
                         }
@@ -468,7 +461,7 @@ export function ReceivePurchaseDialog({
             <input
               type="checkbox"
               checked={confirmedInspection}
-              disabled={submitting || Boolean(uncertainSub)}
+              disabled={locked}
               onChange={(e) => setConfirmedInspection(e.target.checked)}
             />
             <span>
@@ -486,9 +479,9 @@ export function ReceivePurchaseDialog({
             <button
               type="button"
               className="wf-btn wf-btn-secondary"
-              disabled={submitting}
+              disabled={locked}
               onClick={() => {
-                setUncertainSub(null)
+                setSplit(null)
                 void onRefreshParent()
               }}
             >
@@ -508,7 +501,7 @@ export function ReceivePurchaseDialog({
             <button
               type="submit"
               className="wf-btn wf-btn-primary"
-              disabled={submitting}
+              disabled={submitting || Boolean(split)}
             >
               {submitting
                 ? 'Receiving Goods...'
