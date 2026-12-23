@@ -1,5 +1,6 @@
 import { supabase, supabaseConfigError } from '../lib/supabaseClient'
 import { isValidCustomerUuid } from '../utils/cartStorage.ts'
+import { isProductRankings } from '../utils/dashboardProducts.ts'
 import { parseCategoryRevenue } from '../utils/dashboardCategories.ts'
 import {
   buildAdminSearchOrdersParams,
@@ -64,6 +65,25 @@ export async function fetchAdminDashboard(): Promise<AdminDashboardData> {
     if (err instanceof AdminServiceError) throw err
     throw new AdminServiceError(classifyAdminError(err))
   }
+}
+
+export async function fetchAdminTopProducts(
+  start: string,
+  end: string,
+  channel: AdminSalesChannel,
+  signal: AbortSignal
+) {
+  const { data, error } = await requireConfiguredSupabase()
+    .rpc('admin_top_products', { p_start: start, p_end: end, p_channel: channel })
+    .abortSignal(signal)
+  if (error) throw new AdminServiceError(classifyAdminError(error))
+  if (!isProductRankings(data)) {
+    throw new AdminServiceError({
+      code: 'INVALID_RESPONSE',
+      userMessage: 'Unable to read the product rankings.',
+    })
+  }
+  return data
 }
 
 /** Loads merchandise sales grouped by catalog category via admin_category_revenue RPC. */
