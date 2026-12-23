@@ -51,7 +51,8 @@ import {
   StockAlertBadge,
 } from './components/OrderStatusBadge.tsx'
 import SalesChart from './components/SalesChart.tsx'
-import PeriodComparisonCard from './components/shared/PeriodComparisonCard.tsx'
+import TopProductsChart from './components/TopProductsChart.tsx'
+import type { ProductMetric } from '../utils/dashboardProducts.ts'
 import { buildComparisonRows } from '../utils/periodComparison.ts'
 import './styles/dashboard.css'
 
@@ -102,6 +103,7 @@ function AdminDashboard() {
   )
   const [customEnd, setCustomEnd] = useState(() => initialToday)
   const [channel, setChannel] = useState<AdminSalesChannel>(null)
+  const [productMetric, setProductMetric] = useState<ProductMetric>('revenue')
   const [refreshTick, setRefreshTick] = useState(0)
 
   const [compareEnabled, setCompareEnabled] = useState(true)
@@ -347,17 +349,12 @@ function AdminDashboard() {
   const result = comparisonPeriod && comparison?.current === analytics ? comparison : null
   const previous = result?.previous
   const profit = analytics && dashboardProfit(analytics.summary, previous?.summary)
-  const rows = analytics && previous && profit ? [
-    ...buildComparisonRows([
-      { key: 'merchandise_sales', label: 'Total Sales', format: 'currency',
-        current: analytics.merchandise_sales, previous: previous.merchandise_sales },
-      { key: 'completed_transactions', label: 'Completed Transactions', format: 'integer',
-        current: analytics.completed_transactions, previous: previous.completed_transactions },
-      { key: 'delivery_fees', label: 'Delivery Fees', format: 'currency',
-        current: analytics.delivery_fees, previous: previous.delivery_fees },
-    ]),
-    profit.row,
-  ] : []
+  const rows = analytics && previous ? buildComparisonRows([
+    { key: 'merchandise_sales', label: 'Total Sales', format: 'currency',
+      current: analytics.merchandise_sales, previous: previous.merchandise_sales },
+    { key: 'completed_transactions', label: 'Completed Transactions', format: 'integer',
+      current: analytics.completed_transactions, previous: previous.completed_transactions },
+  ]) : []
 
   const lastUpdatedIso = dashboard?.as_of ?? analytics?.as_of ?? null
 
@@ -525,18 +522,14 @@ function AdminDashboard() {
               />
             </div>
 
-            {comparisonPeriod && (
-              <PeriodComparisonCard
-                title="Sales Comparison"
-                activeStart={activePeriod.start}
-                activeEnd={activePeriod.end}
-                comparisonLabel={comparisonPeriod.label}
-                comparisonStart={comparisonPeriod.start}
-                comparisonEnd={comparisonPeriod.end}
-                loading={!result}
-                rows={rows}
-              />
-            )}
+            <TopProductsChart
+              key={`${analytics.start}-${analytics.end}-${analytics.channel}-${analytics.as_of}-${refreshTick}`}
+              start={analytics.start}
+              end={analytics.end}
+              channel={analytics.channel}
+              metric={productMetric}
+              onMetricChange={setProductMetric}
+            />
           </>
         ) : null}
       </section>

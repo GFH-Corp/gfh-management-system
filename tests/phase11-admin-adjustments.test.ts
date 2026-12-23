@@ -218,12 +218,13 @@ describe('Phase 11 — Account Settings Validation', () => {
 })
 
 describe('Phase 11 — Requested Removals & Structural Regressions', () => {
-  it('removes all forbidden sections from AdminDashboard and uses shared CategoryPieChart', () => {
+  it('keeps KPI comparisons and category analysis alongside the top products chart', () => {
     const src = read('src/admin/AdminDashboard.tsx')
     assert.ok(!src.includes('Gross Profit'))
     assert.ok(!src.includes('Gross Profit Margin'))
     assert.ok(!src.includes('Sales by Channel'))
-    assert.ok(!src.includes('Best-Selling Products'))
+    assert.ok(src.includes('<TopProductsChart'))
+    assert.ok(!src.includes('<PeriodComparisonCard'))
     assert.ok(!src.includes('Historical Comparison'))
     assert.ok(!src.includes('OrderDistribution'))
     assert.ok(!src.includes('Order status distribution'))
@@ -231,7 +232,9 @@ describe('Phase 11 — Requested Removals & Structural Regressions', () => {
     assert.ok(src.includes('admin-kpi-grid-3'))
     assert.ok(src.includes('CategoryPieChart'))
     assert.ok(src.includes('<SalesChart\n                  lines'))
-    assert.ok(src.includes('showCompare={false}'))
+    assert.ok(src.includes('showCompare'))
+    assert.ok(src.includes('comparison={profit.comparison}'))
+    assert.ok(read('src/admin/AdminReports.tsx').includes('<PeriodComparisonCard'))
   })
 
   it('removes OrderDistribution completely from DashboardCharts and removes disabled category feature flag', () => {
